@@ -1,0 +1,145 @@
+# ACDC Segmentation Project — Step-by-Step Plan
+
+Strategy: **Core deliverables executed to full-mark standard + one low-risk bonus per deliverable**
+(External Data Integration for D1, Financial Impact Modeling for D2). See `guide.md` for full grading detail.
+
+Deadlines: D1 = 4 Nov 2026, D2 = 3 Jan 2027, D3 = TBA (Jan 2027).
+
+---
+
+## Phase 0 — Setup
+
+- [ ] Confirm group members enrolled on Moodle (max 4, recommended 3).
+- [x] Obtain/confirm the dataset (member_id-level table per `guide.md` §8.2). In at `data/acdc_members.csv`.
+- [ ] Set up shared repo/notebook environment; agree on file naming: `Group01_EDA_Code.ipynb`,
+      `Group01_EDA_Slides.pdf`, `Group01_Clustering_Code.ipynb`, `Group01_Clustering_Report.pdf`.
+- [ ] Assign rough ownership areas per member (for later Contribution Statement) — but review guide
+      §6.3: AI can assist, but each person's own analytical contribution must exceed AI's.
+
+---
+
+## Phase 1 — Deliverable 1: EDA (target: 4 Nov 2026)
+
+**Status:** unblocked. The real dataset is in at `data/acdc_members.csv`, `DATA_PATH` in the notebook points
+at it, and `notebooks/Group01_EDA_Code.ipynb` runs top-to-bottom with no errors — data quality issues found
+in the real export (mixed date formats, inconsistent gender/country/plan_tier casing, a `1970-01-01` sentinel
+for active memberships, comma- and €-formatted `lifetime_value`) are documented and cleaned in section 3.
+Everything below is scaffolded and owned, but still needs the actual write-up prose swapped in against the
+real numbers, and the bonus external data source picked.
+
+### 1.1 Business understanding
+- [ ] Restate ACDC's segmentation problem in your own words: what decisions will segments drive
+      (marketing, pricing tiers, retention)?
+- [ ] List the segmentation perspectives you'll pursue: value-based, behavioral, + at least one more
+      (e.g. lifecycle/tenure, plan-tier/product-usage).
+
+### 1.2 Data understanding
+- [ ] Load data, check shape, types, missingness, duplicates.
+- [ ] Descriptive statistics + visualizations per variable group:
+  - demographics (age, gender, country, industry, team vs individual)
+  - plan/tier (plan_tier, plan_days_per_week, n_colleagues_on_account)
+  - engagement (total_visits, avg_weekly_visits, days_since_last_visit, entitled vs actual visits)
+  - add-on usage flags (meeting rooms, event space, guest passes, print, mail, phone booths, etc.)
+  - financial (lifetime_value, n_renewals)
+- [ ] Identify anomalies/outliers and note which variables look most discriminative for clustering.
+- [ ] Write up data quality issues (missing values, inconsistent dates, membership_end nulls for
+      active members, etc.) and how each could distort clustering if unaddressed.
+
+### 1.3 Feature engineering (this is heavily weighted — justify each feature)
+- [ ] Utilization ratio: `actual_visits_last_period / entitled_visits_last_period`.
+- [ ] Tenure: `membership_end - membership_start` (or ongoing duration if still active).
+- [ ] Recency: `days_since_last_visit`.
+- [ ] Add-on breadth: count of `uses_*` flags = 1 (service diversity score).
+- [ ] RFM-style composite: recency, frequency (avg_weekly_visits), monetary (lifetime_value).
+- [ ] Value-per-visit: `lifetime_value / total_visits`.
+- [ ] Document, for each engineered feature, what customer behavior it captures and why it should
+      help separate clusters — this is explicitly graded.
+
+### 1.4 Bonus — External Data Integration
+- [ ] Source one relevant external dataset (e.g. coworking/flex-office industry benchmarks, or
+      country-level economic/remote-work indicators for the `country` field).
+- [ ] Use it to contextualize a finding (e.g. compare ACDC visit frequency to industry benchmark).
+- [ ] Add a short credibility assessment of the source (who published it, recency, methodology).
+- [ ] Keep this tightly scoped — a section, not a second EDA.
+
+### 1.5 Synthesize findings (map directly to the guide's 4 discussion questions)
+- [ ] Most unexpected/insightful finding, and what it implies about likely clusters.
+- [ ] Biggest data-quality risks for clustering + mitigation plan.
+- [ ] Patterns suggesting natural groupings + anticipated cluster characteristics.
+- [ ] Non-technical framing: expected number of clusters, key differentiators, anticipated challenges.
+
+### 1.6 Deliverables
+- [ ] `Group01_EDA_Code.ipynb`: clean, Markdown-sectioned, fully executed, no errors on fresh run.
+- [ ] `Group01_EDA_Slides.pdf`: 3–5 content slides (excl. cover), insights-first (not raw charts dump).
+- [ ] Submit before scheduled discussion (target window 09–13 Nov 2026, unconfirmed).
+- [ ] Rehearse the discussion: be ready to explain methodology and defend feature choices live.
+
+---
+
+## Phase 2 — Deliverable 2: Clustering (target: 3 Jan 2027)
+
+### 2.1 Modeling prep
+- [ ] Carry forward validated/engineered features from D1; address D1's flagged data-quality issues.
+- [ ] Decide feature sets per perspective (value-based vs behavioral vs the third perspective) —
+      don't reuse identical feature sets across perspectives without justification.
+- [ ] Scale/transform features appropriately (log-transform skewed monetary/visit fields, standardize).
+
+### 2.2 Clustering per perspective (≥2 algorithms each, compared)
+- [ ] Value-based perspective: e.g. K-means vs hierarchical (Ward) on RFM/value features.
+- [ ] Behavioral perspective: e.g. K-means vs GMM (or DBSCAN if density-based patterns expected)
+      on usage-pattern features (add-on breadth, visit regularity, utilization ratio).
+- [ ] Third perspective (pick from EDA insights, e.g. plan-tier/product mix or tenure/lifecycle):
+      two more algorithms.
+- [ ] For each: determine k via multiple criteria (elbow, silhouette, gap statistic), validate
+      stability (e.g. bootstrap resampling or repeated runs), and profile clusters (means/medians
+      per feature, size).
+
+### 2.3 Merge into final segmentation
+- [ ] Compare cluster assignments across perspectives — look for consistent, cross-validating groups.
+- [ ] Propose one integrated segmentation framework (e.g. cross-tab perspectives into a small number
+      of named personas), justified by which cross-perspective patterns are most business-relevant.
+- [ ] Be explicit about trade-offs/conflicts between perspectives and how you resolved them.
+
+### 2.4 Bonus — Financial Impact Modeling (max 2 pages + supporting code)
+- [ ] Per final segment: CLV estimate, ROI projection for a proposed intervention, rough cost-benefit.
+- [ ] Simple investment timeline (e.g. expected payback period per segment).
+- [ ] Keep this as a tight, clearly-labeled addendum — don't let it bloat the core report.
+
+### 2.5 Report writing (`Group01_Clustering_Report.pdf`, max 10 content pages, use provided template)
+- [ ] Executive Summary — segment findings + strategic recs, exec-audience tone.
+- [ ] Introduction — connect D1 findings to clustering objectives; document data prep decisions.
+- [ ] Methodology — feature selection, algorithm selection, parameter tuning, multi-method comparison.
+- [ ] Results & Validation — technical metrics + statistical validation, business interpretation of
+      each segment (profiles, behaviors).
+- [ ] Strategic Recommendations — per-segment marketing, service customization, loyalty program ideas.
+- [ ] Conclusion — integrate technical + business, note limitations, suggest future work.
+- [ ] Annexes (mandatory, outside page limit):
+  - AI Usage Statement (name each tool used + how — ideation/code/refining/proofreading; explicit
+    "none used" if applicable)
+  - Contribution Statement (per-member breakdown, see template in `guide.md` §8.1)
+  - Responsibility Statement
+
+### 2.6 Deliverables
+- [ ] `Group01_Clustering_Code.ipynb`: multiple algorithms implemented, compared, reproducible, clean.
+- [ ] `Group01_Clustering_Report.pdf`: ≤10 content pages + annexes, template-conformant.
+- [ ] Financial Impact Modeling bonus section, clearly separated.
+
+---
+
+## Phase 3 — Deliverable 3: Discussion (Jan 2027, in person, individual, 20 pts)
+
+- [ ] Each member reviews the full project end-to-end, not just their own section.
+- [ ] Prepare to explain: why these features, why these algorithms, why this final segmentation,
+      and what you'd do differently with more time/data.
+- [ ] Cross-check that each member can independently explain any AI-assisted content (guide explicitly
+      allows being asked to demonstrate comprehension of AI-generated material).
+
+---
+
+## Ongoing / cross-cutting checklist
+
+- [ ] Keep a running log of who did what (feeds Contribution Statement) and how AI tools were used
+      (feeds AI Usage Statement) — easier to log as you go than reconstruct at the end.
+- [ ] Before each submission: run notebooks fresh top-to-bottom to confirm error-free execution.
+- [ ] Before each submission: verify file naming exactly matches `Group01_...` convention.
+- [ ] Sanity-check page/slide limits before finalizing (Report ≤10 pages content; slides 3–5 content).
