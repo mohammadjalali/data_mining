@@ -1,33 +1,24 @@
 # Next Steps
 
-The dataset blocker is cleared. Real data is in at `data/acdc_members.csv`, and
-`notebooks/Group01_EDA_Code.ipynb` runs top-to-bottom with no errors against it.
+Rolling status note. `PLAN.md` has the full checklist and detail for everything; this file just says
+where we are right now and what to do next. Update this file as work progresses; put actual detail in
+`PLAN.md` next to the relevant checkbox, not here.
 
-## What's done
+## Current status
 
-- `data/acdc_members.csv`: the real ACDC export (15,465 members, 31 columns), matching `guide.md` §8.2's
-  schema.
-- `notebooks/Group01_EDA_Code.ipynb`: loads the real file, runs clean end-to-end, and its "Data Quality
-  Issues" section (§3) now documents and fixes real problems found in the export:
-  - `gender`, `country`, `plan_tier`: inconsistent casing/whitespace/abbreviations, normalized into
-    `gender_clean`, `country_clean`, `plan_tier_clean`.
-  - `membership_start`, `membership_end`, `last_badge_swipe`: mix ISO (`YYYY-MM-DD`) and `DD/MM/YYYY`
-    formats — parsed with `format="mixed", dayfirst=True`.
-  - `membership_end`: uses a `1970-01-01` sentinel for members who haven't ended (not a null) — flagged
-    into an `is_active` column and converted to `NaT`.
-  - `lifetime_value`: loaded as text because of comma thousands-separators and a trailing `€` on some
-    rows — cleaned and cast to float.
-  - 15 fully duplicate rows found (not yet deduplicated — worth a group decision on whether to drop them).
-- `docs/EDA_WALKTHROUGH.md`: plain-English explanation of every section, for the whole team.
-- File naming updated from the `GroupXX` placeholder to `Group01` throughout.
+Deliverable 1 (target 4 Nov 2026) is unblocked and in progress. See `PLAN.md` Phase 1's status note for
+the full detail on what's cleaned and what's still open. Short version: the notebook runs top-to-bottom
+with no errors, data quality fixes for 7 issues are in place, and a draft (not final) synthesis exists
+in §7. A first-pass LaTeX skeleton for Deliverable 2's report exists in `report/` (see `PLAN.md` §2.5)
+even though clustering work hasn't started.
 
-## What's left for Deliverable 1 (target 4 Nov 2026)
+## Immediate next actions
 
-1. Decide as a group whether to drop the 15 fully-duplicate rows found in §3, and add that decision +
-   one line of reasoning to the notebook.
-2. Fill in the real write-up prose next to each owner's section (the notebook has actual numbers now,
-   the markdown commentary still needs writing).
-3. Pick the external data source for the Bonus §6 (industry benchmark or country-level stats) and add
-   the comparison.
-4. Turn the §7 synthesis answers into `Group01_EDA_Slides.pdf` (3–5 content slides, insights-first).
-5. Re-run the notebook fresh top-to-bottom right before submission to confirm it still executes cleanly.
+1. Decide how to handle the detected-but-unfixed impossible values (`PLAN.md` §1.2 note): negative
+   visits/renewals/lifetime_value, backwards membership dates, out-of-range ages, actual > entitled
+   visits.
+2. Rewrite the §7 synthesis draft in the group's own words (`PLAN.md` §1.5) and fill in the real
+   write-up prose for sections 1.1-1.4 (owners per the notebook's ownership map).
+3. Pick the external data source for the Bonus (`PLAN.md` §1.4).
+4. Turn synthesis into `Group01_EDA_Slides.pdf` (`PLAN.md` §1.6).
+5. Re-run the notebook fresh right before submission (`PLAN.md`'s ongoing checklist).

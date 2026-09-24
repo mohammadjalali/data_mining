@@ -1,0 +1,62 @@
+\section{Introduction}
+
+ACDC (Amazing Creative Desk Coworking) wants to understand its members well enough to tailor
+marketing, pricing, and perks instead of treating everyone the same way. Deliverable 1 explored the
+member dataset from three angles (value, behavior, and a third perspective chosen from what the data
+showed) to build hypotheses about what natural groupings might look like. This report picks up where
+that exploration left off: it takes the cleaned dataset and engineered features from Deliverable 1 and
+applies clustering to turn those hypotheses into a concrete, evidence-based segmentation that ACDC can
+act on.
+
+\subsection{Data Preparation Decisions}
+
+Before any clustering can happen, the dataset needs to be trustworthy. During the Deliverable 1
+exploratory analysis, several data quality problems turned up in the raw export, and each one had to be
+resolved in a specific way before it could safely feed a distance-based algorithm like k-means. This
+subsection documents the most consequential of those decisions: what we found, why it mattered, and
+what we did about it. The full set of fixes, including inconsistent casing in categorical fields, mixed
+date formats, and a currency-formatted lifetime value column, is implemented and documented cell by
+cell in \texttt{Group01\_EDA\_Code.ipynb}.
+
+\paragraph{Duplicate member records.}
+While checking the shape and integrity of the dataset, we found that 15 out of 15,465 members appeared
+twice, as exact duplicates across every one of the 31 columns. Figure~\ref{fig:duplicates} shows three
+of these pairs. The pattern was not random: every single duplicate sat at the very tail of the file, in
+the last 15 rows, and each one mirrored an earlier row further up in the export.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/duplicate_rows_example.png}
+    \caption{Three examples of the 15 duplicate member records found in the raw export. In every case
+    the second copy sits at the tail of the file (row positions above 15,450) and matches the earlier
+    row on every column. Screenshot generated directly from the raw \texttt{acdc\_members.csv} export.}
+    \label{fig:duplicates}
+\end{figure}
+
+That pattern points to an export artifact, most likely a batch that got appended to the end of the file
+a second time, rather than 15 members who legitimately have two separate records. If we had left these
+in, each affected member would have been counted twice in every distance calculation and every cluster
+centroid, quietly pulling clusters toward whatever segment those 15 members happened to fall into. The
+effect would have been small in absolute terms, since 15 rows is about 0.1 percent of the dataset, but
+there is no reason to accept even a small, avoidable bias when the fix is straightforward.
+
+We removed the duplicates by keeping the first occurrence of each \texttt{member\_id} and dropping the
+rest:
+
+\begin{verbatim}
+df = df.drop_duplicates(subset="member_id", keep="first").reset_index(drop=True)
+\end{verbatim}
+
+We deduplicated on \texttt{member\_id} rather than requiring every column to match, because
+\texttt{member\_id} is the actual entity key in this dataset. One member should correspond to one row,
+regardless of whether some future export duplicates a row with a trivial difference in a single column.
+Checking the affected members against country and plan tier showed no concentration in any particular
+segment, so this fix does not introduce a new bias of its own. After this step the dataset went from
+15,465 to 15,450 rows, and that is the version carried forward into the feature engineering and
+clustering work in this report.
+
+\subsection{Feature Engineering Carried Forward}
+
+\textit{Placeholder: summarize which engineered features from Deliverable 1 (utilization ratio, tenure,
+add-on breadth, RFM composite, value per visit) are used in this report, and note any adjustments made
+for the clustering models.}
