@@ -1,0 +1,13 @@
+[project]
+name = "data-mining"
+version = "0.1.0"
+description = "ACDC coworking-membership segmentation project (Group 01)"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.3.0",
+    "jupyterlab>=4.6.4",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.3",
+    "pandas>=3.0.6",
+    "seaborn>=0.13.2",
+]

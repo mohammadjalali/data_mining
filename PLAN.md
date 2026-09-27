@@ -11,8 +11,11 @@ Deadlines: D1 = 4 Nov 2026, D2 = 3 Jan 2027, D3 = TBA (Jan 2027).
 
 - [ ] Confirm group members enrolled on Moodle (max 4, recommended 3).
 - [x] Obtain/confirm the dataset (member_id-level table per `guide.md` §8.2). In at `data/acdc_members.csv`.
-- [ ] Set up shared repo/notebook environment; agree on file naming: `Group01_EDA_Code.ipynb`,
+- [x] Set up shared repo/notebook environment; agree on file naming: `Group01_EDA_Code.ipynb`,
       `Group01_EDA_Slides.pdf`, `Group01_Clustering_Code.ipynb`, `Group01_Clustering_Report.pdf`.
+      Repo is git-initialized with a remote (`github.com:mohammadjalali/data_mining`), and the
+      Python environment is managed with `uv` (`pyproject.toml` + `uv.lock`) — everyone runs
+      `uv sync` then `uv run jupyter lab` to get the identical pandas/numpy/matplotlib/seaborn stack.
 - [ ] Assign rough ownership areas per member (for later Contribution Statement) — but review guide
       §6.3: AI can assist, but each person's own analytical contribution must exceed AI's.
 
