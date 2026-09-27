@@ -24,11 +24,21 @@ Deadlines: D1 = 4 Nov 2026, D2 = 3 Jan 2027, D3 = TBA (Jan 2027).
 ## Phase 1 — Deliverable 1: EDA (target: 4 Nov 2026)
 
 **Status:** unblocked. The real dataset is in at `data/acdc_members.csv`, `DATA_PATH` in the notebook points
-at it, and `notebooks/Group01_EDA_Code.ipynb` runs top-to-bottom with no errors — data quality issues found
-in the real export (mixed date formats, inconsistent gender/country/plan_tier casing, a `1970-01-01` sentinel
-for active memberships, comma- and €-formatted `lifetime_value`) are documented and cleaned in section 3.
+at it, and `notebooks/Group01_EDA_Code.ipynb` runs top-to-bottom with no errors. Section 3 (Data Quality
+Issues) documents and fixes, in order: (1) 15 duplicate member rows from a tail-appended export artifact,
+dropped via `drop_duplicates(subset="member_id", keep="first")`; (2)-(4) inconsistent gender/country/
+plan_tier casing and spacing (plan_tier needed an explicit variant map, not just `.lower().strip()`, since
+`"hotdesk"`/`"full time"` etc. were silently falling out of every tier-based chart); (5) mixed ISO/
+`DD/MM/YYYY` date formats; (6) the `1970-01-01` sentinel for active memberships; (7) comma- and
+€-formatted `lifetime_value`. Detected but **not yet fixed**, pending a group decision: negative
+`total_visits` (42), negative `days_since_last_visit` (56), negative `n_renewals` (66), `membership_end`
+before `membership_start` (1,319 rows), ages outside 16-100 (143), 82 rows with negative `lifetime_value`,
+8 rows where actual visits exceed entitled visits.
+
 Everything below is scaffolded and owned, but still needs the actual write-up prose swapped in against the
-real numbers, and the bonus external data source picked.
+real numbers, and the bonus external data source picked. A first pass at the `report/` LaTeX skeleton for
+Deliverable 2 (see §2.5) and a draft (AI-assisted, needs rewrite) of §1.5's synthesis answers already
+exist ahead of schedule — see the checkboxes below for where each stands.
 
 ### 1.1 Business understanding
 - [ ] Restate ACDC's segmentation problem in your own words: what decisions will segments drive
@@ -37,7 +47,7 @@ real numbers, and the bonus external data source picked.
       (e.g. lifecycle/tenure, plan-tier/product-usage).
 
 ### 1.2 Data understanding
-- [ ] Load data, check shape, types, missingness, duplicates.
+- [x] Load data, check shape, types, missingness, duplicates.
 - [ ] Descriptive statistics + visualizations per variable group:
   - demographics (age, gender, country, industry, team vs individual)
   - plan/tier (plan_tier, plan_days_per_week, n_colleagues_on_account)
@@ -45,6 +55,8 @@ real numbers, and the bonus external data source picked.
   - add-on usage flags (meeting rooms, event space, guest passes, print, mail, phone booths, etc.)
   - financial (lifetime_value, n_renewals)
 - [ ] Identify anomalies/outliers and note which variables look most discriminative for clustering.
+      (Detection done, see the Phase 1 status note above for the full list; still need the
+      "most discriminative" interpretation and a remediation decision per field.)
 - [ ] Write up data quality issues (missing values, inconsistent dates, membership_end nulls for
       active members, etc.) and how each could distort clustering if unaddressed.
 
@@ -70,6 +82,10 @@ real numbers, and the bonus external data source picked.
 - [ ] Biggest data-quality risks for clustering + mitigation plan.
 - [ ] Patterns suggesting natural groupings + anticipated cluster characteristics.
 - [ ] Non-technical framing: expected number of clusters, key differentiators, anticipated challenges.
+
+Notebook §7 has a "Draft evidence" cell covering all four questions with real numbers pulled from the
+cleaned data, explicitly flagged as AI-assisted and not the final answer. Still needs the group's own
+interpretation and rewrite before any of the four boxes above can be checked off.
 
 ### 1.6 Deliverables
 - [ ] `Group01_EDA_Code.ipynb`: clean, Markdown-sectioned, fully executed, no errors on fresh run.
@@ -109,6 +125,12 @@ real numbers, and the bonus external data source picked.
 - [ ] Keep this as a tight, clearly-labeled addendum — don't let it bloat the core report.
 
 ### 2.5 Report writing (`Group01_Clustering_Report.pdf`, max 10 content pages, use provided template)
+
+LaTeX skeleton already exists at `report/main.tex` (one file per section under `report/sections/`,
+builds to `report/main.pdf` via `make` in `report/`). Only the Introduction's "Data Preparation
+Decisions" subsection has real content so far (the duplicate-row fix, with a supporting figure); every
+other section below is still a placeholder.
+
 - [ ] Executive Summary — segment findings + strategic recs, exec-audience tone.
 - [ ] Introduction — connect D1 findings to clustering objectives; document data prep decisions.
 - [ ] Methodology — feature selection, algorithm selection, parameter tuning, multi-method comparison.
