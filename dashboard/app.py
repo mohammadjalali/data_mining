@@ -5,12 +5,14 @@ Run from the project folder:   uv run streamlit run dashboard/app.py
 It reads data/acdc_members_analysis_ready.csv, which section 8 of notebooks/Group01_EDA_Code.ipynb writes.
 Unknown values stay empty in that table; every statistic here leaves them out and the page says how many.
 """
+from collections.abc import Mapping
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "acdc_members_analysis_ready.csv"
 TIERS = ["hot_desk", "flex", "dedicated_desk", "full_time", "private_office"]
@@ -33,6 +35,8 @@ METRICS = {   # label -> (column, function)
     "Share paying but absent": ("paying_but_absent", "mean"),
 }
 
+WITH_NONE = {"(none)": "(none)", **CATEGORIES}     # "no split / no color" plus the categories
+
 st.set_page_config(page_title="ACDC member explorer", layout="wide")
 
 
@@ -47,6 +51,13 @@ def load() -> pd.DataFrame | None:
     df["country"], df["industry"], df["gender"] = df["country_clean"], df["industry_clean"], df["gender_clean"]
     df["preview_group"] = df["preview_group"].fillna("(not grouped)")
     return df
+
+
+def pick(where: DeltaGenerator, label: str, options: Mapping[str, str], key: str, index: int = 0) -> str:
+    """A select box over the keys of `options`, shown with their labels. Always returns one of the keys."""
+    keys = list(options)
+    choice = where.selectbox(label, keys, index=index, format_func=lambda k: options[k], key=key)
+    return choice if choice is not None else keys[index]
 
 
 def unknown_note(frame: pd.DataFrame, column: str) -> str:
@@ -102,8 +113,8 @@ tab_dist, tab_cmp, tab_rel, tab_members = st.tabs(["Distributions", "Compare", "
 # ---------------------------------------------------------------- distributions
 with tab_dist:
     left, mid, right, last, clip_col = st.columns([2, 2, 1.5, 2, 2])
-    var = left.selectbox("Variable", list(NUMERIC), format_func=NUMERIC.get, key="dist_var")
-    split = mid.selectbox("Split by", ["(none)"] + list(CATEGORIES), format_func=lambda k: CATEGORIES.get(k, k), key="dist_split")
+    var = pick(left, "Variable", NUMERIC, "dist_var")
+    split = pick(mid, "Split by", WITH_NONE, "dist_split")
     kind = right.radio("Chart", ["Histogram", "Box plot"], horizontal=True, key="dist_kind")
     log = last.checkbox("Log scale (positive values only)", key="dist_log")
     clip = clip_col.checkbox("Hide the top 1% (for display)", value=True, key="dist_clip", help="A few extreme values (lifetime value reaches 3.4 million) would squash everything else into one bar.")
@@ -127,9 +138,9 @@ with tab_dist:
 # ---------------------------------------------------------------- compare (heat map)
 with tab_cmp:
     a, b, m = st.columns(3)
-    row = a.selectbox("Rows", list(CATEGORIES), index=0, format_func=CATEGORIES.get, key="cmp_row")
-    col = b.selectbox("Columns", list(CATEGORIES), index=1, format_func=CATEGORIES.get, key="cmp_col")
-    metric = m.selectbox("Metric", list(METRICS), key="cmp_metric")
+    row = pick(a, "Rows", CATEGORIES, "cmp_row", index=0)
+    col = pick(b, "Columns", CATEGORIES, "cmp_col", index=1)
+    metric = pick(m, "Metric", {name: name for name in METRICS}, "cmp_metric")
     column, func = METRICS[metric]
     if row == col:
         st.info("Choose two different categories.")
@@ -150,9 +161,9 @@ with tab_cmp:
 # ---------------------------------------------------------------- relationships
 with tab_rel:
     a, b, c3, d = st.columns(4)
-    x = a.selectbox("X", list(NUMERIC), index=2, format_func=NUMERIC.get, key="rel_x")
-    y = b.selectbox("Y", list(NUMERIC), index=1, format_func=NUMERIC.get, key="rel_y")
-    hue = c3.selectbox("Color by", ["(none)"] + list(CATEGORIES), index=2, format_func=lambda k: CATEGORIES.get(k, k), key="rel_color")
+    x = pick(a, "X", NUMERIC, "rel_x", index=2)
+    y = pick(b, "Y", NUMERIC, "rel_y", index=1)
+    hue = pick(c3, "Color by", WITH_NONE, "rel_color", index=2)
     log_xy = d.checkbox("Log axes (positive values only)", key="rel_log")
     pair = view[[x, y] + ([] if hue == "(none)" else [hue])].dropna()
     if log_xy:
@@ -170,7 +181,7 @@ with tab_rel:
 
 # ---------------------------------------------------------------- members (drill-down)
 with tab_members:
-    drill = st.selectbox("Drill down by", list(CATEGORIES), index=0, format_func=CATEGORIES.get, key="drill_by")
+    drill = pick(st.container(), "Drill down by", CATEGORIES, "drill_by")
     counts = view[drill].value_counts().rename_axis(drill).reset_index(name="members")
     if drill == "plan_tier":
         counts[drill] = pd.Categorical(counts[drill], TIERS + ["unknown"], ordered=True)

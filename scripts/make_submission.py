@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # files every package carries so that the work can be re-run
-COMMON = ["README.md", "pyproject.toml", "uv.lock", ".python-version", "scripts/fetch_eurostat.py", "scripts/make_submission.py"]
+COMMON = ["README.md", "pyproject.toml", "uv.lock", ".python-version", "scripts/fetch_eurostat.py", "scripts/check_types.py", "scripts/make_submission.py"]
 DATA_ALWAYS = ["data/external_eurostat_remote_work.csv", "data/acdc_members_analysis_ready.csv"]
 DATASET = "data/acdc_members.csv"
 DASHBOARD = ["dashboard/app.py", "dashboard/screenshots"]

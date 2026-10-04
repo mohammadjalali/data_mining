@@ -23,7 +23,9 @@ Deliverable 1 (EDA) is in progress; Deliverable 2 (clustering) has not started. 
 The Python environment is managed with `uv` (`pyproject.toml` + `uv.lock`): run `uv sync`, then
 `uv run jupyter lab`. Always run the notebook in this project environment (pandas 3.x). Some pandas behaviour
 differs from pandas 2, for example `pd.to_datetime(format="mixed", dayfirst=True)` swaps day and month on ISO
-dates. There is no test or lint tooling.
+dates. There is no test or lint tooling, but the code is type-checked: every function in the notebook, dashboard and
+scripts is annotated, and `uv run python scripts/check_types.py` (mypy + pandas-stubs, settings in `[tool.mypy]`)
+must report no errors. Annotate new functions and re-run it after editing code.
 
 ## What this project is
 

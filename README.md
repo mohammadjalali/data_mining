@@ -34,7 +34,7 @@ data/
   acdc_members_analysis_ready.csv     written by notebook section 8, read by the dashboard
 dashboard/app.py              interactive dashboard, D1 bonus (screenshots in dashboard/screenshots/)
 report/                       LaTeX report for Deliverable 2 (main.tex + sections/)
-scripts/                      fetch_eurostat.py, make_submission.py
+scripts/                      fetch_eurostat.py, make_submission.py, check_types.py
 docs/EDA_WALKTHROUGH.md       plain-English explanation of every notebook section
 PLAN.md, NEXT_STEPS.md        full checklist and current status
 ```
@@ -51,6 +51,21 @@ To run it from the command line instead:
 ```bash
 uv run jupyter nbconvert --to notebook --execute --inplace notebooks/Group01_EDA_Code.ipynb
 ```
+
+## Type checking
+
+The notebook's functions are fully annotated, and a type checker (mypy with pandas-stubs, both dev dependencies)
+keeps it honest:
+
+```bash
+uv run python scripts/check_types.py        # checks the notebook, dashboard/app.py and scripts/
+```
+
+The script joins the notebook's code cells, runs mypy, and reports each error with its notebook cell and line
+(for example `code cell 8, line 24`). It must print `No type errors.`; run it after editing code. The rules are in
+`[tool.mypy]` in `pyproject.toml`: every function needs parameter and return types. For code you add to the
+notebook: annotate functions (use `def` instead of `lambda` for helpers you name), and prefer `float(...)` or
+`.to_numpy(dtype=float)` where the pandas stubs return a broad scalar type.
 
 ## Dashboard (D1 bonus)
 
