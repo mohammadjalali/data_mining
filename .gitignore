@@ -231,3 +231,5 @@ report/*.fdb_latexmk
 report/*.bbl
 report/*.blg
 report/sections/*.aux
+.gstack/
+submission/

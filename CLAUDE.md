@@ -9,8 +9,13 @@ Deliverable 1 (EDA) is in progress; Deliverable 2 (clustering) has not started. 
 - `guide.md`: the assignment specification (read it before doing any work).
 - `data/acdc_members.csv`: the member-level dataset (semicolon-delimited).
 - `notebooks/Group01_EDA_Code.ipynb`: the Deliverable 1 notebook. Sections 2 and 3 (loading, data quality) are
-  done and evidence-backed, including a decision log in section 3.7; sections 4-7 still need the group's own
-  write-ups. It runs top to bottom with no errors.
+  done and evidence-backed, including a decision log (3.7) and the repairs applied in 3.8. Sections 1, 4, 5, 6
+  and 7 are written as AI-assisted drafts from the real numbers; the group must still rewrite them in its own
+  words and list the AI help in the AI Usage Statement. It runs top to bottom with no errors.
+- `data/external_eurostat_remote_work.csv`: Eurostat remote-work series used by the Deliverable 1 bonus (section 6).
+- `dashboard/app.py`: the Deliverable 1 interactive dashboard bonus (Streamlit + Plotly, section 8 of the notebook).
+  Run `uv run streamlit run dashboard/app.py`; it reads `data/acdc_members_analysis_ready.csv`, which the notebook
+  writes. Screenshots are in `dashboard/screenshots/`.
 - `PLAN.md` (full checklist), `NEXT_STEPS.md` (rolling status), `docs/EDA_WALKTHROUGH.md` (plain-English
   explanation of each notebook section).
 - `report/`: a LaTeX skeleton for the Deliverable 2 report (has a `Makefile`).

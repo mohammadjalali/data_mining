@@ -37,7 +37,14 @@ the decision log (3.7): placeholders `days_since_last_visit` = 999 (1,298) and `
 (565), `lifetime_value` exactly 0 (1,742, looks like a placeholder), 597 members starting on the first day of
 the records (tenure cut off), negative or impossible counts and hours, end before start (152), ages outside
 16-100 (143), plan lengths of 0 or 9 days (97), and missing values. 3,478 members (22.5%) break at least one
-rule. Section 5 now measures tenure to the extract date (2024-01-01) instead of to today.
+rule. Section 3.8 then applies the decisions that need no guessing (broken values become missing or are restored
+from another column, with flags), so every later section works on an analysis-ready table; statistical
+imputation is left for the Deliverable 2 data preparation. Section 5 measures tenure to the extract date
+(2024-01-01) instead of to today. Sections 1, 4, 5, 6 and 7 are now written as AI-assisted drafts from the real
+numbers (takeaways per variable group, a feature justification table, a variable-relevance analysis, the
+Eurostat remote-work bonus with a credibility assessment, and the four-question synthesis with a k-means
+preview that suggests 4-6 groups). The group must still read them, rewrite them in its own words, fill in the
+member names/IDs in the header, and list the AI help in the AI Usage Statement.
 
 Everything below is scaffolded and owned, but still needs the actual write-up prose swapped in against the
 real numbers, and the bonus external data source picked. A first pass at the `report/` LaTeX skeleton for
@@ -74,7 +81,12 @@ exist ahead of schedule — see the checkboxes below for where each stands.
 - [ ] Document, for each engineered feature, what customer behavior it captures and why it should
       help separate clusters — this is explicitly graded.
 
-### 1.4 Bonus — External Data Integration
+### 1.4 Bonus — External Data Integration (drafted: Eurostat `lfsa_ehomp`, saved as `data/external_eurostat_remote_work.csv`; group to review)
+Second Deliverable 1 bonus (guide §7.1 option 3, Interactive EDA Dashboard): done as a Streamlit app in
+`dashboard/app.py` (run `uv run streamlit run dashboard/app.py`), fed by `data/acdc_members_analysis_ready.csv`,
+which section 8 of the notebook writes. It has sidebar filters, key figures, a distribution explorer, a two-way
+heat map, a scatter explorer, and a drill-down list with CSV download. Screenshots are in
+`dashboard/screenshots/`. Together with the external data bonus this uses both D1 bonus options.
 - [ ] Source one relevant external dataset (e.g. coworking/flex-office industry benchmarks, or
       country-level economic/remote-work indicators for the `country` field).
 - [ ] Use it to contextualize a finding (e.g. compare ACDC visit frequency to industry benchmark).
