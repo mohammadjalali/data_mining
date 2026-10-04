@@ -23,6 +23,30 @@ Always run the notebook with this environment. The code relies on pandas 3 behav
 
 The notebook reads `data/acdc_members.csv` (the assignment dataset, semicolon-delimited). Put it there if it is missing.
 
+## Git setup (once per clone)
+
+Notebooks cause merge conflicts because Jupyter saves outputs, run times and your machine's kernel name into the file.
+This project keeps all of that out of git, so two people can edit and re-run the notebook and merge without conflicts.
+After cloning, run once:
+
+```bash
+python3 scripts/setup_git.py          # on Windows: python scripts/setup_git.py
+```
+
+What it does: when you `git add` a notebook, git first removes its outputs, execution counts and machine-specific
+metadata (`scripts/clean_notebook.py`, wired up by `.gitattributes`). Your own copy is not touched: it keeps its outputs,
+and `git status` and `git diff` ignore them. Merges also ignore them (`merge.renormalize`). The settings live in your
+clone's `.git/config`, so every teammate has to run the script once; `python3 scripts/setup_git.py --check` verifies it.
+
+What this means in practice:
+
+- A notebook you pull has **no outputs**. Run it (Kernel > Restart Kernel and Run All Cells) when you need to see them.
+- The only conflict you can still get is a real one: two people changed **the same cell**. Git then shows just that
+  cell's lines between `<<<<<<<` and `>>>>>>>`; keep the version you want, delete the markers, `git add`, commit.
+- If JupyterLab says the file changed on disk, choose Reload (do not overwrite after you pulled).
+- `data/acdc_members_analysis_ready.csv` is a notebook output, so it is git-ignored. Run the notebook to create it.
+- The hand-in needs executed notebooks: `scripts/make_submission.py --execute` runs them for you (see below).
+
 ## Project layout
 
 ```
@@ -31,10 +55,11 @@ notebooks/                    Group01_EDA_Code.ipynb (Deliverable 1); the cluste
 data/
   acdc_members.csv            raw dataset from the course
   external_eurostat_remote_work.csv   external data for the D1 bonus (section 6)
-  acdc_members_analysis_ready.csv     written by notebook section 8, read by the dashboard
+  acdc_members_analysis_ready.csv     written by notebook section 8, read by the dashboard (git-ignored)
 dashboard/app.py              interactive dashboard, D1 bonus (screenshots in dashboard/screenshots/)
 report/                       LaTeX report for Deliverable 2 (main.tex + sections/)
-scripts/                      fetch_eurostat.py, make_submission.py, check_types.py
+scripts/                      setup_git.py, clean_notebook.py, export_notebook.py, fetch_eurostat.py, check_types.py, make_submission.py
+.github/workflows/            notebook.yml: runs the notebook on every push and exports it as HTML
 docs/EDA_WALKTHROUGH.md       plain-English explanation of every notebook section
 PLAN.md, NEXT_STEPS.md        full checklist and current status
 ```
@@ -67,6 +92,22 @@ The script joins the notebook's code cells, runs mypy, and reports each error wi
 notebook: annotate functions (use `def` instead of `lambda` for helpers you name), and prefer `float(...)` or
 `.to_numpy(dtype=float)` where the pandas stubs return a broad scalar type.
 
+## GitHub Action: run the notebook and publish it as HTML
+
+`.github/workflows/notebook.yml` runs on every push and pull request (and by hand from the Actions tab). It:
+
+1. installs the locked environment (`uv sync --locked`);
+2. checks that committed notebooks have no outputs or machine metadata, so it turns red if somebody pushed without
+   running `scripts/setup_git.py`;
+3. type-checks the code (`scripts/check_types.py`);
+4. runs the notebook from scratch and exports it as one self-contained HTML page (`scripts/export_notebook.py`);
+5. keeps `build/` for 30 days as the **eda-notebook** artifact: open the run in the Actions tab and download it.
+
+The HTML is the notebook as a reader sees it, with all outputs and charts, which is handy to share or to review. A red run
+means the notebook no longer runs from scratch, or the types or the notebook cleanliness check failed.
+
+To get the same files on your machine: `uv run python scripts/export_notebook.py` (writes `build/`, which is git-ignored).
+
 ## Dashboard (D1 bonus)
 
 ```bash
@@ -97,9 +138,12 @@ Responsibility Statement in `report/sections/annexes.tex` are mandatory.
 ## Prepare the submission
 
 ```bash
-python3 scripts/make_submission.py d1      # Deliverable 1
-python3 scripts/make_submission.py d2      # Deliverable 2 (compiles the report first)
+uv run python scripts/make_submission.py d1 --execute      # Deliverable 1
+uv run python scripts/make_submission.py d2 --execute      # Deliverable 2 (also compiles the report)
 ```
+
+`--execute` runs the notebook(s) from scratch in the project environment and ships the executed copy, because the
+notebooks stored in git have no outputs. Your working files are not changed.
 
 The script writes to `submission/` (git-ignored):
 
@@ -108,12 +152,11 @@ The script writes to `submission/` (git-ignored):
 - `Group01_D1_package.zip` / `Group01_D2_package.zip` with everything needed to re-run the work (notebook, dataset,
   external data, dashboard, `pyproject.toml` and `uv.lock`, this README).
 
-Before building, it checks that the notebook has no error outputs and that every code cell was run, and afterwards
-it lists placeholders still in the files (member names, `TODO`, `Placeholder` in the report).
+Before building, it checks that the notebook has no error outputs and that every code cell was run (without `--execute`
+it needs a notebook you already ran), and afterwards it lists placeholders still in the files (member names, `TODO`,
+`Placeholder` in the report).
 Put the finished slides at `slides/Group01_EDA_Slides.pdf`. Use `--allow-missing` to build before the slides or the
 report exist, and `--help` for the other options.
-
-Before you submit, restart the kernel and run all cells once more so the saved outputs match the code.
 
 ## Rules to remember (from `guide.md`)
 

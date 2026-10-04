@@ -1,0 +1,2 @@
+# Jupyter notebooks: clean them when they are staged (see scripts/setup_git.py)
+*.ipynb filter=nbclean

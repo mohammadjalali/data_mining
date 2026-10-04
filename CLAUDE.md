@@ -57,6 +57,15 @@ File naming (`GroupXX_...`) must be followed exactly as specified.
 - Report is a hard **10-page maximum** (content only, excluding annexes); slides are **3–5 content slides**
   (excluding cover).
 
+## Notebooks in git
+
+Committed notebooks have no outputs, execution counts or machine-specific metadata: a git clean filter
+(`scripts/clean_notebook.py`, set up per clone with `python3 scripts/setup_git.py`) strips them on `git add`, and the
+working copy keeps its outputs. This avoids merge conflicts. Do not bypass the filter or commit an executed copy by hand. `data/acdc_members_analysis_ready.csv` is a generated notebook output and is
+git-ignored. Hand-in files are produced with `uv run python scripts/make_submission.py d1 --execute`. A GitHub Action
+(`.github/workflows/notebook.yml`) runs the notebook on every push, checks types and notebook cleanliness, and uploads an HTML
+export; keep it green.
+
 ## Every data decision needs a reason backed by evidence
 
 Never apply a cleaning step, filter, or transformation just because it is conventional. For anything we

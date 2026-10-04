@@ -233,3 +233,5 @@ report/*.blg
 report/sections/*.aux
 .gstack/
 submission/
+# written by notebook section 8 (the dashboard reads it); regenerate by running the notebook
+data/acdc_members_analysis_ready.csv

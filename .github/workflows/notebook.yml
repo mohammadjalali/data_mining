@@ -1,0 +1,45 @@
+name: Notebook
+
+# Runs the EDA notebook from scratch on every push and pull request, and publishes it as a downloadable HTML page.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:       # also lets you start it by hand from the Actions tab
+
+concurrency:               # a newer push cancels the older run on the same branch
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Committed notebooks must have no outputs or machine metadata
+        run: git ls-files '*.ipynb' | xargs -n1 python3 scripts/clean_notebook.py --check
+
+      - name: Type check
+        run: uv run python scripts/check_types.py
+
+      - name: Run the notebook from scratch and export it as HTML
+        run: uv run python scripts/export_notebook.py --out build
+
+      - name: Keep the result
+        uses: actions/upload-artifact@v4
+        with:
+          name: eda-notebook
+          path: build/
+          if-no-files-found: error
+          retention-days: 30
