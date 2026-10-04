@@ -4,10 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-This repository currently contains only `guide.md`, the assignment specification for a coworking-membership
-customer-segmentation project (ACDC dataset). There is no code, notebook, dataset, or build tooling here yet —
-those will be added as the group works through the deliverables. There are no build/lint/test commands to run
-until that code exists.
+Deliverable 1 (EDA) is in progress; Deliverable 2 (clustering) has not started. The repository contains:
+
+- `guide.md`: the assignment specification (read it before doing any work).
+- `data/acdc_members.csv`: the member-level dataset (semicolon-delimited).
+- `notebooks/Group01_EDA_Code.ipynb`: the Deliverable 1 notebook. Sections 2 and 3 (loading, data quality) are
+  done and evidence-backed, including a decision log in section 3.7; sections 4-7 still need the group's own
+  write-ups. It runs top to bottom with no errors.
+- `PLAN.md` (full checklist), `NEXT_STEPS.md` (rolling status), `docs/EDA_WALKTHROUGH.md` (plain-English
+  explanation of each notebook section).
+- `report/`: a LaTeX skeleton for the Deliverable 2 report (has a `Makefile`).
+
+The Python environment is managed with `uv` (`pyproject.toml` + `uv.lock`): run `uv sync`, then
+`uv run jupyter lab`. Always run the notebook in this project environment (pandas 3.x). Some pandas behaviour
+differs from pandas 2, for example `pd.to_datetime(format="mixed", dayfirst=True)` swaps day and month on ISO
+dates. There is no test or lint tooling.
 
 ## What this project is
 
@@ -38,6 +49,32 @@ File naming (`GroupXX_...`) must be followed exactly as specified.
 - Notebooks must execute cleanly top-to-bottom in a fresh environment with all outputs visible.
 - Report is a hard **10-page maximum** (content only, excluding annexes); slides are **3–5 content slides**
   (excluding cover).
+
+## Every data decision needs a reason backed by evidence
+
+Never apply a cleaning step, filter, or transformation just because it is conventional. For anything we
+do to the data (drop, impute, cap, merge categories, recode, transform), the notebook must show:
+
+1. **The evidence that exposed the problem**: the check, count, or chart that found it, not a hard-coded
+   fix with no trace of how we knew. Prefer a systematic scan (type check, value list, sentinel scan,
+   cross-field rule) over "we noticed it".
+2. **The reason for the chosen action**: why this action and not another, and what it does to the
+   clustering. Say what could justify the opposite choice.
+3. **A check that the fix did what we claimed**: e.g. 0 labels left untranslated, counts before vs after.
+
+Do not assume that "odd" means "wrong". Examples from this project:
+- A repeated `member_id` could be a legitimate second record (a renewal, a re-joined member, a plan
+  change), not an error. We dropped the 15 repeats only because they are identical in every column and
+  all sit at the end of the file (export artifact). Different values would have meant keeping them or
+  investigating.
+- Fully duplicated rows are not automatically errors either: identical rows can be genuine if the data
+  has no unique key. Here `member_id` is the entity key, and that is why exact copies are safe to drop.
+- Outliers flagged by the IQR rule (e.g. very high `lifetime_value`) can be the most valuable members.
+  Inspect before removing.
+- A sentinel (1970-01-01, 999) is a placeholder, so convert it deliberately, and state what it means.
+
+If a decision has no stated reason in the notebook, treat it as unfinished. Write the reason and the
+justification in the notebook's decision log.
 
 ## Dataset schema
 

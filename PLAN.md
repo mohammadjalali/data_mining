@@ -25,15 +25,19 @@ Deadlines: D1 = 4 Nov 2026, D2 = 3 Jan 2027, D3 = TBA (Jan 2027).
 
 **Status:** unblocked. The real dataset is in at `data/acdc_members.csv`, `DATA_PATH` in the notebook points
 at it, and `notebooks/Group01_EDA_Code.ipynb` runs top-to-bottom with no errors. Section 3 (Data Quality
-Issues) documents and fixes, in order: (1) 15 duplicate member rows from a tail-appended export artifact,
-dropped via `drop_duplicates(subset="member_id", keep="first")`; (2)-(4) inconsistent gender/country/
-plan_tier casing and spacing (plan_tier needed an explicit variant map, not just `.lower().strip()`, since
-`"hotdesk"`/`"full time"` etc. were silently falling out of every tier-based chart); (5) mixed ISO/
-`DD/MM/YYYY` date formats; (6) the `1970-01-01` sentinel for active memberships; (7) comma- and
-€-formatted `lifetime_value`. Detected but **not yet fixed**, pending a group decision: negative
-`total_visits` (42), negative `days_since_last_visit` (56), negative `n_renewals` (66), `membership_end`
-before `membership_start` (1,319 rows), ages outside 16-100 (143), 82 rows with negative `lifetime_value`,
-8 rows where actual visits exceed entitled visits.
+Issues) follows scan -> standardise -> list what is wrong -> prove -> raw vs standardised -> decision log:
+a column-by-column scan with mechanical flags (wrong type, placeholder-like values, colliding spellings,
+long tails, missing data) leads to each fix, and every fix shows the evidence that exposed the problem.
+Already fixed (formatting only): 15 duplicate member rows (identical, appended at the end of the file);
+spelling and casing variants in gender, plan_tier, country and industry; text `lifetime_value`; the mixed
+ISO/`DD/MM/YYYY` dates (explicit parsing, because on pandas 3 `format="mixed", dayfirst=True` swaps day and
+month on ISO dates and had inflated "end before start" from 152 to 1,319 rows); the `1970-01-01` end-date
+placeholder (now `is_active`). Found and documented, with the planned handling and the reason for each in
+the decision log (3.7): placeholders `days_since_last_visit` = 999 (1,298) and `n_colleagues_on_account` = -1
+(565), `lifetime_value` exactly 0 (1,742, looks like a placeholder), 597 members starting on the first day of
+the records (tenure cut off), negative or impossible counts and hours, end before start (152), ages outside
+16-100 (143), plan lengths of 0 or 9 days (97), and missing values. 3,478 members (22.5%) break at least one
+rule. Section 5 now measures tenure to the extract date (2024-01-01) instead of to today.
 
 Everything below is scaffolded and owned, but still needs the actual write-up prose swapped in against the
 real numbers, and the bonus external data source picked. A first pass at the `report/` LaTeX skeleton for

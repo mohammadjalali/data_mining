@@ -6,7 +6,7 @@ The actual code lives in `notebooks/Group01_EDA_Code.ipynb`. This doc is the "wh
 
 ## Where we're at right now
 
-We don't have the real ACDC dataset loaded yet. The notebook is fully built out and ready to go, it just needs the actual data file dropped in and the `DATA_PATH` variable pointed at it. Once that happens, everyone should re-run their section, look at the real numbers, and fill in the markdown writeups with what actually shows up (not the placeholder text).
+The real dataset is in `data/acdc_members.csv` and the notebook runs top to bottom with real numbers. Sections 2 and 3 are done and evidence-backed. The rest still needs the group's own write-up prose swapped in against the real numbers, the decision log in section 3.7 needs to be reviewed and agreed, and the external data source for section 6 needs to be picked.
 
 ## Who owns what
 
@@ -26,7 +26,14 @@ Just framing. We're saying up front what ACDC actually wants (better marketing a
 This is the "look before you leap" step. Load the file, check how many rows and columns we've got, what types everything is, what percentage of each column is missing, and whether there are duplicate members. This catches dumb problems early, like if member_id isn't actually unique, we need to know that before we build anything on top of it.
 
 ### 3. Data Quality Issues (Member A)
-Same data, but now we're hunting for stuff that looks wrong rather than just missing. Things like people whose actual visits are higher than what their plan entitles them to (probably a data entry issue, not a superhuman customer), negative numbers where they shouldn't exist, or ages that don't make sense. The point isn't just to list problems, it's to say how each one could mess up clustering later and what we're going to do about it (drop the row, fill in a reasonable value, or treat it as its own category).
+Same data, but now we're hunting for stuff that looks wrong rather than just missing, and for every problem we show how we found it. The section follows one story:
+
+1. **Scan** every column with simple mechanical rules (wrong type, placeholder-like values such as 999 or -1, colliding spellings, very long tails, missing data). Each flag tells us where to look, so nothing depends on someone happening to notice it.
+2. **Standardise** what is only formatting (duplicates, spellings, dates, text numbers). Each fix starts from a flag, shows the evidence, applies the fix, and checks that nothing was lost.
+3. **List what is still wrong** as yes/no checks on every member, ranked in one chart by how many members each issue touches.
+4. **Prove** the main issues: do the time columns agree with each other, are values impossible, can broken values be recovered from other columns, is the missing data random.
+5. **Raw vs standardised** shows what the formatting fixes changed.
+6. **Decision log** says, for each issue, why it matters for clustering, what we do, and why. A strange value is not automatically wrong (a repeated member ID could be a real second record, a swipe after the end date could be a returning member), so the evidence has to back each decision.
 
 ### 4. Descriptive Stats & Visualizations (Member B)
 This is the bulk of the "get to know the data" work. We go group by group (demographics, plan and tier, engagement, add-ons, financial) and look at distributions and counts. For each group, the goal is to end with a one liner like "this looks useful for splitting customers into groups" or "this one's pretty flat across everyone, probably not a big differentiator." That judgment call is exactly what the instructors want to see, not just a wall of charts.
@@ -57,9 +64,9 @@ These four answers basically become the slides. Write them like you're actually 
 
 ## What's left before we can call Phase 1 done
 
-- [ ] Get the real dataset and drop it into a `data/` folder, update `DATA_PATH` in the notebook
-- [ ] Run every section for real, replace placeholder numbers with actual output
-- [ ] Fill in the writeups in sections 3, 4, 5, and 7 with what we actually see
+- [x] Get the real dataset and drop it into a `data/` folder, update `DATA_PATH` in the notebook
+- [x] Run sections 2 and 3 for real (sections 4 and 5 run, but still need their write-ups)
+- [ ] Review and agree the decision log in section 3.7, then fill in the writeups in sections 4, 5, and 7 with what we actually see
 - [ ] Pick the external data source for section 6 and add it in
 - [ ] Turn section 7's answers into the actual slide deck (3 to 5 content slides)
 - [ ] Everyone reads the whole notebook, not just their own section, before the discussion
