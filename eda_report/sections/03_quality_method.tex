@@ -118,3 +118,32 @@ For example, the spelling rule is only a few lines: count the distinct labels as
 \end{table}
 
 \noindent Two of the flags need a careful reading. ``One value dominates'' on \code{entitled_visits_last_period} (26.09 holds 27\%) is not a problem: it is what a plan with a fixed entitlement looks like, because the entitled visits depend on the plan. ``One value dominates'' on \code{lifetime_value} (0 holds 12\%) is a lead that needs investigation, which Section~\ref{sec:evidence} does. A flag points at where to look. It never decides.
+
+\subsection{Reading the flags: from flag to suspicion to test}
+A flag only says where to look. Table~\ref{tab:flagtest} turns each flag into a suspicion and says where it is tested. In the notebook, a markdown cell explaining \emph{why} comes before every cell that changes the data, and a discovery cell shows the values themselves before a flag is called a placeholder.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{From flag to suspicion to test (notebook 3.1).}
+\label{tab:flagtest}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.2\linewidth}Xp{0.13\linewidth}@{}}
+\toprule
+\textbf{Column} & \textbf{Flag} & \textbf{What we suspect} & \textbf{Tested in} \\
+\midrule
+\code{member_id} & should be unique but repeats & the same member appears twice & Sec.~\ref{sec:standardise} \\
+label columns & spellings collide & one category written in several ways & Sec.~\ref{sec:standardise} \\
+\code{lifetime_value} & numbers as text; 0 holds 12\%; negatives; long tail & currency symbols; zero used as ``unknown''; refunds; a few huge values & Sec.~\ref{sec:standardise}, \ref{sec:evidence} \\
+date columns & dates stored as text, two formats & day and month can be swapped & Sec.~\ref{sec:standardise} \\
+\code{membership_end} & 1970-01-01 placeholder & ``no end date'' stored as the Unix zero date & Sec.~\ref{sec:standardise}, \ref{sec:evidence} \\
+\code{membership_start} & one date holds 3.6\% & the records start there, so tenure is cut off & Sec.~\ref{sec:evidence} \\
+\code{days_since_last_visit} & negatives; placeholder 999 & 999 means ``unknown''; negatives impossible & Sec.~\ref{sec:evidence} \\
+\code{n_colleagues_on_account} & placeholder $-1$ & $-1$ means ``unknown'' & Sec.~\ref{sec:evidence} \\
+visit counts & negatives; very long tail & impossible counts; more than a visit a day & Sec.~\ref{sec:evidence} \\
+\code{entitled_visits_last_period} & one value dominates (27\%) & probably normal: fixed by the plan & Sec.~\ref{sec:evidence} \\
+add-on amounts & missing; negatives; 0 dominates & impossible amounts; missing may mean ``none'' & Sec.~\ref{sec:evidence} \\
+\code{n_renewals} & negatives & a count cannot be negative & Sec.~\ref{sec:evidence} \\
+\code{uses_bike_locker} & near-constant & no information to separate members & Sec.~\ref{sec:decisions} \\
+\bottomrule
+\end{tabularx}
+\end{table}

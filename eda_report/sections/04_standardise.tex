@@ -1,7 +1,7 @@
 \section{Data quality, part 2: standardising formats}
 \label{sec:standardise}
 
-This step changes how things are written and nothing about what they mean, so it is allowed to be mechanical. Every item below follows the same recipe: start from a scan flag, show the evidence, apply the fix, and check that nothing was lost. Anything that changes the meaning of a value (a placeholder, an impossible number) is left for the decision log (Section~\ref{sec:decisions}).
+This step changes how things are written and nothing about what they mean, so it is allowed to be mechanical. Every item below follows the same recipe: start from a scan flag, explain in a markdown cell \emph{why} the action is needed, show the evidence, apply the fix, and check that nothing was lost. Anything that changes the meaning of a value (a placeholder, an impossible number) is left for the decision log (Section~\ref{sec:decisions}).
 
 \subsection{Step 1: repeated members}
 \textbf{Flag:} \code{member_id} should be unique but repeats. \textbf{Question:} is a repeat a legitimate second record, such as a renewal, a re-join or a plan change, or an error? \textbf{Evidence:} the notebook compares the repeats with the rows they copy. Of the 15 repeated \code{member_id} values, \textbf{all 15 are identical in every column}, and they sit in the last 15 rows of the file (positions 15,450 to 15,464). \textbf{Decision:} drop the second copy, which takes the file from 15,465 to \textbf{15,450 rows}. \textbf{Reason:} copies that match in every column and sit together at the end look like a re-appended batch, an export artifact. A genuine second record of a member would differ in at least one value. Had the repeats differed, they would have been kept and investigated.

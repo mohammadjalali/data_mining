@@ -4,6 +4,38 @@
 \subsection{Rules as yes/no checks}
 After standardising, the notebook turns every remaining concern into a \emph{rule}: a yes/no check evaluated for every member. Because the count, the chart and the evidence all use the same definition, the numbers agree everywhere. The rules come from three sources: the data dictionary (the guide's variable description), logic (a start date cannot come after an end date) and the scan flags. There are \textbf{6 time rules and 17 value rules}, plus one missing-data check for each of the seven columns with gaps. The thresholds that need judgement (age 16 to 100, at most one visit a day, at most 24 meeting-room hours a day) are assumptions, and the notebook says so; the evidence below shows what each one catches.
 
+\subsection{Exploring the dates, ages and visit counts before writing the rules}
+The rules contain thresholds, and the notebook does not take them from memory: four short explorations come first, each ending with what it means for a rule.
+
+\textbf{Dates (Figure~\ref{fig:exdates}).} \code{membership_start} runs from 2021-01-01 to 2023-12-30, so the records cover three years. The end dates pile up towards the end of 2023 and stop on 2024-01-01 (75 members on that last day). Nothing can end after the file was produced, so 2024-01-01 is the \emph{extract date} that the rules use. Two columns reach outside the window: some end dates and swipes are earlier than the first possible start (2020), and swipes run to 2024-04-28, four months after the extract.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/explore_dates.png}
+\caption{Members per month in each date column. The dashed lines mark 2021-01-01 and 2024-01-01 (notebook 3.3).}
+\label{fig:exdates}
+\end{figure}
+
+\textbf{How the dates relate to each other.} In a clean file the order is start $\le$ last swipe $\le$ end $\le$ extract date. It holds for 99.4\% of members (start before swipe), 98.7\% (start before end, ended members), 98.1\% (swipe before end, ended members) and 99.8\% (swipe before the extract date). Each line that fails becomes a time rule. The longest membership is 1,095 days, exactly the three-year window, and 152 members have a negative length, which cannot be true.
+
+\textbf{Ages (Figure~\ref{fig:exages}).} Between 18 and 93 the ages form one block that thins out slowly. Only 98 members are under 16 and 45 are over 100, and nobody is between 94 and 130. Any lower limit from 10 to 18 flags the same 97 to 98 members, and any upper limit from 93 to 130 flags the same 45, so the limits 16 and 100 sit in empty stretches of the data and the exact choice does not matter. A lower limit of 20 would be wrong: it would flag another 242 members aged 18 or 19.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/explore_ages.png}
+\caption{Ages in the raw file on a log scale. The dashed lines are the limits 16 and 100 (notebook 3.3).}
+\label{fig:exages}
+\end{figure}
+
+\textbf{Visit frequency (Figure~\ref{fig:exvisits}).} A member cannot visit more than once a day, so 7 a week is a physical limit, not a statistical cut-off. The count is stable above it: 42 members above 7, 40 above 8, 35 above 10. Using the 99th percentile (5.3) would flag hundreds of plausible heavy visitors (294 above 5), which is why a percentile is not used. The same reasoning gives the 24 hours a day limit for meeting-room hours.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/explore_visits.png}
+\caption{Average weekly visits in the raw file on a log scale. The dashed line is 7 a week (notebook 3.3).}
+\label{fig:exvisits}
+\end{figure}
+
 \subsection{The register: every issue and the members it touches}
 Figure~\ref{fig:register} ranks all issues by the number of members affected. Table~\ref{tab:register} lists the same counts. The headline:
 
@@ -121,7 +153,16 @@ If recency equals the end date (or the extract date for active members) minus th
 \end{itemize}
 
 \subsubsection{Q3. What is 999?}
-The placeholder is reported for 1,298 members (8.4\%). It could mean ``never visited''. The notebook tests this. \textbf{97.6\%} of these members have a swipe date inside their membership window, and their median total visits is 13, against 37 for everyone else, so they have a normal, if slightly lighter, visit history and did visit. 999 is therefore a placeholder for ``unknown'', and the value cannot be used as a number.
+\textbf{How we found it.} The scan raised ``placeholder-like value 999 (8.4\%)''. That rule only knows that 999 is a number systems often use for ``unknown'', so the notebook first looks at the values themselves (Figure~\ref{fig:found999}). 999 holds 1,298 members, while 998 and 1000 hold none and every other value around it holds at most one; the largest value that is not 999 is 1,212. A real count of days does not jump from almost nothing to 1,298 and back, so 999 is a code written by a system.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/found_999.png}
+\caption{How we found the 999: members per value of \code{days_since_last_visit} between 990 and 1010 (notebook 3.4).}
+\label{fig:found999}
+\end{figure}
+
+\textbf{What it stands for.} The placeholder is reported for 1,298 members (8.4\%). It could mean ``never visited''. The notebook tests this. \textbf{97.6\%} of these members have a swipe date inside their membership window, and their median total visits is 13, against 37 for everyone else, so they have a normal, if slightly lighter, visit history and did visit. 999 is therefore a placeholder for ``unknown'', and the value cannot be used as a number.
 
 \begin{figure}[H]
 \centering
@@ -144,6 +185,8 @@ The scan flagged that one start date holds 3.6\% of the raw rows. On the cleaned
 
 \subsection{Can we trust the numbers?}
 \subsubsection{Impossible values and outliers}
+\textbf{How we found them.} The notebook looks at the actual values behind the scan flags. The odd ages form two separate groups: 1 to 9 (97 of the 98 ages under 16) and 131 to 149 (none between 101 and 130), far from the 18 to 93 range of the other members, which points to wrong entries and not to a few members near a limit. In \code{n_colleagues_on_account}, $-1$ is the only negative value (the others run from 0 to 9), so it is a code. The other negatives are few (7 to 66 per column) and impossible for a count or an amount of use.
+
 The first check looks at how many values are impossible and how extreme the outliers are (Figure~\ref{fig:values}). Ages run from 1 to 149 (percentiles: 1\% at 18, median 34, 99\% at 57). Applying the interquartile-range rule flags 97 low and 160 high ages, 1,730 high visit totals and 1,204 high lifetime values. The interquartile range, IQR, is the span of the middle half of the data. A value far outside it is a \emph{candidate} outlier, not proof of an error: the very high lifetime values may be the most valuable members.
 
 \begin{table}[H]
