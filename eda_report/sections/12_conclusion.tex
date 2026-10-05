@@ -1,0 +1,18 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\subsection{What this deliverable established}
+\begin{enumerate}
+  \item \textbf{The raw file was not fit for analysis, and we know exactly why.} A column scan found 19 flagged columns; rules turned them into counts (3,478 members break at least one rule); checks and charts proved each important issue; 25 documented decisions repaired, blanked or flagged what was wrong; and a final check confirmed that no member still breaks a repaired rule. Nothing was changed without evidence and a reason, and unknown values were left unknown instead of being invented.
+  \item \textbf{The cleaned data supports a description of members from several views.} Plan tier and tenure explain value, while utilization and recency describe a different dimension of behaviour, and lifecycle (tenure, renewals, active or ended) adds a third. Demographics describe the members but do not separate them.
+  \item \textbf{There are already actionable insights.} The clearest is the group of premium members who still pay but have almost stopped coming (1,374 members), followed by the early leavers, who point to the first months as the place to improve.
+  \item \textbf{The base contains distinct kinds of members:} a tier ladder, a lifecycle split, and two kinds of value.
+\end{enumerate}
+
+\subsection{Limits of this analysis}
+\begin{itemize}
+  \item The dataset has one row per member, with no visit-by-visit or payment history, so we can see that premium members are absent but not when they stopped, and we assume ``no end date'' means they still pay.
+  \item 18\% of lifetime values are unknown, and 74\% of members have already left, so any picture of member behaviour may describe leavers more than current members.
+  \item Several thresholds are assumptions (age 16 to 100, at most one visit a day), and some ambiguous cases (zero lifetime value, negative lifetime value) rest on evidence of resemblance, not on certainty. The decision log states the opposite reading for each, and the flags let later work test it.
+  \item The Eurostat data is market context, not proof about ACDC's members.
+\end{itemize}

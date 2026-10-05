@@ -1,0 +1,78 @@
+\section{Synthesis: findings, limits and patterns}
+\label{sec:synthesis}
+
+The notebook's section 7 answers the four questions of the project guide. This section follows the same order.
+
+\subsection{Most unexpected or insightful findings}
+
+\textbf{1. Many active premium members have almost stopped coming.} Active members on dedicated desk and full time use a median of only 0.06 and 0.05 of their entitlement, against 0.83 and 0.55 for members of those tiers who left (Figure~\ref{fig:absent}). Across the three premium tiers, \textbf{1,374 of the 2,134 active members (64\%) use less than a fifth of their plan}. Their median last swipe was 174 days before the extract date, they hold 12\% of all known lifetime value, and their memberships have not ended (we assume they are still paying). This does not look like an artefact of unfinished billing periods: the median implied period length is the same for active and ended members (8.7 weeks). They are the clearest retention risk in the data, and a tier-based view hides them.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{../slides/figures/paying_but_absent.png}
+\caption{Median share of the plan used, by status, in the premium tiers (notebook 5.2 and 7). Active dedicated-desk and full-time members barely use their plan.}
+\label{fig:absent}
+\end{figure}
+
+\textbf{2. Value and behaviour are almost independent.} Lifetime value follows tenure and tier (rank correlation 0.93 with tenure) but hardly relates to utilization (0.10). Judging members by value alone and judging them by behaviour alone will therefore put many of them in different places, so the two views add information to each other instead of repeating it. Figure~\ref{fig:quadrants} shows it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{../slides/figures/value_vs_use.png}
+\caption{Lifetime value (log scale) against the share of the plan used. Orange: active premium members who use less than a fifth of their plan. Only members with a known lifetime value are drawn (1,013 of the 1,374).}
+\label{fig:quadrants}
+\end{figure}
+
+\textbf{3. Churn is the dominant fact.} 74\% of members have ended, from 87\% on hot desk to 43\% on dedicated desk. Even among ``active'' members, 864 (22\%) have not swiped for 180 days.
+
+\textbf{4. Who a member is matters little; what they buy and do matters a lot.} Gender, age and account type explain almost none of the differences in value or usage, plan tier explains 40\% of the spread in value, and country and industry a few percent.
+
+\subsection{Data limitations that risk the analysis, and how we mitigate them}
+\begin{table}[H]
+\centering
+\caption{Limitations, their risk and the mitigation (notebook 7).}
+\label{tab:limits}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.23\linewidth}X@{}}
+\toprule
+\textbf{Limitation} & \textbf{Risk} & \textbf{Mitigation} \\
+\midrule
+3,478 members (22.5\%) break at least one validity rule & broken values distort averages and comparisons & repair what can be recovered from other columns (done), leave the rest unknown instead of inventing it, and flag the rows we keep \\
+\addlinespace
+Lifetime value is unknown for 2,782 members (18\%), including 1,742 exact zeros that look like placeholders & the value view loses almost a fifth of the members & fill in later within tier from tenure (rank correlation about 0.9), keep a flag, and compare results with and without these members \\
+\addlinespace
+Lifetime value is very skewed (67\% of the value is in the top 10\% of members) & a few members dominate every average & use a log-type scale for charts and comparisons; keep high-value members instead of treating them as errors \\
+\addlinespace
+Recency is unreliable in the raw column (999 placeholder, a different meaning for active and ended members), and 864 ``active'' members have not swiped for 180+ days & a behaviour measure built on the raw column would mix absent and new members & one recency definition (extract date minus last swipe), and \code{is_active} read as ``no end date'', not ``engaged'' \\
+\addlinespace
+Tenure is cut off for the 597 members who start on the first day of the records, and unknown where dates contradict & loyalty is understated for the longest-standing members & flag them and read their tenure as a minimum \\
+\addlinespace
+One row per member, no visit history, and the ``last period'' is not defined precisely & we cannot see change over time, for example when a premium member stopped coming & state it as a limitation and recommend collecting visit-level data \\
+\addlinespace
+74\% of members have ended, 26\% are active & any picture of member behaviour may mostly describe members who left & treat lifecycle (active or ended) as its own view and look at active members separately \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Patterns that suggest distinct kinds of members}
+\begin{itemize}
+  \item \textbf{A tier ladder.} Value, tenure and add-on breadth rise from hot desk to private office (median lifetime value from 353 to 21,464).
+  \item \textbf{Two behaviours inside the premium tiers.} Among active members of dedicated desk and full time, usage is near zero, while members who left used their plan heavily. The tier does not show this split. The 1,374 active premium members who use less than a fifth of their plan are flagged as \code{paying_but_absent} and are the clearest retention risk.
+  \item \textbf{A lifecycle split.} New members (short tenure, very recent swipes), members who left early (4,661 members, 30\% of the base, left within four months), members who left after a long engaged time, and long-standing members who are still active (Figure~\ref{fig:lifecycle}).
+  \item \textbf{Two kinds of value.} On a log scale the distribution of lifetime value has two humps, one around a few hundred and one in the thousands (Section~\ref{sec:descriptive}), and value is almost unrelated to how much of the plan a member uses (Section~\ref{sec:features}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/lifecycle_tenure.png}
+\caption{Tenure of ended and active members: many leave early, active members are longer-standing (drawn from the analysis-ready table).}
+\label{fig:lifecycle}
+\end{figure}
+
+\subsection{How we would explain it to ACDC}
+\begin{itemize}
+  \item \textbf{What separates members:} (1) how much a member is worth, which follows plan tier and time as a member, (2) how much of the plan they really use, (3) where they are in their life with ACDC (new, long-standing, gone), (4) how many extra services they use, and (5) how recently they came. Who they are (age, gender, company or individual) matters much less.
+  \item \textbf{Kinds of members to think about:} new members, members who leave early, members who stay for a while and then leave, loyal heavy users, and premium members who pay but no longer come.
+  \item \textbf{What it means for ACDC:} premium members who stopped coming are valuable and still paying, so they are the first to contact; the early leavers point to the first months as the place to improve; heavy users of premium plans are the group to protect and to learn from.
+  \item \textbf{Biggest challenges we foresee:} lifetime value is unknown or doubtful for 18\% of members; most of the base (74\%) has already left, so any picture of behaviour may mostly describe leavers; value and behaviour disagree, so they need to be explained side by side; and without visit-level history we can see that premium members are absent but not when they stopped.
+\end{itemize}

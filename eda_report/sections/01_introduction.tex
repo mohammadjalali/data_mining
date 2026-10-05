@@ -1,0 +1,82 @@
+\section{Introduction and scope}
+\label{sec:intro}
+
+\subsection{The business problem}
+ACDC rents desks, flexible seats and private offices to freelancers, remote workers and small teams. It knows each member's plan, visits, add-on use and revenue, but it manages them as a single group. Marketing offers, plan design and retention work all depend on knowing that members differ. The project looks for the different kinds of members inside the base, so that different actions can be taken for each.
+
+The notebook (section 1) names three business decisions that segments should support:
+\begin{itemize}
+  \item \textbf{Marketing:} which members to offer add-ons or an upgrade, and which to win back.
+  \item \textbf{Pricing and plans:} whether the five plan tiers match how members really use the space.
+  \item \textbf{Retention:} 74\% of the members in the file have already ended their membership, so finding members who are about to leave, or who have already stopped coming, matters most.
+\end{itemize}
+
+\subsection{Method: CRISP-DM}
+The project follows CRISP-DM, the standard process for data mining. Figure~\ref{fig:crisp} shows its six phases and which of them this deliverable covers. The exploratory analysis (Deliverable 1) covers business understanding and data understanding completely, and starts data preparation, because every data-quality decision is already a preparation decision. Modelling, evaluation and deployment are outside this deliverable.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.22cm, every node/.style={font=\footnotesize}]
+  \node[box, fill=acdcblue!30, text width=2.0cm] (a) {1. Business understanding};
+  \node[box, fill=acdcblue!30, text width=2.0cm, right=of a] (b) {2. Data understanding};
+  \node[box, fill=acdcorange!25, text width=2.0cm, right=of b] (c) {3. Data preparation};
+  \node[gbox, text width=2.0cm, right=of c] (d) {4. Modelling};
+  \node[gbox, text width=2.0cm, right=of d] (e) {5. Evaluation};
+  \node[gbox, text width=2.0cm, right=of e] (f) {6. Deployment};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr,color=acdcgrey] (d)--(e); \draw[arr,color=acdcgrey] (e)--(f);
+  \draw[arr,color=acdcgrey] (f.north) -- ++(0,0.6) -| (a.north);
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcblue] (a.south west) ++(0,-0.15) -- ($(b.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=4.4cm] {\textbf{covered here}\\sections 1 to 8 of the notebook};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcorange] (c.south west) ++(0,-0.15) -- ($(c.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=2.6cm] {\textbf{started here}\\decisions in 3.8, features in 5};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcgrey] (d.south west) ++(0,-0.15) -- ($(f.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=4.4cm] {\textbf{outside this deliverable}};
+\end{tikzpicture}
+\caption{CRISP-DM and the part of it covered by this deliverable.}
+\label{fig:crisp}
+\end{figure}
+
+\subsection{Three views of a member}
+The notebook looks at the members from three views and checks that the data can support each one (Figure~\ref{fig:perspectives}). The third view, lifecycle, was added because retention is the largest business issue in the data (4.2), and because lifecycle is only partly captured by value: tenure and value move together, but renewals and recent activity add information (5.3).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[box, text width=4.2cm, minimum height=1.2cm] (v) at (-5.2,0) {\textbf{Value}\\what a member is worth};
+  \node[obox, text width=4.2cm, minimum height=1.2cm] (b) at (0,0) {\textbf{Behaviour}\\how the space is used};
+  \node[grbox, text width=4.2cm, minimum height=1.2cm] (l) at (5.2,0) {\textbf{Lifecycle and loyalty}\\where the member is in their time with ACDC};
+  \node[note, text width=4.2cm] (vn) at (-5.2,-1.7) {lifetime value, plan tier, value per visit};
+  \node[note, text width=4.2cm] (bn) at (0,-1.7) {utilization of the plan, weekly visits, recency, add-on breadth};
+  \node[note, text width=4.2cm] (ln) at (5.2,-1.7) {tenure, renewals, active or ended};
+  \node[gbox, text width=13.2cm] (m) at (0,-3.7) {together they describe the different kinds of members, to support marketing, pricing and retention};
+  \draw[arr] (v.south) -- (vn.north); \draw[arr] (b.south) -- (bn.north); \draw[arr] (l.south) -- (ln.north);
+  \draw[arr] (vn.south) -- (-5.2,-3.2); \draw[arr] (bn.south) -- (0,-3.2); \draw[arr] (ln.south) -- (5.2,-3.2);
+\end{tikzpicture}
+\caption{The three views and the variables behind each.}
+\label{fig:perspectives}
+\end{figure}
+
+\subsection{What this report covers}
+The report follows the notebook section by section. Table~\ref{tab:map} maps report sections to notebook sections.
+
+\begin{table}[H]
+\centering
+\caption{Map between this report and the notebook.}
+\label{tab:map}
+\begin{tabular}{@{}p{0.3\linewidth}p{0.18\linewidth}p{0.42\linewidth}@{}}
+\toprule
+\textbf{Report section} & \textbf{Notebook} & \textbf{Content} \\
+\midrule
+2 Data overview & 2 & Size, types, gaps, repeated rows \\
+3 Quality method & 3.1 & The column scan \\
+4 Standardising & 3.2, 3.6 & Duplicates, labels, numbers, dates \\
+5 Evidence & 3.3 to 3.5 & Register of issues and the proof \\
+6 Decisions & 3.7, 3.8 & Decision log and repairs \\
+7 Descriptive analysis & 4 & Five groups of variables \\
+8 Features & 5 & New variables, what matters \\
+9 External data & 6 & Eurostat cross-check (bonus) \\
+10 Synthesis & 7 & Findings, limits, patterns \\
+11 Dashboard & 8 & Interactive tool (bonus) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A rule that shapes everything: every decision needs evidence}
+The project instructions state one rule that runs through the whole notebook and this report. For anything done to the data (drop, impute, cap, merge categories, recode, transform), the notebook must show three things: \textbf{the evidence that exposed the problem} (a systematic scan, check or chart, not ``we noticed it''), \textbf{the reason for the chosen action} (why this action and not another, and what would justify the opposite), and \textbf{a check that the fix did what we claimed} (counts before and after). Odd does not mean wrong. A repeated \code{member_id} may be a legitimate second record, identical rows may be genuine, and a very high lifetime value may be the most valuable member. When a decision has no stated reason, it is unfinished.

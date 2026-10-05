@@ -231,3 +231,30 @@ report/*.fdb_latexmk
 report/*.bbl
 report/*.blg
 report/sections/*.aux
+.gstack/
+submission/
+# written by notebook section 8 (the dashboard reads it); regenerate by running the notebook
+data/acdc_members_analysis_ready.csv
+
+# slides build output (rebuild with `make` in slides/)
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.vrb
+
+# course document build output (rebuild with `make` in docs/notebook_course/)
+docs/notebook_course/*.aux
+docs/notebook_course/*.log
+docs/notebook_course/*.out
+docs/notebook_course/*.toc
+
+# EDA report build output (rebuild with `make eda-report`)
+eda_report/*.aux
+eda_report/*.log
+eda_report/*.out
+eda_report/*.toc
+eda_report/*.lof
+eda_report/*.lot

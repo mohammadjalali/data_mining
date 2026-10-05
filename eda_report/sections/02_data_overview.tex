@@ -1,0 +1,73 @@
+\section{Data overview}
+\label{sec:overview}
+
+\subsection{Loading the export}
+The member file \code{data/acdc_members.csv} is semicolon-delimited, not comma-delimited, so it is read with \code{sep=";"}. The notebook then keeps an untouched copy, \code{raw}. This copy serves two purposes: the column scan of Section~\ref{sec:method} must test what the export really contained, and the raw-versus-standardised comparison (Section~\ref{sec:standardise}) needs something to compare with.
+
+The file has \textbf{15,465 rows and 31 columns}, one row per member, covering a period from the first day of the records (2021-01-01) to the date of the extract (2024-01-01), which is three years.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm]
+  \draw[thick, color=acdcblue] (0,0) -- (13,0);
+  \foreach \x/\l in {0/2021, 4.33/2022, 8.66/2023, 13/2024} {
+    \draw[thick] (\x,0.12) -- (\x,-0.12); \node[note, below=2pt] at (\x,-0.1) {\l-01-01};
+  }
+  \node[obox, minimum width=3.6cm] at (1.9,1.5) {first day of the records\\597 members start here};
+  \node[box, minimum width=3.6cm] at (11.1,1.5) {extract date\\latest real end date};
+  \draw[oarr] (1.9,0.95) -- (0.05,0.1);
+  \draw[arr] (11.1,0.95) -- (12.95,0.1);
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, color=acdcgrey] (0,-1.1) -- (13,-1.1);
+  \node[note] at (6.5,-1.7) {at most 1,095 days of tenure; members who began earlier look as if they began on the first day};
+\end{tikzpicture}
+\caption{The window of the data. The records start on 2021-01-01 and the file was extracted on 2024-01-01.}
+\label{fig:window}
+\end{figure}
+
+\subsection{Types and first impressions}
+Table~\ref{tab:types} groups the columns by the type pandas assigned on loading. Two things already look wrong at this level: a column that should be numeric is stored as text (\code{lifetime_value}), and the three date columns are text as well. The first rows also show that the same label can be written in several ways (for example \code{Female}, \code{F}, and \code{female} for gender; \code{Portugal}, \code{portugal} and \code{PT} for country). These observations are only a first look. Section~\ref{sec:method} replaces ``glancing'' with a systematic scan.
+
+\begin{table}[H]
+\centering
+\caption{Column types in the raw export (notebook 2).}
+\label{tab:types}
+\begin{tabular}{@{}p{0.12\linewidth}p{0.08\linewidth}p{0.72\linewidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Count} & \textbf{Columns} \\
+\midrule
+text & 9 & \code{member_id}, \code{gender}, \code{industry}, \code{country}, \code{plan_tier}, \code{membership_start}, \code{membership_end}, \code{last_badge_swipe}, \code{lifetime_value} \\
+whole numbers & 7 & \code{n_colleagues_on_account}, \code{plan_days_per_week}, \code{days_since_last_visit}, \code{total_visits}, \code{actual_visits_last_period}, \code{uses_print}, \code{n_renewals} \\
+decimals & 6 & \code{age}, \code{avg_weekly_visits}, \code{entitled_visits_last_period}, \code{meeting_room_hours}, \code{event_space_hours}, \code{guest_passes_issued} \\
+yes/no & 9 & \code{is_team_account} and eight \code{uses_*} add-on flags \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The age column holds decimals only because it contains missing values: a plain whole-number column cannot hold a gap. Ages are whole years in the data.
+
+\subsection{Missing values}
+Seven columns contain gaps (Table~\ref{tab:missing}). The two add-on amount columns are the largest, followed by the main value variable.
+
+\begin{table}[H]
+\centering
+\caption{Share of rows with a missing value in the raw export (notebook 2).}
+\label{tab:missing}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Column} & \textbf{Missing} & \textbf{Share} \\
+\midrule
+\code{meeting_room_hours} & 1,298 & 8.4\% \\
+\code{guest_passes_issued} & 1,271 & 8.2\% \\
+\code{lifetime_value} & 1,040 & 6.7\% \\
+\code{age} & 558 & 3.6\% \\
+\code{gender} & 530 & 3.4\% \\
+\code{country} & 430 & 2.8\% \\
+\code{plan_tier} & 105 & 0.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Missing values are not the whole story. The later sections show that some columns have no blanks at all and still hide missing information behind placeholders (an end date of 1970-01-01, 999 days since the last visit, a value of $-1$ colleagues). The missing-value table therefore understates the real amount of unknown data.
+
+\subsection{Repeated members}
+A member-level file should hold each \code{member_id} once. The notebook counts the repeats: \textbf{15 rows repeat a \code{member_id}, and all 15 are also complete duplicates} (identical in every column). Section~\ref{sec:standardise} explains why they are dropped and why this is justified here but would not be in general.

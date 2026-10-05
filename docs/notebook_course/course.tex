@@ -1,0 +1,501 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{acdcblue}{HTML}{2F5D8C}
+\definecolor{acdcorange}{HTML}{D9822B}
+\definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{tipbg}{HTML}{EAF2FA}
+\definecolor{trybg}{HTML}{FDF1E3}
+
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{codebg}, frame=single, rulecolor=\color{gray!40},
+        keywordstyle=\color{acdcblue}\bfseries, commentstyle=\color{gray}\itshape, stringstyle=\color{acdcorange},
+        breaklines=true, columns=fullflexible, showstringspaces=false, aboveskip=0.8em, belowskip=0.6em, xleftmargin=0.5em, xrightmargin=0.5em}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sect}[1]{\textsc{section #1}}
+
+% Simple coloured boxes (no extra packages needed)
+\newenvironment{callout}[2]{%
+  \par\medskip\noindent\begin{lrbox}{\calloutbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-0.8pt\relax}\raggedright\textbf{\color{#1}#2}\par\smallskip}%
+  {\end{minipage}\end{lrbox}\fcolorbox{gray!50}{\calloutcolor}{\usebox{\calloutbox}}\par\medskip}
+\newsavebox{\calloutbox}
+\newcommand{\calloutcolor}{tipbg}
+\newenvironment{keyidea}{\renewcommand{\calloutcolor}{tipbg}\begin{callout}{acdcblue}{Key idea}}{\end{callout}}
+\newenvironment{tryit}{\renewcommand{\calloutcolor}{trybg}\begin{callout}{acdcorange}{Try it in the notebook}}{\end{callout}}
+\newenvironment{checkyourself}{\renewcommand{\calloutcolor}{tipbg}\begin{callout}{acdcblue}{Check yourself}}{\end{callout}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ACDC EDA notebook: a guided course}
+\fancyhead[R]{\small Group 01}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{Understanding the ACDC EDA Notebook}\\[0.4em]\large A guided course for the team\\[0.2em]\normalsize Deliverable 1: exploratory data analysis}
+\author{Group 01}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{callout}{acdcorange}{About this document}
+This course is an AI-assisted draft. It explains \code{notebooks/Group01_EDA_Code.ipynb} in teaching order, so that every team member can follow it, explain it and defend it. Read it next to the notebook, and check each number against the notebook output. If something here disagrees with the notebook, the notebook is right, so please fix this document. The AI help should be listed in the AI Usage Statement.
+\end{callout}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{How to use this course}
+
+\textbf{Who it is for.} Anyone on the team who has seen basic Python but did not write the notebook. No statistics background is assumed, and new words are explained when they first appear (a glossary sits at the end).
+
+\textbf{How it is organised.} One chapter per part of the notebook, in the same order. Each chapter has four parts: the \emph{question} the part answers, a \emph{walk-through} of what the code does and why, the \emph{result} to remember, and a few exercises. Boxes mark the most useful bits:
+
+\begin{keyidea}
+A key idea is something you should be able to say in one sentence without looking.
+\end{keyidea}
+\begin{tryit}
+A task to do yourself in Jupyter. Doing is the fastest way to understand.
+\end{tryit}
+\begin{checkyourself}
+Questions to answer out loud. Answers to the numbered exercises are in the appendix.
+\end{checkyourself}
+
+\textbf{Suggested pace.} Two sittings of about two hours. First sitting: chapters 1 to 8 (the data quality work, the heart of the notebook). Second sitting: chapters 9 to 13, then the exercises.
+
+\textbf{Setup in four lines.}
+\begin{lstlisting}[language=bash]
+uv sync                              # install the project environment
+python3 scripts/setup_git.py         # once per clone: keeps notebook outputs out of git
+uv run jupyter lab                   # open notebooks/Group01_EDA_Code.ipynb
+\end{lstlisting}
+Then use \emph{Run All}. The whole notebook runs top to bottom without errors.
+
+% =====================================================================
+\section{The big picture}
+
+\subsection{The business problem}
+ACDC (Amazing Creative Desk Coworking) sells workspace memberships. Today it sees one group of 15,450 members. It wants to know who its members really are, so that marketing, pricing and retention can be different for different people. The project looks for the different kinds of members inside the base.
+
+\subsection{CRISP-DM in one paragraph}
+CRISP-DM is the usual project cycle for data mining: business understanding, data understanding, data preparation, modelling, evaluation, deployment. The notebook covers the first two and starts the third. This is why the notebook spends so much time on data quality: bad data gives wrong conclusions.
+
+\subsection{The three perspectives}
+The notebook looks at the members from three views: \textbf{value} (what a member is worth), \textbf{behaviour} (how the space is used) and \textbf{lifecycle} (where the member is in their time with ACDC). The analysis checks that each view is possible with this data.
+
+\subsection{Map of the notebook}
+\begin{longtable}{@{}p{0.09\linewidth}p{0.36\linewidth}p{0.49\linewidth}@{}}
+\toprule
+\textbf{Section} & \textbf{Title} & \textbf{What it does} \\
+\midrule
+1 & Business understanding & Why ACDC cares; the three perspectives \\
+2 & Loading and overview & Shape, types, first look at gaps and duplicates \\
+3 & Data quality & Scan, standardise, find what is wrong, prove it, decide, repair (3.1 to 3.8) \\
+4 & Descriptive statistics & Five groups of variables, each with a takeaway \\
+5 & Feature engineering & New variables (utilization, tenure, and more) and which variables matter \\
+6 & Bonus: external data & Eurostat remote-work data to cross-check the picture \\
+7 & Synthesis & The findings, the limits, and the patterns in the base \\
+8 & Bonus: dashboard & An interactive Streamlit dashboard on the cleaned table \\
+\bottomrule
+\end{longtable}
+
+\begin{keyidea}
+The spine of the notebook is one rule from our project instructions: \textbf{every data decision needs the evidence that exposed the problem, the reason for the chosen action, and a check that the fix worked.} Whenever you read a cell, look for these three things.
+\end{keyidea}
+
+% =====================================================================
+\section{Five pandas ideas you need}
+
+Everything in the notebook is built from a handful of pandas tools. If you know these five, you can read almost any cell.
+
+\textbf{1. A DataFrame and a Series.} The table is \code{df}. One column, such as \code{df["age"]}, is a Series.
+
+\textbf{2. A boolean mask} is a yes/no value for every row. It is the single most used idea in section 3.
+\begin{lstlisting}
+is_999 = df["days_since_last_visit"] == 999     # True/False for each member
+is_999.sum()                                     # how many members: 1,298
+is_999.mean()                                    # the share of members
+df[is_999]                                       # only the rows where it is True
+\end{lstlisting}
+Masks can be combined: \code{&} means and, \code{|} means or, and \code{~} means \emph{not}. So \code{~is_999 & (gap > 1)} reads ``not a 999, and the gap is bigger than one day''.
+
+\textbf{3. Missing values (NaN)} mean ``unknown''. Statistics such as the mean skip them. \code{df["x"].isna()} is a mask of the unknown values.
+
+\textbf{4. \code{value_counts()}} counts how often each value appears. It is how we see spelling variants and placeholders: a value that appears far more often than it should stands out.
+
+\textbf{5. \code{groupby(...).agg(...)}} computes a statistic per group, for example the median of utilization for active and for ended members.
+
+\begin{tryit}
+In a new cell, run \code{df["gender"].value_counts()} and then \code{(df["age"] > 100).sum()}. Predict the output before you run it.
+\end{tryit}
+
+\textbf{A warning about pandas 3.} This project uses pandas 3. One shortcut that works in older versions, reading dates with \code{format="mixed", dayfirst=True}, silently swaps day and month on ISO dates here. Chapter 6 shows how we noticed and fixed it.
+
+% =====================================================================
+\section{Sections 1 and 2: first look at the data}
+
+\textbf{Question.} What does the file look like before we touch it?
+
+The file is semicolon-delimited, not comma-delimited, so it is read with \code{sep=";"}. Right after loading, the notebook keeps an untouched copy, \code{raw = df.copy()}. Two reasons: the scan in section 3.1 must run on what the export really contained, and the raw-versus-clean comparison in 3.6 needs something to compare with.
+
+The first look gives four facts:
+\begin{itemize}
+  \item 15,465 rows and 31 columns.
+  \item Several columns that should be numbers or dates are stored as text (\code{lifetime_value}, three date columns).
+  \item Seven columns have missing values, from 0.7\% (\code{plan_tier}) to 8.4\% (\code{meeting_room_hours}).
+  \item 15 rows repeat a \code{member_id}, and all 15 are complete copies of earlier rows.
+\end{itemize}
+
+\begin{keyidea}
+\code{df.head()}, \code{df.info()} and a missing-value table show the \emph{surface} of the data. They cannot show that ``Female'', ``female'' and `` Female'' are the same label, or that 999 is a fake number. That is why section 3 starts with a systematic scan and not with a glance.
+\end{keyidea}
+
+% =====================================================================
+\section{Section 3.1: the column scan}
+
+\textbf{Question.} How do we find problems without already knowing them?
+
+This is the answer to the most common challenge to the notebook (``did you just notice these?''). No. We run the same mechanical rules on every column, and a rule that raises a \emph{flag} tells us where to look. The scan knows nothing about ACDC. It asks only generic questions:
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.40\linewidth}p{0.27\linewidth}@{}}
+\toprule
+\textbf{Rule (flag)} & \textbf{What it asks} & \textbf{What it found} \\
+\midrule
+Missing $>5\%$ & Are there many gaps? & \code{meeting_room_hours}, \code{lifetime_value} \\
+Near-constant & Does one value hold $>99\%$? & \code{uses_bike_locker} \\
+Key repeats & Should be unique but is not? & \code{member_id} (15 repeats) \\
+Numbers stored as text & Does $>90\%$ convert to a number? & \code{lifetime_value} \\
+Dates stored as text & Do $>90\%$ look like a date? & Three date columns \\
+Placeholder-like value & Is $-1$, 99, 999, 9999 or 99999 common? & 999 days, $-1$ colleagues \\
+Negative values & Is the minimum below 0? & Several count columns \\
+Very long tail & Is the max $>5\times$ the 99th percentile? & \code{lifetime_value} \\
+One value dominates & Does one value hold $>10\%$? & \code{lifetime_value} = 0 \\
+Spellings collide & Do labels merge once case, spaces, punctuation are ignored? & Gender, tier, country, industry \\
+One date piles up & Does one date hold $>1\%$ of rows? & 2021-01-01 \\
+\bottomrule
+\end{longtable}
+
+The code is deliberately split into small functions, each one a rule. Here is the whole idea in a few lines:
+
+\begin{lstlisting}
+def norm(s):                       # ignore case, spaces, punctuation
+    return s.str.lower().str.replace(r"[^a-z0-9]", "", regex=True)
+
+def spelling_flags(t):
+    if t.nunique() > norm(t).nunique():            # fewer labels after cleaning?
+        return [f"spellings collide ({t.nunique()} labels -> "
+                f"{norm(t).nunique()} ignoring case/space/punctuation)"]
+    return []
+\end{lstlisting}
+
+Read it like this: count the distinct labels as written, count them again after removing case, spaces and punctuation. If the second number is smaller, some labels are the same thing written differently, so raise a flag. For \code{plan_tier} that is 19 labels on a 5-category column.
+
+The function \code{scan(col)} runs the right rules for the kind of column (text, number, date) and returns one row of information. Running it on all 31 columns gives \code{scan_table}. The result: \textbf{19 of 31 columns raise at least one flag.} The flags are the to-do list for the rest of section 3.
+
+\begin{keyidea}
+A scan flag is a \emph{lead}, not a verdict. The flag ``one value dominates: 0 holds 12\%'' on \code{lifetime_value} does not say the zeros are wrong. It says: go and look. Section 3.5 does the looking.
+\end{keyidea}
+
+\begin{tryit}
+Run \code{scan("days_since_last_visit")} and read its flags. Then run \code{norm(raw["country"].dropna()).nunique()} and compare with \code{raw["country"].nunique()}.
+\end{tryit}
+
+\begin{checkyourself}
+(1) Which flag led us to look at 1970-01-01? (2) Why does the scan run on \code{raw} and not on \code{df}? (3) Why is a rule that needs ``age must be below 100'' not part of the scan?
+\end{checkyourself}
+
+% =====================================================================
+\section{Section 3.2: standardise formats}
+
+\textbf{Question.} Which problems are only formatting, so that fixing them cannot change the meaning?
+
+Every cell in this section follows the same recipe: start from a scan flag, show the evidence, apply the fix, check that nothing was lost.
+
+\textbf{Step 1: duplicates.} 15 \code{member_id} values repeat. Before dropping anything we ask whether the repeat could be a legitimate second record, such as a renewal or a plan change. Evidence against: all 15 are identical in every column, and they sit in the last 15 rows of the file, so they look like a re-appended batch. If they had differed we would have kept them. Result: 15,465 rows become 15,450.
+
+\textbf{Steps 2 to 4: labels.} For gender, 12 distinct labels collapse to 6 after stripping spaces and lower-casing, and the remaining abbreviations (f, m, o) are mapped by hand. A check confirms that \emph{0 labels remain untranslated}. Plan tier has 19 labels; stripping and lower-casing leaves 13 because variants such as \code{hotdesk} and \code{hot desk} still differ, so we compare with all punctuation removed and map to the five official names. Country goes from 33 labels to 8 and industry from 43 to 11, where codes (\code{pt}), typos (\code{portucal}) and synonyms (\code{holland}) are mapped explicitly.
+
+\textbf{Step 5: \code{lifetime_value}.} It is text because 291 values carry a euro sign and 110 a thousands comma. After removing them, all 14,410 non-missing values convert to numbers. The cell prints that count as the check.
+
+\textbf{Step 6: dates.} The strings come in two shapes: 96 to 97\% are \code{YYYY-MM-DD} and the rest \code{DD/MM/YYYY}. The tempting one-liner is
+\begin{lstlisting}
+pd.to_datetime(s, format="mixed", dayfirst=True)     # the shortcut
+\end{lstlisting}
+and in pandas 3 it reads the ISO date 2021-08-01 as 8 January. The cell shows this example and counts the damage: 5,247, 3,934 and 4,604 dates wrong in the three date columns. We therefore parse each format explicitly, and a check shows that none is left unparsed.
+
+\textbf{Step 7: the 1970 date.} The end date has no blanks at all. The most common value is 1970-01-01, held by 3,954 members. That is the Unix zero date, a placeholder for ``no end date''. The notebook keeps this information as a flag, \code{is_active}, and does not leave a fake date in the data. Section 3.4 tests whether the flag really means what we think.
+
+\begin{keyidea}
+Standardising is allowed to be mechanical because it only changes how a thing is written. Anything that changes what a thing \emph{means} (a placeholder, an impossible value) goes through the decision log in 3.7.
+\end{keyidea}
+
+\begin{checkyourself}
+(4) Why did we not simply drop every duplicated row without looking? (5) What would you have done if the 15 repeats had differed in \code{lifetime_value}?
+\end{checkyourself}
+
+% =====================================================================
+\section{Sections 3.3 to 3.5: what is still wrong, and the proof}
+
+\subsection{Rules as masks (3.3)}
+After standardising, the notebook defines \emph{rules} from three sources: the data dictionary (\code{guide.md}), common sense (a start date cannot come after an end date) and the scan flags. Each rule is a mask, so the count, the chart and the evidence all use the same definition. There are 6 time rules and 17 value rules. The overview chart ranks them by the number of members affected, and the headline is:
+
+\begin{center}\Large\textbf{3,478 members (22.5\%) break at least one rule.}\end{center}
+
+Thresholds such as ``age between 16 and 100'' and ``at most one visit a day'' are assumptions. The notebook says so, and 3.5 shows what each threshold catches.
+
+\subsection{Can we trust the time columns? (3.4)}
+Recency (how long since a member last came) is the backbone of a behaviour view, so it gets four tests:
+
+\begin{enumerate}
+  \item \textbf{Does ``no end date'' mean still active?} We measure each member's last swipe against the same date, the extract date (the latest real end date, 2024-01-01). Members with the 1970 placeholder swiped a median of 19 days before the extract, against 351 for members with a real end date; 61\% against 15\% swiped in the last 90 days. So the placeholder does mean ``still a member''. A caution: 864 of those members have not swiped for 180 days or more, so \code{is_active} means ``no end date'', not ``engaged''.
+  \item \textbf{Does \code{days_since_last_visit} agree with the dates?} If it equals the end date (or the extract date) minus the last swipe, we can recompute it. The recomputation matches within one day for about 90\% of members, and for active members the implied extract date is 2024-01-01 for 3,294 of them. So the definition is right, and the 285 disagreeing and 56 negative values are errors.
+  \item \textbf{What is 999?} 1,298 members. 97.6\% of them have a swipe date inside their membership and a normal visit history (median 13 visits), so 999 does not mean ``never visited''. It is a placeholder.
+  \item \textbf{Why do 597 members start on 2021-01-01?} An average day holds 0.09\% of members and this day holds 3.9\%. These members have a median of 157 visits and 92\% are active. This looks like the start of the records, so their tenure is cut off (\emph{censored}): the true tenure is longer.
+\end{enumerate}
+
+\subsection{Can we trust the numbers? (3.5)}
+Each question is answered with a table or a chart.
+\begin{itemize}
+  \item \textbf{Impossible values.} Ages run from 1 to 149 (97 of the 98 young ages are between 1 and 9); counts are negative; hours exceed the hours that exist.
+  \item \textbf{Plan against tier.} A cross-table of tier and plan days shows each tier has exactly one real plan length (hot desk 2, flex 3, dedicated desk and full time 5, private office 7), and values 0 and 9 are broken. This is also what lets us \emph{restore} a broken plan length from the tier.
+  \item \textbf{Is lifetime value 0 real?} 1,742 members. They look like ordinary paying members (median 280 days of membership against 255, similar visits and renewals), and the smallest positive value is 12, so there is no ramp of small amounts down to zero. A member with months on a paid plan cannot have earned nothing, so zero is treated as unknown. Free memberships could exist, so a flag is kept.
+  \item \textbf{Can a broken value be recovered?} Total visits should equal weekly visits times weeks of membership. That holds within 10\% for 92.6\% of valid rows, so broken visit totals can be recomputed. A negative renewal count cannot: rows with $-1$ do not look like rows with $+1$, so those are set to missing.
+  \item \textbf{Is the missing data random?} A correlation heat map of the missing flags shows the gaps are unrelated to each other (at most 0.03 for the demographic ones). For add-ons, a missing amount may mean ``none'': among members whose usage flag is False, 99.4\% of the known hours are 0.
+\end{itemize}
+
+\begin{keyidea}
+Recoverable, ambiguous or hopeless? That question decides the action. If another column pins the value down, \textbf{repair}. If the value is impossible and nothing recovers it, \textbf{set to missing}. If the value is odd but could be true, \textbf{keep and flag}.
+\end{keyidea}
+
+\begin{tryit}
+Re-create the register by hand for one rule: \code{(df["age"] < 16).sum()} and \code{(df["age"] > 100).sum()}. Then change the threshold to 18 and see how many more members you catch. What does that tell you about thresholds as assumptions?
+\end{tryit}
+
+% =====================================================================
+\section{Sections 3.6 to 3.8: the decision log and the repairs}
+
+\subsection{The decision log (3.7)}
+A table with one row per issue and five columns: \emph{issue}, \emph{evidence} (which cell proved it), \emph{why it matters}, \emph{decision}, and \emph{justification}. It has 25 rows. It is the document you will use most in the discussion, because each row already contains the answer to ``why did you do that?''. The most important rows:
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.26\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Issue} & \textbf{Decision} & \textbf{Reason in one line} \\
+\midrule
+15 repeated \code{member_id} & Drop the copy & Identical in every column and at the end of the file: a re-appended batch \\
+End date 1970-01-01 & Replace by \code{is_active} & A placeholder; those members swiped recently \\
+\code{days_since_last_visit} = 999 & Missing, use \code{recency_days} & Not ``never visited'' \\
+\code{lifetime_value} = 0 & Set to missing, fill in later & Looks like paying members \\
+Negative \code{lifetime_value} (82) & Keep, signed log later & Small, unexplained, may be real \\
+597 members starting 2021-01-01 & Keep and flag & Tenure is a minimum; the rest of the row is fine \\
+High \code{lifetime_value} & Keep, log scale later & The most valuable members are not errors \\
+\bottomrule
+\end{longtable}
+
+\subsection{Applying the decisions (3.8)}
+Three cells apply everything that needs no guessing, in three kinds of action:
+\begin{itemize}
+  \item \textbf{Repair} from another column: plan length restored from the tier for 97 members, tier restored from the plan length for 56, and \code{total_visits} recomputed for 151 members.
+  \item \textbf{Blank} to NaN: impossible ages, negative renewals, entitlement of 0, zero lifetime values.
+  \item \textbf{Flag} and keep: \code{dates_inconsistent} (279), \code{start_censored} (597), \code{visits_repaired}, \code{visits_extreme}.
+\end{itemize}
+Anything that would need a statistical guess, such as a median, waits until later, where it is done with a flag. A final cell \emph{re-runs the rules} and shows that no member still breaks a repaired rule. That is the third requirement of our rule: a check that the fix did what we claimed.
+
+\begin{keyidea}
+We never invent a value in the EDA. An unknown stays unknown, and every statistic from section 4 on skips it. That is why the numbers you read later, such as ``12,668 members with a known lifetime value'', are smaller than 15,450.
+\end{keyidea}
+
+\begin{checkyourself}
+(6) Why is lifetime value 0 treated as missing, but a negative lifetime value kept? (7) Name one decision where the alternative was reasonable, and say what evidence would have flipped it.
+\end{checkyourself}
+
+% =====================================================================
+\section{Section 4: describing the variables}
+
+\textbf{Question.} What does a typical member look like, and which variables look useful for segmentation?
+
+The variables go in five groups, each with summary statistics, a few charts and a \textbf{Takeaway} box that ends with a verdict (``weak'', ``useful'', ``essential'').
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.45\linewidth}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Group} & \textbf{Main finding} & \textbf{Verdict} \\
+\midrule
+4.1 Demographics & Typical member is 34; 72\% individual accounts; 68\% in Portugal. Gender and account type do not separate value or usage. & Mostly weak \\
+4.2 Plan and tier & Tier is the backbone. 34\% hot desk, 35\% flex. Ended share goes from 87\% (hot desk) to 43\% (dedicated desk). & Very useful \\
+4.3 Engagement & Median 1.4 visits a week; members use 52\% of their entitlement on average. & Very useful \\
+4.4 Add-ons & Meeting rooms (34\%) and print (32\%) lead; use rises with the tier. Bike locker: 26 members. & Useful as a count \\
+4.5 Financial & Median 1,639 but mean 7,279; the top 10\% hold 67\% of value. Half never renewed. & Essential, needs a log \\
+\bottomrule
+\end{longtable}
+
+\textbf{How to read the charts.} A histogram shows how values are spread. A box plot shows the middle half of the data as a box (the \emph{interquartile range}, IQR), the median as a line and far-away points as dots. The dots are \emph{candidates} for outliers, not proof of errors: the highest lifetime values are the most valuable members.
+
+\textbf{Median or mean?} When data is very skewed, a few huge values pull the mean up. For lifetime value the mean is 7,279 but half of the members are below 1,639. The median describes the typical member better, so the notebook uses it.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\linewidth]{../../slides/figures/churn_by_tier.png}
+\caption{Share of members who have already ended, by plan tier (section 4.2).}
+\end{figure}
+
+\begin{checkyourself}
+(8) Why does the notebook say gender is ``weak'' for segmentation, and what number supports it? (9) What would a mean of 7,279 and a median of 1,639 tell you about the shape of the data?
+\end{checkyourself}
+
+% =====================================================================
+\section{Section 5: features and what matters}
+
+\subsection{New variables (5.0 and 5.1)}
+A \emph{feature} is a derived variable that describes members better than the raw columns. Five are built from the cleaned columns, each with a reason:
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.33\linewidth}p{0.37\linewidth}@{}}
+\toprule
+\textbf{Feature} & \textbf{How it is built} & \textbf{Why it helps} \\
+\midrule
+\code{utilization_ratio} & actual visits / entitled visits (last period) & Separates ``paying and using'' from ``paying and absent'' within a tier \\
+\code{tenure_days} & end date (or extract date) $-$ start date & Lifecycle stage and loyalty \\
+\code{addon_breadth} & number of add-ons used & Depth of the relationship \\
+\code{value_per_visit} & lifetime value / total visits & Pays a lot for few visits, or little for many \\
+\code{rfm_score} & mean of three rank scores (recency, frequency, monetary) & One number for the classic customer view \\
+\bottomrule
+\end{longtable}
+
+Two details to note. Tenure of active members runs to the extract date, not to today, otherwise it would depend on when you run the notebook. And the RFM score is missing if lifetime value is unknown, because a score on two of three parts would not be comparable.
+
+\subsection{Do the features show something new? (5.2)}
+Yes. The clearest picture is utilization by tier, split by active and ended. Among active members it is only 0.06 on dedicated desk and 0.05 on full time, against 0.83 and 0.55 for members who left. The tier alone would never reveal that.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\linewidth]{../../slides/figures/paying_but_absent.png}
+\caption{Median share of the plan used, premium tiers (section 5.2).}
+\end{figure}
+
+\subsection{Which variables matter? (5.3)}
+Two tools answer this.
+
+\textbf{Rank correlation} measures how well two variables move together in order, from $-1$ to $+1$. Ranking first makes it robust to skew. Lifetime value follows tenure very closely (0.93), then plan length (0.61), renewals (0.59) and add-on breadth (0.52). Utilization is almost unrelated to value (0.10).
+
+\textbf{Eta squared (rank based)} measures how much of the spread in a number a \emph{category} explains: 0 means nothing, 1 means everything. Plan tier explains 40\% of the spread in value. Neither tier (4\%) nor active-versus-ended (7\%) explains utilization alone, but together they explain 14\%.
+
+\begin{keyidea}
+Value and behaviour are almost independent. Judging members by value alone and by behaviour alone puts many of them in different places, so the two views add information to each other.
+\end{keyidea}
+
+\begin{checkyourself}
+(10) A correlation of 0.93 between value and tenure: what does it mean in plain words? (11) Why is the corr heat map built on ranks and not on raw values?
+\end{checkyourself}
+
+% =====================================================================
+\section{Sections 6 and 8: the two bonuses}
+
+\textbf{Section 6, external data.} ACDC sells space to people who would otherwise work from home. Eurostat publishes the share of workers who \emph{usually} work from home (table \code{lfsa_ehomp}), for employees and for own-account workers (independents). The notebook loads a saved copy and lines it up with ACDC's countries. Finding: independents are 2.3 to 4.2 times as likely as employees to usually work from home (3.0 times in Portugal: 19.5\% against 6.6\%), which fits a base that is 72\% individual accounts. Employee home working jumped in 2021 and fell back, while independents stayed near 20\%, so demand from employees is the volatile part. This supports the picture from outside. It does not prove anything about ACDC's own members.
+
+\textbf{Section 8, dashboard.} The cleaned table is saved as \code{data/acdc_members_analysis_ready.csv}, and a Streamlit app (\code{dashboard/app.py}) lets someone without code filter members, compare groups with a heat map, look at relationships and drill down to single members. Start it with \code{uv run streamlit run dashboard/app.py}.
+
+\begin{tryit}
+Start the dashboard, filter to active members on dedicated desk, and find the share who use less than a fifth of their plan. Compare with the number in section 7.
+\end{tryit}
+
+% =====================================================================
+\section{Section 7: synthesis}
+
+\subsection{The four questions}
+Section 7 answers the four questions in the project guide.
+\begin{enumerate}
+  \item \textbf{Most unexpected findings.} Many active premium members have almost stopped coming (1,374 of 2,134 use less than a fifth of their plan, median last swipe 174 days before the extract, 12\% of known value). Value and behaviour are almost independent. Churn dominates (74\%). Who a member is matters little; what they buy and do matters a lot.
+  \item \textbf{Data limitations.} A table of seven limitations, each with the risk and the mitigation. Example: lifetime value is unknown for 2,782 members (18\%), so the value view loses almost a fifth of the members unless the gaps are filled in later within tier from tenure.
+  \item \textbf{Patterns that suggest distinct kinds of members.} A tier ladder, two behaviours inside the premium tiers, a lifecycle split, and two kinds of value (the two humps of lifetime value on a log scale).
+  \item \textbf{How we would explain it to ACDC.} Think of new members, early leavers, members who were engaged and then left, premium members who pay but are absent, and long-standing heavy users, and act differently for each.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../../slides/figures/value_vs_use.png}
+\caption{Lifetime value (log scale) against the share of the plan used. Orange: active premium members who use less than a fifth of their plan.}
+\end{figure}
+
+\begin{callout}{acdcorange}{Be careful with the claim}
+The notebook describes patterns it can see in the numbers. It does not claim a formal grouping of the members. Say ``these are the kinds of members we see'', and be ready to say which numbers show each one.
+\end{callout}
+
+% =====================================================================
+\section{Putting it together}
+
+\subsection{The story in sixty seconds}
+ACDC has 15,450 members and 74\% have already left. The raw file had real problems: 22.5\% of members break at least one rule, from a placeholder end date to impossible values. We found each problem with a column scan, proved it with a check or a chart, and either repaired it, set it to missing, or kept and flagged it, with a written reason for each. After that, three things stand out. Plan tier explains how much a member is worth, but not how they behave. A group of premium members still pay but almost never come. And value and behaviour are almost independent, so judging members by value alone and by behaviour alone puts many of them in different places.
+
+\subsection{Your reading checklist}
+\begin{itemize}
+  \item I can name the five scan-flag families and one example of each.
+  \item I can explain the difference between repair, set to missing, and keep and flag, with one example each.
+  \item I can say why we did not remove the high lifetime values.
+  \item I can explain utilization and why it matters.
+  \item I can explain rank correlation and eta squared in one sentence each.
+  \item I can name the kinds of members the notebook describes and the numbers behind each.
+\end{itemize}
+
+\subsection{The tools around the notebook}
+You may be asked about the repository too.
+\begin{itemize}
+  \item \textbf{Notebooks in git.} A git clean filter strips outputs and machine-specific metadata when you stage a notebook, so two people who re-run it never get merge conflicts. Run \code{python3 scripts/setup_git.py} once per clone.
+  \item \textbf{Type checking.} Every function is annotated, and \code{uv run python scripts/check_types.py} (mypy) must report no errors.
+  \item \textbf{GitHub Action.} On every push it runs the notebook from scratch, checks types and cleanliness, and saves an HTML export as an artifact.
+  \item \textbf{Hand-in.} \code{uv run python scripts/make_submission.py d1 --execute} produces the executed notebook, the slides and a package with the data and code.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Exercises with answers}
+
+\begin{enumerate}
+  \item \textbf{Scan flag for 1970.} The flag ``1970-01-01 placeholder date'' from the date rule: the most common value of \code{membership_end} is the Unix zero date, held by 3,954 members, and the column has no blanks.
+  \item \textbf{Why the raw copy.} The scan must test what the export really contained. After standardising, the problems (spelling variants, text numbers, mixed date formats) are gone, so the scan could not find them any more.
+  \item \textbf{Why not age in the scan.} The scan uses only generic rules with no domain knowledge. ``Age below 100'' needs knowledge about people, so it belongs in the value rules of 3.3 (which come from the data dictionary and common sense).
+  \item \textbf{Why not drop duplicates blindly.} Identical rows can be genuine when there is no unique key, and a repeated \code{member_id} could be a renewal or a re-join. Here \code{member_id} is the entity key, and the 15 repeats are identical and at the end of the file, which together make them safe to drop.
+  \item \textbf{If the repeats had differed.} Keep them and investigate: a different value would suggest a real second record, and dropping it would lose information.
+  \item \textbf{Zero versus negative.} Zero looks like an ordinary paying member with a missing amount (similar tenure, visits and renewals; the smallest positive value is 12, so no ramp to zero). The negative values are small (median size 704 against 1,668) and cannot be shown to be wrong, so they are kept and handled with a signed log. Zero is treated as a placeholder, negatives are not.
+  \item \textbf{A reversible decision.} For instance, setting zero lifetime values to missing: if the business confirmed that ACDC has free or complimentary memberships, zero would be genuine and these members would be kept as a low-value group.
+  \item \textbf{Gender is weak.} Median lifetime value is 1,691 for men and 1,566 for women, and the rank eta squared for gender is close to zero for both value and usage.
+  \item \textbf{Mean 7,279 and median 1,639.} The distribution has a long right tail: a few very large values pull the mean up, so the mean is not a typical member.
+  \item \textbf{Correlation 0.93.} Members with a longer tenure almost always have a higher lifetime value, so value is largely a story of time as a member and plan tier.
+  \item \textbf{Ranks in the heat map.} Ranks make the measure robust to skew and outliers (lifetime value has a maximum above 3 million), and capture any steadily rising relation, not only straight lines.
+\end{enumerate}
+
+\section{Glossary}
+\begin{description}
+  \item[Boolean mask] A yes/no value for every row, used to count or select members.
+  \item[Censored] Cut off by the start of the records, so the true value is larger (tenure of the 597 members starting 2021-01-01).
+  \item[CRISP-DM] The standard project cycle for data mining.
+  \item[Eta squared] The share of the spread in a number explained by a category (0 to 1).
+  \item[Extract date] The date the file was produced (2024-01-01), the latest real end date.
+  \item[Feature] A derived variable that describes members.
+  \item[Flag (scan)] A hint from a rule that a column deserves a closer look.
+  \item[Flag (data)] A yes/no column that marks rows we kept but do not fully trust.
+  \item[Imputation] Filling an unknown value with an estimate. Done later, with a flag.
+  \item[IQR] Interquartile range, the span of the middle half of the data. Used by box plots to mark far-away points.
+  \item[Placeholder (sentinel)] A fake value standing for unknown (1970-01-01, 999, $-1$).
+  \item[Rank correlation] How well two variables move together in order, from $-1$ to $1$.
+  \item[RFM] Recency, frequency, monetary: the classic customer view.
+  \item[Signed log] A log transform that also works for negative values.
+  \item[Standardise] Subtract the mean and divide by the standard deviation, so no variable dominates by scale.
+  \item[Utilization] The share of the entitled visits a member actually used.
+\end{description}
+
+\end{document}
