@@ -1,4 +1,4 @@
-\section{Synthesis: findings, limits and a first look at groups}
+\section{Synthesis: findings, limits and patterns}
 \label{sec:synthesis}
 
 The notebook's section 7 answers the four questions of the project guide. This section follows the same order.
@@ -14,22 +14,12 @@ The notebook's section 7 answers the four questions of the project guide. This s
 \label{fig:absent}
 \end{figure}
 
-\textbf{2. Value and behaviour are almost independent.} Lifetime value follows tenure and tier (rank correlation 0.93 with tenure) but hardly relates to utilization (0.10). A value-based and a behaviour-based segmentation will therefore disagree about many members, so merging the perspectives adds information instead of repeating it. Figure~\ref{fig:quadrants} sketches the resulting map.
+\textbf{2. Value and behaviour are almost independent.} Lifetime value follows tenure and tier (rank correlation 0.93 with tenure) but hardly relates to utilization (0.10). Judging members by value alone and judging them by behaviour alone will therefore put many of them in different places, so the two views add information to each other instead of repeating it. Figure~\ref{fig:quadrants} shows it.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-  \fill[lightorange] (0,3) rectangle (6,6); \fill[lightgreen] (6,3) rectangle (12,6);
-  \fill[lightgrey] (0,0) rectangle (6,3); \fill[lightblue] (6,0) rectangle (12,3);
-  \draw[thick, acdcgrey] (0,0) rectangle (12,6); \draw[acdcgrey] (6,0) -- (6,6); \draw[acdcgrey] (0,3) -- (12,3);
-  \node[font=\small, align=center, text width=5.2cm] at (3,4.5) {\textbf{Paying but absent}\\high value, almost no use\\63\% still active};
-  \node[font=\small, align=center, text width=5.2cm] at (9,4.5) {\textbf{Long-standing heavy users}\\highest value, heavy use};
-  \node[font=\small, align=center, text width=5.2cm] at (3,1.5) {\textbf{Early leavers}\\low value, low use};
-  \node[font=\small, align=center, text width=5.2cm] at (9,1.5) {\textbf{New members, engaged then left}\\lower value, high use};
-  \node[rotate=90, font=\small] at (-0.45,3) {lifetime value $\rightarrow$};
-  \node[font=\small] at (6,-0.5) {share of the plan used $\rightarrow$};
-\end{tikzpicture}
-\caption{Value and use are different axes (schematic, positions are not to scale). The top-left corner is the finding no tier-based view shows.}
+\includegraphics[width=0.9\linewidth]{../slides/figures/value_vs_use.png}
+\caption{Lifetime value (log scale) against the share of the plan used. Orange: active premium members who use less than a fifth of their plan. Only members with a known lifetime value are drawn (1,013 of the 1,374).}
 \label{fig:quadrants}
 \end{figure}
 
@@ -37,7 +27,7 @@ The notebook's section 7 answers the four questions of the project guide. This s
 
 \textbf{4. Who a member is matters little; what they buy and do matters a lot.} Gender, age and account type explain almost none of the differences in value or usage, plan tier explains 40\% of the spread in value, and country and industry a few percent.
 
-\subsection{Data limitations that risk clustering, and how we mitigate them}
+\subsection{Data limitations that risk the analysis, and how we mitigate them}
 \begin{table}[H]
 \centering
 \caption{Limitations, their risk and the mitigation (notebook 7).}
@@ -47,28 +37,29 @@ The notebook's section 7 answers the four questions of the project guide. This s
 \toprule
 \textbf{Limitation} & \textbf{Risk} & \textbf{Mitigation} \\
 \midrule
-3,478 members (22.5\%) break at least one validity rule & broken values distort distances and centroids & repair what can be recovered from other columns (done), leave the rest unknown instead of inventing it, and flag the rows we keep \\
+3,478 members (22.5\%) break at least one validity rule & broken values distort averages and comparisons & repair what can be recovered from other columns (done), leave the rest unknown instead of inventing it, and flag the rows we keep \\
 \addlinespace
-Lifetime value is unknown for 2,782 members (18\%), including 1,742 exact zeros that look like placeholders & the value perspective loses almost a fifth of the members & impute within tier from tenure (rank correlation about 0.9), keep a flag, and compare the clusters with and without these members \\
+Lifetime value is unknown for 2,782 members (18\%), including 1,742 exact zeros that look like placeholders & the value view loses almost a fifth of the members & fill in later within tier from tenure (rank correlation about 0.9), keep a flag, and compare results with and without these members \\
 \addlinespace
-Lifetime value is very skewed (67\% of the value is in the top 10\% of members) & a few members dominate every centroid & signed log transform; keep high-value members instead of treating them as errors \\
+Lifetime value is very skewed (67\% of the value is in the top 10\% of members) & a few members dominate every average & use a log-type scale for charts and comparisons; keep high-value members instead of treating them as errors \\
 \addlinespace
-Recency is unreliable in the raw column (999 placeholder, a different meaning for active and ended members), and 864 ``active'' members have not swiped for 180+ days & a behavioural cluster built on the raw column would mix absent and new members & one recency definition (extract date minus last swipe), and \code{is_active} read as ``no end date'', not ``engaged'' \\
+Recency is unreliable in the raw column (999 placeholder, a different meaning for active and ended members), and 864 ``active'' members have not swiped for 180+ days & a behaviour measure built on the raw column would mix absent and new members & one recency definition (extract date minus last swipe), and \code{is_active} read as ``no end date'', not ``engaged'' \\
 \addlinespace
 Tenure is cut off for the 597 members who start on the first day of the records, and unknown where dates contradict & loyalty is understated for the longest-standing members & flag them and read their tenure as a minimum \\
 \addlinespace
 One row per member, no visit history, and the ``last period'' is not defined precisely & we cannot see change over time, for example when a premium member stopped coming & state it as a limitation and recommend collecting visit-level data \\
 \addlinespace
-74\% of members have ended, 26\% are active & behavioural segments may mostly describe members who left & treat lifecycle as its own perspective and check the clusters separately for active members \\
+74\% of members have ended, 26\% are active & any picture of member behaviour may mostly describe members who left & treat lifecycle (active or ended) as its own view and look at active members separately \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Patterns that suggest natural groupings}
+\subsection{Patterns that suggest distinct kinds of members}
 \begin{itemize}
   \item \textbf{A tier ladder.} Value, tenure and add-on breadth rise from hot desk to private office (median lifetime value from 353 to 21,464).
-  \item \textbf{Two behaviours inside the premium tiers.} Among active members of dedicated desk and full time, usage is near zero, while members who left used their plan heavily. The tier does not show this split.
+  \item \textbf{Two behaviours inside the premium tiers.} Among active members of dedicated desk and full time, usage is near zero, while members who left used their plan heavily. The tier does not show this split. The 1,374 active premium members who use less than a fifth of their plan are flagged as \code{paying_but_absent} and are the clearest retention risk.
   \item \textbf{A lifecycle split.} New members (short tenure, very recent swipes), members who left early (4,661 members, 30\% of the base, left within four months), members who left after a long engaged time, and long-standing members who are still active (Figure~\ref{fig:lifecycle}).
+  \item \textbf{Two kinds of value.} On a log scale the distribution of lifetime value has two humps, one around a few hundred and one in the thousands (Section~\ref{sec:descriptive}), and value is almost unrelated to how much of the plan a member uses (Section~\ref{sec:features}).
 \end{itemize}
 
 \begin{figure}[H]
@@ -78,90 +69,10 @@ One row per member, no visit history, and the ``last period'' is not defined pre
 \label{fig:lifecycle}
 \end{figure}
 
-\subsection{A first look at the groups: the k-means preview}
-\label{sec:preview}
-The preview answers one question: do the members fall into a small number of groups at all? It is a quick look, not the result of the clustering deliverable. Figure~\ref{fig:previewmethod} shows the steps.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.5cm and 0.45cm]
-  \node[box, text width=2.3cm] (a) {\textbf{7 variables}\\value, utilization, tenure, weekly visits, add-ons, recency, renewals};
-  \node[box, text width=2.3cm, right=of a] (b) {\textbf{transform}\\log for skewed ones, cap weekly visits at the 99th percentile};
-  \node[box, text width=2.3cm, right=of b] (c) {\textbf{standardise}\\subtract the mean, divide by the standard deviation};
-  \node[obox, text width=2.3cm, right=of c] (d) {\textbf{k-means}\\k from 2 to 8, best of 6 starts};
-  \node[grbox, text width=2.3cm, right=of d] (e) {\textbf{silhouette}\\how well separated, and the smallest group};
-  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
-\end{tikzpicture}
-\caption{The steps of the preview.}
-\label{fig:previewmethod}
-\end{figure}
-
-\textbf{The variables.} Seven standardised variables are used, so no variable dominates because of its scale: signed log of lifetime value (which keeps negative values), utilization, log tenure, log weekly visits (capped at the 99th percentile), add-on breadth, log recency and renewals. Only \textbf{12,496 of the 15,450 members} have all seven known; the rest wait for the later imputation.
-
-\textbf{The method.} K-means picks $k$ centres (with k-means++ starting points), assigns every member to the nearest centre, moves each centre to the middle of its members, and repeats until nothing changes. The \textbf{silhouette} score compares, for each member, the average distance to their own group ($a$) with the average distance to the nearest other group ($b$): $(b-a)/\max(a,b)$. It runs from $-1$ to $1$, and values near 0 mean overlapping groups.
-
-\begin{table}[H]
-\centering
-\caption{Separation by number of groups (notebook 7). The silhouette is computed on a sample of 1,500 members.}
-\label{tab:silhouette}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-\textbf{k} & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
-\midrule
-silhouette & 0.296 & 0.327 & 0.319 & 0.345 & 0.342 & 0.349 & 0.324 \\
-smallest group & 5,736 & 2,140 & 1,898 & 1,211 & 1,189 & 79 & 79 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.55\linewidth]{figures/silhouette.png}
-\caption{Preview: mean silhouette by number of groups (notebook 7).}
-\label{fig:silhouette}
-\end{figure}
-
-\textbf{Reading the result.} Separation is moderate and flat between 3 and 7 groups (0.32 to 0.35, 0.35 for 5). Seven groups already produce one group of only 79 members, a sign of over-splitting. The notebook therefore expects \textbf{4 to 6 groups, with 5 as the working hypothesis}, to be tested with proper algorithms and validation in the clustering deliverable.
-
-\begin{table}[H]
-\centering
-\caption{The five groups of the preview, ordered by median lifetime value (notebook 7).}
-\label{tab:groups}
-\small
-\begin{tabularx}{\linewidth}{@{}p{0.04\linewidth}p{0.11\linewidth}X@{}}
-\toprule
-\textbf{\#} & \textbf{Members} & \textbf{Our reading} \\
-\midrule
-1 & 1,211 & \textbf{New members.} Joined recently (median tenure 36 days), 94\% still active, low value so far (median 247). \\
-2 & 3,851 & \textbf{Early leavers.} Left within about 60 days, 7\% still active, almost no renewals, low usage (0.31), low value (309). \\
-3 & 3,689 & \textbf{Engaged, then left.} Used the plan heavily (0.81, 2.0 visits a week) for about a year (368 days), medium value (2,374), 2\% still active. \\
-4 & 2,049 & \textbf{Paying but absent.} High value (8,068) and long tenure (737 days), but almost no use (0.07, 0.3 visits a week); 63\% still active. The main retention risk. \\
-5 & 1,696 & \textbf{Long-standing heavy users.} The highest value (10,877), heavy use (0.78, 4.0 visits a week), 3.8 add-ons and 2.4 renewals on average. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Figure~\ref{fig:profile} shows the profile of the five groups on all variables at once, and Figure~\ref{fig:previewscatter} places them on the two axes of Figure~\ref{fig:quadrants}.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/group_profile.png}
-\caption{Profile of the five preview groups. Colours show each value relative to the other groups; the numbers are the group medians (means for add-ons, renewals and the share still active).}
-\label{fig:profile}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\linewidth]{../slides/figures/preview_groups.png}
-\caption{The five preview groups by lifetime value (log scale) and share of the plan used. The orange group, paying but absent, sits at high value and almost no use.}
-\label{fig:previewscatter}
-\end{figure}
-
-
 \subsection{How we would explain it to ACDC}
 \begin{itemize}
-  \item \textbf{How many groups:} about five (between four and six). Think of them as new members, members who leave early, members who stay for a while and then leave, loyal heavy users, and premium members who pay but no longer come.
-  \item \textbf{What separates them:} (1) how much a member is worth, which follows plan tier and time as a member, (2) how much of the plan they really use, (3) where they are in their life with ACDC (new, long-standing, gone), (4) how many extra services they use, and (5) how recently they came. Who they are (age, gender, company or individual) matters much less.
+  \item \textbf{What separates members:} (1) how much a member is worth, which follows plan tier and time as a member, (2) how much of the plan they really use, (3) where they are in their life with ACDC (new, long-standing, gone), (4) how many extra services they use, and (5) how recently they came. Who they are (age, gender, company or individual) matters much less.
+  \item \textbf{Kinds of members to think about:} new members, members who leave early, members who stay for a while and then leave, loyal heavy users, and premium members who pay but no longer come.
   \item \textbf{What it means for ACDC:} premium members who stopped coming are valuable and still paying, so they are the first to contact; the early leavers point to the first months as the place to improve; heavy users of premium plans are the group to protect and to learn from.
-  \item \textbf{Biggest challenges we foresee:} lifetime value is unknown or doubtful for 18\% of members; most of the base (74\%) has already left, so groups may mostly describe leavers; value and behaviour disagree, so the merged segmentation must be explained carefully; and without visit-level history we can see that premium members are absent but not when they stopped.
+  \item \textbf{Biggest challenges we foresee:} lifetime value is unknown or doubtful for 18\% of members; most of the base (74\%) has already left, so any picture of behaviour may mostly describe leavers; value and behaviour disagree, so they need to be explained side by side; and without visit-level history we can see that premium members are absent but not when they stopped.
 \end{itemize}

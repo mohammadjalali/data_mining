@@ -2,7 +2,7 @@
 \label{sec:intro}
 
 \subsection{The business problem}
-ACDC rents desks, flexible seats and private offices to freelancers, remote workers and small teams. It knows each member's plan, visits, add-on use and revenue, but it manages them as a single group. Marketing offers, plan design and retention work all depend on knowing that members differ. The project splits the base into segments that call for different actions, using unsupervised learning (clustering, which finds groups without being told what they are).
+ACDC rents desks, flexible seats and private offices to freelancers, remote workers and small teams. It knows each member's plan, visits, add-on use and revenue, but it manages them as a single group. Marketing offers, plan design and retention work all depend on knowing that members differ. The project looks for the different kinds of members inside the base, so that different actions can be taken for each.
 
 The notebook (section 1) names three business decisions that segments should support:
 \begin{itemize}
@@ -12,7 +12,7 @@ The notebook (section 1) names three business decisions that segments should sup
 \end{itemize}
 
 \subsection{Method: CRISP-DM}
-The project follows CRISP-DM, the standard process for data mining. Figure~\ref{fig:crisp} shows its six phases and which of them this deliverable covers. The exploratory analysis (Deliverable 1) covers business understanding and data understanding completely, and starts data preparation, because every data-quality decision is already a preparation decision. Modelling and evaluation belong to the clustering deliverable.
+The project follows CRISP-DM, the standard process for data mining. Figure~\ref{fig:crisp} shows its six phases and which of them this deliverable covers. The exploratory analysis (Deliverable 1) covers business understanding and data understanding completely, and starts data preparation, because every data-quality decision is already a preparation decision. Modelling, evaluation and deployment are outside this deliverable.
 
 \begin{figure}[H]
 \centering
@@ -27,14 +27,14 @@ The project follows CRISP-DM, the standard process for data mining. Figure~\ref{
   \draw[arr,color=acdcgrey] (f.north) -- ++(0,0.6) -| (a.north);
   \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcblue] (a.south west) ++(0,-0.15) -- ($(b.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=4.4cm] {\textbf{covered here}\\sections 1 to 8 of the notebook};
   \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcorange] (c.south west) ++(0,-0.15) -- ($(c.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=2.6cm] {\textbf{started here}\\decisions in 3.8, features in 5};
-  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcgrey] (d.south west) ++(0,-0.15) -- ($(f.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=4.4cm] {\textbf{next deliverable}\\clustering and its evaluation};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcgrey] (d.south west) ++(0,-0.15) -- ($(f.south east)+(0,-0.15)$) node[midway, below=7pt, note, text width=4.4cm] {\textbf{outside this deliverable}};
 \end{tikzpicture}
 \caption{CRISP-DM and the part of it covered by this deliverable.}
 \label{fig:crisp}
 \end{figure}
 
-\subsection{Three perspectives}
-The final segmentation will merge several views of the same members. The notebook defines three and checks that the data can support each one (Figure~\ref{fig:perspectives}). The third view, lifecycle, was added because retention is the largest business issue in the data (4.2), and because lifecycle is only partly captured by value: tenure and value move together, but renewals and recent activity add information (5.3).
+\subsection{Three views of a member}
+The notebook looks at the members from three views and checks that the data can support each one (Figure~\ref{fig:perspectives}). The third view, lifecycle, was added because retention is the largest business issue in the data (4.2), and because lifecycle is only partly captured by value: tenure and value move together, but renewals and recent activity add information (5.3).
 
 \begin{figure}[H]
 \centering
@@ -45,11 +45,11 @@ The final segmentation will merge several views of the same members. The noteboo
   \node[note, text width=4.2cm] (vn) at (-5.2,-1.7) {lifetime value, plan tier, value per visit};
   \node[note, text width=4.2cm] (bn) at (0,-1.7) {utilization of the plan, weekly visits, recency, add-on breadth};
   \node[note, text width=4.2cm] (ln) at (5.2,-1.7) {tenure, renewals, active or ended};
-  \node[gbox, text width=13.2cm] (m) at (0,-3.7) {merged into one segmentation that supports marketing, pricing and retention};
+  \node[gbox, text width=13.2cm] (m) at (0,-3.7) {together they describe the different kinds of members, to support marketing, pricing and retention};
   \draw[arr] (v.south) -- (vn.north); \draw[arr] (b.south) -- (bn.north); \draw[arr] (l.south) -- (ln.north);
   \draw[arr] (vn.south) -- (-5.2,-3.2); \draw[arr] (bn.south) -- (0,-3.2); \draw[arr] (ln.south) -- (5.2,-3.2);
 \end{tikzpicture}
-\caption{The three perspectives and the variables behind each.}
+\caption{The three views and the variables behind each.}
 \label{fig:perspectives}
 \end{figure}
 
@@ -72,7 +72,7 @@ The report follows the notebook section by section. Table~\ref{tab:map} maps rep
 7 Descriptive analysis & 4 & Five groups of variables \\
 8 Features & 5 & New variables, what matters \\
 9 External data & 6 & Eurostat cross-check (bonus) \\
-10 Synthesis & 7 & Findings, limits, preview of groups \\
+10 Synthesis & 7 & Findings, limits, patterns \\
 11 Dashboard & 8 & Interactive tool (bonus) \\
 \bottomrule
 \end{tabular}

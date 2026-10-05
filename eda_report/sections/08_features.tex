@@ -2,7 +2,7 @@
 \label{sec:features}
 
 \subsection{The engineered features}
-A \emph{feature} is a variable the clustering will use. The notebook builds five, each with a stated reason. Besides these five, the clustering will use \code{recency_days} and \code{is_active} (Section~\ref{sec:decisions}).
+A \emph{feature} is a derived variable that describes members better than the raw columns. The notebook builds five, each with a stated reason. Besides these five, \code{recency_days} and \code{is_active} (Section~\ref{sec:decisions}) describe where a member is in their life with ACDC.
 
 \begin{table}[H]
 \centering
@@ -82,8 +82,8 @@ The findings, point by point:
 \toprule
 \textbf{Role} & \textbf{Variables} \\
 \midrule
-Candidate clustering inputs & lifetime value (log), tenure, utilization, weekly visits, add-on breadth, recency, renewals \\
-Profile variables only & country, industry, gender, age, account type \\
+Variables that describe how members differ & lifetime value, tenure, utilization, weekly visits, add-on breadth, recency, renewals \\
+Variables that only describe who members are & country, industry, gender, age, account type \\
 \bottomrule
 \end{tabular}
 \end{table}

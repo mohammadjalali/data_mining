@@ -23,7 +23,7 @@ Knowing that something is wrong is not the same as knowing what to do. For each 
 \label{fig:decisiontree}
 \end{figure}
 
-Every decision has four parts, and they are the columns of the decision log: the \textbf{evidence} (which cell proved it), \textbf{why it matters for clustering}, the \textbf{decision} and the \textbf{justification}, including what the notebook says would have justified the opposite choice. Anything that would need a statistical guess, such as a median, is left missing in the notebook and filled in the clustering data preparation (``D2'' in the log), with a flag.
+Every decision has four parts, and they are the columns of the decision log: the \textbf{evidence} (which cell proved it), \textbf{why it matters}, the \textbf{decision} and the \textbf{justification}, including what the notebook says would have justified the opposite choice. Anything that would need a statistical guess, such as a median, is left missing in the notebook and filled in later, with a flag.
 
 \subsection{Which action for which issue}
 Table~\ref{tab:actions} groups the 25 decisions by the action taken, so the pattern is visible before the full log.
@@ -46,24 +46,24 @@ Keep and flag & 597 members starting on 2021-01-01 (\code{start_censored}); extr
 \addlinespace
 Keep as they are & negative \code{lifetime_value} (82); very high \code{lifetime_value} (transformed later, never removed); missing gender and country (an ``Unknown'' category) \\
 \addlinespace
-Leave out of the clustering inputs & \code{uses_bike_locker} (26 members); kept for description only \\
+Not used to compare members & \code{uses_bike_locker} (26 members); kept for description only \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{The decision log}
-The full log follows (Table~\ref{tab:log}, on the next pages). ``(done)'' means the decision is already applied in the notebook (the repairs of the next subsection); ``in D2'' means the statistical imputation, capping and transforms planned for the data preparation of the clustering deliverable. The numbers come from the same run of the notebook as the rest of this report, and the section and step numbers inside the log (for example ``3.2 step 6'') refer to notebook sections, not to sections of this report. A note on one figure: the share of lifetime value held by the top 10\% of members is 69\% in the log (computed on all 14,410 non-missing values in 3.5, including the zeros) and 67\% in Section~\ref{sec:descriptive} (computed on the 12,668 known values after the zeros are set to missing). Both are correct for their base.
+The full log follows (Table~\ref{tab:log}, on the next pages). ``(done)'' means the decision is already applied in the notebook (the repairs of the next subsection); ``later'' means the statistical fill-in, capping and transforms that come after this exploration. The numbers come from the same run of the notebook as the rest of this report, and the section and step numbers inside the log (for example ``3.2 step 6'') refer to notebook sections, not to sections of this report. A note on one figure: the share of lifetime value held by the top 10\% of members is 69\% in the log (computed on all 14,410 non-missing values in 3.5, including the zeros) and 67\% in Section~\ref{sec:descriptive} (computed on the 12,668 known values after the zeros are set to missing). Both are correct for their base.
 
 \begin{landscape}
 \small
 \begin{longtable}{@{}p{0.19\linewidth}p{0.06\linewidth}p{0.14\linewidth}p{0.19\linewidth}p{0.34\linewidth}@{}}
-\caption{The decision log (notebook 3.7). Each row gives the evidence, why it matters for clustering, the decision and its justification.}\label{tab:log}\\
+\caption{The decision log (notebook 3.7). Each row gives the evidence, why it matters, the decision and its justification.}\label{tab:log}\\
 \toprule
-\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters for clustering} & \textbf{Decision} & \textbf{Justification} \\
+\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters} & \textbf{Decision} & \textbf{Justification} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters for clustering} & \textbf{Decision} & \textbf{Justification} \\
+\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters} & \textbf{Decision} & \textbf{Justification} \\
 \midrule
 \endhead
 \bottomrule

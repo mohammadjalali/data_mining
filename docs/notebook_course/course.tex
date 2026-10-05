@@ -92,13 +92,13 @@ Then use \emph{Run All}. The whole notebook runs top to bottom without errors.
 \section{The big picture}
 
 \subsection{The business problem}
-ACDC (Amazing Creative Desk Coworking) sells workspace memberships. Today it sees one group of 15,450 members. It wants to know who its members really are, so that marketing, pricing and retention can be different for different people. The project splits the members into \emph{segments} using unsupervised learning (clustering: finding groups without being told what the groups are).
+ACDC (Amazing Creative Desk Coworking) sells workspace memberships. Today it sees one group of 15,450 members. It wants to know who its members really are, so that marketing, pricing and retention can be different for different people. The project looks for the different kinds of members inside the base.
 
 \subsection{CRISP-DM in one paragraph}
-CRISP-DM is the usual project cycle for data mining: business understanding, data understanding, data preparation, modelling, evaluation, deployment. Deliverable 1 covers the first two and prepares the third. Deliverable 2 does the clustering. This is why the notebook spends so much time on data quality: bad data gives bad clusters.
+CRISP-DM is the usual project cycle for data mining: business understanding, data understanding, data preparation, modelling, evaluation, deployment. The notebook covers the first two and starts the third. This is why the notebook spends so much time on data quality: bad data gives wrong conclusions.
 
 \subsection{The three perspectives}
-Deliverable 2 clusters from three views and then merges them: \textbf{value} (what a member is worth), \textbf{behaviour} (how the space is used) and \textbf{lifecycle} (where the member is in their time with ACDC). The EDA must show that each view is possible with this data.
+The notebook looks at the members from three views: \textbf{value} (what a member is worth), \textbf{behaviour} (how the space is used) and \textbf{lifecycle} (where the member is in their time with ACDC). The analysis checks that each view is possible with this data.
 
 \subsection{Map of the notebook}
 \begin{longtable}{@{}p{0.09\linewidth}p{0.36\linewidth}p{0.49\linewidth}@{}}
@@ -111,7 +111,7 @@ Deliverable 2 clusters from three views and then merges them: \textbf{value} (wh
 4 & Descriptive statistics & Five groups of variables, each with a takeaway \\
 5 & Feature engineering & New variables (utilization, tenure, and more) and which variables matter \\
 6 & Bonus: external data & Eurostat remote-work data to cross-check the picture \\
-7 & Synthesis & The findings, the limits, and a preview of the groups \\
+7 & Synthesis & The findings, the limits, and the patterns in the base \\
 8 & Bonus: dashboard & An interactive Streamlit dashboard on the cleaned table \\
 \bottomrule
 \end{longtable}
@@ -292,7 +292,7 @@ Re-create the register by hand for one rule: \code{(df["age"] < 16).sum()} and \
 \section{Sections 3.6 to 3.8: the decision log and the repairs}
 
 \subsection{The decision log (3.7)}
-A table with one row per issue and five columns: \emph{issue}, \emph{evidence} (which cell proved it), \emph{why it matters for clustering}, \emph{decision}, and \emph{justification}. It has 25 rows. It is the document you will use most in the discussion, because each row already contains the answer to ``why did you do that?''. The most important rows:
+A table with one row per issue and five columns: \emph{issue}, \emph{evidence} (which cell proved it), \emph{why it matters}, \emph{decision}, and \emph{justification}. It has 25 rows. It is the document you will use most in the discussion, because each row already contains the answer to ``why did you do that?''. The most important rows:
 
 \begin{longtable}{@{}p{0.27\linewidth}p{0.26\linewidth}p{0.40\linewidth}@{}}
 \toprule
@@ -301,10 +301,10 @@ A table with one row per issue and five columns: \emph{issue}, \emph{evidence} (
 15 repeated \code{member_id} & Drop the copy & Identical in every column and at the end of the file: a re-appended batch \\
 End date 1970-01-01 & Replace by \code{is_active} & A placeholder; those members swiped recently \\
 \code{days_since_last_visit} = 999 & Missing, use \code{recency_days} & Not ``never visited'' \\
-\code{lifetime_value} = 0 & Set to missing, impute in D2 & Looks like paying members \\
-Negative \code{lifetime_value} (82) & Keep, signed log in D2 & Small, unexplained, may be real \\
+\code{lifetime_value} = 0 & Set to missing, fill in later & Looks like paying members \\
+Negative \code{lifetime_value} (82) & Keep, signed log later & Small, unexplained, may be real \\
 597 members starting 2021-01-01 & Keep and flag & Tenure is a minimum; the rest of the row is fine \\
-High \code{lifetime_value} & Keep, log transform in D2 & The most valuable members are not errors \\
+High \code{lifetime_value} & Keep, log scale later & The most valuable members are not errors \\
 \bottomrule
 \end{longtable}
 
@@ -315,7 +315,7 @@ Three cells apply everything that needs no guessing, in three kinds of action:
   \item \textbf{Blank} to NaN: impossible ages, negative renewals, entitlement of 0, zero lifetime values.
   \item \textbf{Flag} and keep: \code{dates_inconsistent} (279), \code{start_censored} (597), \code{visits_repaired}, \code{visits_extreme}.
 \end{itemize}
-Anything that would need a statistical guess, such as a median, waits for Deliverable 2, where it is done with a flag. A final cell \emph{re-runs the rules} and shows that no member still breaks a repaired rule. That is the third requirement of our rule: a check that the fix did what we claimed.
+Anything that would need a statistical guess, such as a median, waits until later, where it is done with a flag. A final cell \emph{re-runs the rules} and shows that no member still breaks a repaired rule. That is the third requirement of our rule: a check that the fix did what we claimed.
 
 \begin{keyidea}
 We never invent a value in the EDA. An unknown stays unknown, and every statistic from section 4 on skips it. That is why the numbers you read later, such as ``12,668 members with a known lifetime value'', are smaller than 15,450.
@@ -362,7 +362,7 @@ The variables go in five groups, each with summary statistics, a few charts and 
 \section{Section 5: features and what matters}
 
 \subsection{New variables (5.0 and 5.1)}
-A \emph{feature} is a variable the clustering will use. Five are built from the cleaned columns, each with a reason:
+A \emph{feature} is a derived variable that describes members better than the raw columns. Five are built from the cleaned columns, each with a reason:
 
 \begin{longtable}{@{}p{0.2\linewidth}p{0.33\linewidth}p{0.37\linewidth}@{}}
 \toprule
@@ -395,7 +395,7 @@ Two tools answer this.
 \textbf{Eta squared (rank based)} measures how much of the spread in a number a \emph{category} explains: 0 means nothing, 1 means everything. Plan tier explains 40\% of the spread in value. Neither tier (4\%) nor active-versus-ended (7\%) explains utilization alone, but together they explain 14\%.
 
 \begin{keyidea}
-Value and behaviour are almost independent. That is the strongest argument for several perspectives in Deliverable 2: a value-based and a behaviour-based segmentation will disagree about many members, so merging them adds information.
+Value and behaviour are almost independent. Judging members by value alone and by behaviour alone puts many of them in different places, so the two views add information to each other.
 \end{keyidea}
 
 \begin{checkyourself}
@@ -414,44 +414,32 @@ Start the dashboard, filter to active members on dedicated desk, and find the sh
 \end{tryit}
 
 % =====================================================================
-\section{Section 7: synthesis and the preview}
+\section{Section 7: synthesis}
 
 \subsection{The four questions}
 Section 7 answers the four questions in the project guide.
 \begin{enumerate}
   \item \textbf{Most unexpected findings.} Many active premium members have almost stopped coming (1,374 of 2,134 use less than a fifth of their plan, median last swipe 174 days before the extract, 12\% of known value). Value and behaviour are almost independent. Churn dominates (74\%). Who a member is matters little; what they buy and do matters a lot.
-  \item \textbf{Data limitations.} A table of seven limitations, each with the risk for clustering and the mitigation. Example: lifetime value is unknown for 2,782 members (18\%), so the value view loses almost a fifth of the members unless we impute within tier from tenure.
-  \item \textbf{Patterns and expected clusters.} A tier ladder, two behaviours inside the premium tiers, a lifecycle split, and a k-means preview.
-  \item \textbf{How we would explain it to ACDC.} About five groups: new members, early leavers, engaged-then-left, paying but absent, and long-standing heavy users.
+  \item \textbf{Data limitations.} A table of seven limitations, each with the risk and the mitigation. Example: lifetime value is unknown for 2,782 members (18\%), so the value view loses almost a fifth of the members unless the gaps are filled in later within tier from tenure.
+  \item \textbf{Patterns that suggest distinct kinds of members.} A tier ladder, two behaviours inside the premium tiers, a lifecycle split, and two kinds of value (the two humps of lifetime value on a log scale).
+  \item \textbf{How we would explain it to ACDC.} Think of new members, early leavers, members who were engaged and then left, premium members who pay but are absent, and long-standing heavy users, and act differently for each.
 \end{enumerate}
-
-\subsection{The k-means preview, explained}
-This is a preview, not the Deliverable 2 result. It answers one question: do the members fall into a small number of groups at all?
-
-\begin{enumerate}
-  \item Take seven variables: value, utilization, tenure, weekly visits, add-on breadth, recency, renewals. Transform the skewed ones with a log and \emph{standardise} all of them (subtract the mean, divide by the standard deviation) so that no variable dominates because of its scale.
-  \item \textbf{k-means} chooses $k$ centres and assigns each member to the nearest one, then moves each centre to the middle of its members, and repeats until nothing changes.
-  \item The \textbf{silhouette} score says how well separated the groups are: for each member compare the average distance to their own group ($a$) with the average distance to the nearest other group ($b$); the score is $(b-a)/\max(a,b)$. It runs from $-1$ to $1$, and values near 0 mean overlapping groups.
-  \item Try $k$ from 2 to 8. The score is flat between 3 and 7 (0.32 to 0.35, 0.35 for $k=5$), and $k=7$ already makes one group of only 79 members. So we expect \textbf{4 to 6 groups, with 5 as the working hypothesis}.
-\end{enumerate}
-
-Only 12,496 of 15,450 members have all seven variables known, which is why the groups cover fewer members until the Deliverable 2 imputation.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\linewidth]{../../slides/figures/preview_groups.png}
-\caption{The five preview groups by lifetime value and share of the plan used (preview only).}
+\includegraphics[width=0.85\linewidth]{../../slides/figures/value_vs_use.png}
+\caption{Lifetime value (log scale) against the share of the plan used. Orange: active premium members who use less than a fifth of their plan.}
 \end{figure}
 
 \begin{callout}{acdcorange}{Be careful with the claim}
-Say ``the preview suggests about five groups'' and never ``we found five clusters''. Moderate separation (silhouette about 0.35) means the groups overlap, and Deliverable 2 must test the number with proper algorithms and validation.
+The notebook describes patterns it can see in the numbers. It does not claim a formal grouping of the members. Say ``these are the kinds of members we see'', and be ready to say which numbers show each one.
 \end{callout}
 
 % =====================================================================
 \section{Putting it together}
 
 \subsection{The story in sixty seconds}
-ACDC has 15,450 members and 74\% have already left. The raw file had real problems: 22.5\% of members break at least one rule, from a placeholder end date to impossible values. We found each problem with a column scan, proved it with a check or a chart, and either repaired it, set it to missing, or kept and flagged it, with a written reason for each. After that, three things stand out. Plan tier explains how much a member is worth, but not how they behave. A group of premium members still pay but almost never come. And value and behaviour are almost independent, so Deliverable 2 clusters from several perspectives. A quick preview suggests about five groups.
+ACDC has 15,450 members and 74\% have already left. The raw file had real problems: 22.5\% of members break at least one rule, from a placeholder end date to impossible values. We found each problem with a column scan, proved it with a check or a chart, and either repaired it, set it to missing, or kept and flagged it, with a written reason for each. After that, three things stand out. Plan tier explains how much a member is worth, but not how they behave. A group of premium members still pay but almost never come. And value and behaviour are almost independent, so judging members by value alone and by behaviour alone puts many of them in different places.
 
 \subsection{Your reading checklist}
 \begin{itemize}
@@ -459,8 +447,8 @@ ACDC has 15,450 members and 74\% have already left. The raw file had real proble
   \item I can explain the difference between repair, set to missing, and keep and flag, with one example each.
   \item I can say why we did not remove the high lifetime values.
   \item I can explain utilization and why it matters.
-  \item I can explain rank correlation, eta squared and the silhouette in one sentence each.
-  \item I can say what the preview does and does not prove.
+  \item I can explain rank correlation and eta squared in one sentence each.
+  \item I can name the kinds of members the notebook describes and the numbers behind each.
 \end{itemize}
 
 \subsection{The tools around the notebook}
@@ -494,21 +482,18 @@ You may be asked about the repository too.
 \begin{description}
   \item[Boolean mask] A yes/no value for every row, used to count or select members.
   \item[Censored] Cut off by the start of the records, so the true value is larger (tenure of the 597 members starting 2021-01-01).
-  \item[Clustering] Grouping members without being told the groups in advance.
   \item[CRISP-DM] The standard project cycle for data mining.
   \item[Eta squared] The share of the spread in a number explained by a category (0 to 1).
   \item[Extract date] The date the file was produced (2024-01-01), the latest real end date.
-  \item[Feature] A variable used by the clustering.
+  \item[Feature] A derived variable that describes members.
   \item[Flag (scan)] A hint from a rule that a column deserves a closer look.
   \item[Flag (data)] A yes/no column that marks rows we kept but do not fully trust.
-  \item[Imputation] Filling an unknown value with an estimate. Done in Deliverable 2, with a flag.
+  \item[Imputation] Filling an unknown value with an estimate. Done later, with a flag.
   \item[IQR] Interquartile range, the span of the middle half of the data. Used by box plots to mark far-away points.
-  \item[k-means] A clustering method that groups members around $k$ centres.
   \item[Placeholder (sentinel)] A fake value standing for unknown (1970-01-01, 999, $-1$).
   \item[Rank correlation] How well two variables move together in order, from $-1$ to $1$.
   \item[RFM] Recency, frequency, monetary: the classic customer view.
   \item[Signed log] A log transform that also works for negative values.
-  \item[Silhouette] A score for how well separated clusters are (1 best, 0 overlapping).
   \item[Standardise] Subtract the mean and divide by the standard deviation, so no variable dominates by scale.
   \item[Utilization] The share of the entitled visits a member actually used.
 \end{description}

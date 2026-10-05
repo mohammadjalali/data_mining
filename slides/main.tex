@@ -11,7 +11,7 @@
 \usetheme{default}
 \usecolortheme[named=acdcblue]{structure}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}ACDC member segmentation \quad \insertframenumber\hspace{1em}\vspace{0.6em}}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}ACDC members: exploratory analysis \quad \insertframenumber\hspace{1em}\vspace{0.6em}}
 \setbeamertemplate{itemize items}[circle]
 \setbeamerfont{frametitle}{series=\bfseries,size=\Large}
 \setlength{\parskip}{0.4em}
@@ -29,7 +29,7 @@
   \vfill
   \begin{center}
     {\Huge\bfseries\color{acdcblue} Who are ACDC's members,\\ and who is about to leave?}\\[1em]
-    {\Large Exploratory data analysis for the member segmentation}\\[2em]
+    {\Large Exploratory data analysis of ACDC's members}\\[2em]
     Group 01\\[0.3em]
     {\small Member A, Member B, Member C (names and student IDs to be added)}
   \end{center}
@@ -48,11 +48,11 @@
       {\footnotesize Share of members who have ended, by plan tier.}
   \end{columns}
   \vspace{0.6em}
-  \textbf{Why it matters:} one big group hides very different members. We want segments that call for different actions: whom to win back, whom to keep, and what to offer each group.
+  \textbf{Why it matters:} one big group hides very different members. We want to see the different kinds of members, so ACDC can decide whom to win back, whom to keep, and what to offer.
 \end{frame}
 
 % ---------------------------------------------------------------- 2
-\begin{frame}{The raw file could not be clustered as it was}
+\begin{frame}{The raw file could not be used as it was}
   Found by a column scan, proved with a check or chart: \textbf{3,478 members (22.5\%) break a rule.}
   \vspace{0.2em}
 
@@ -98,11 +98,11 @@
       \begin{itemize}
         \item Lifetime value follows tenure closely (rank correlation \textbf{0.93}) but hardly follows use (\textbf{0.10}).
         \item Plan tier explains 40\% of the spread in value. Age, gender and account type explain almost nothing.
-        \item A quick k-means look at seven variables hints at \textbf{4 to 6 natural groups}. It is a preview, not a result.
+        \item The 1,374 paying but absent members stand apart: \textbf{high value, almost no use}.
       \end{itemize}
     \column{0.62\textwidth}
-      \includegraphics[width=\textwidth]{figures/preview_groups.png}\\
-      {\footnotesize Preview only, not the final clustering. Members with all seven variables known.}
+      \includegraphics[width=\textwidth]{figures/value_vs_use.png}\\
+      {\footnotesize Orange: active premium members using under a fifth of their plan. Only members with a known lifetime value are drawn (1,013 of the 1,374).}
   \end{columns}
   \vspace{0.3em}
   \textbf{So what:} a view based on value alone and a view based on behaviour alone would put many members in different places.

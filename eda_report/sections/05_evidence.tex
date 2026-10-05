@@ -60,7 +60,7 @@ value & \code{event_space_hours} $<0$ & 8 & 0.1\% \\
 value & \code{guest_passes_issued} $<0$ & 7 & 0.0\% \\
 \end{longtable}
 
-\noindent Three issues stand out by size and by how much they would distort a clustering: the zero lifetime values, the 999 recency placeholder, and the missing add-on amounts. The following subsections prove the most important issues one at a time. Each starts from the question the cell asks.
+\noindent Three issues stand out by size and by how much they would distort every statistic: the zero lifetime values, the 999 recency placeholder, and the missing add-on amounts. The following subsections prove the most important issues one at a time. Each starts from the question the cell asks.
 
 \subsection{Can we trust the time columns?}
 Recency, how long since a member last came, is the backbone of a behavioural segmentation, so it must be right. Two details from the data dictionary matter. First, \code{membership_end} is the date the membership \emph{first} ended, so a member may have come back. Second, \code{days_since_last_visit} is the last \emph{recorded visit} while \code{last_badge_swipe} is the last \emph{physical entry}. The notebook asks four questions.
@@ -86,7 +86,7 @@ Placeholder (``active'') & 3,954 & 19 & 61\% & 1.61 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/q1_last_swipe.png}
-\caption{Date of the last badge swipe for active and ended members (notebook 3.4 Q1). Active members cluster in the weeks before the extract date.}
+\caption{Date of the last badge swipe for active and ended members (notebook 3.4 Q1). Active members gather in the weeks before the extract date.}
 \label{fig:q1}
 \end{figure}
 
@@ -236,7 +236,7 @@ team account & 153 & 0 & 1,758 & 1,116 & 1,323 \\
 \end{tabular}
 \end{table}
 
-\noindent For missing lifetime values, within each tier the value follows days of membership closely (rank correlation 0.94 for hot desk and flex, 0.88 for dedicated desk, 0.90 for full time, 0.89 for private office). This makes an estimate from tenure within tier reasonable, and it is planned for the clustering preparation.
+\noindent For missing lifetime values, within each tier the value follows days of membership closely (rank correlation 0.94 for hot desk and flex, 0.88 for dedicated desk, 0.90 for full time, 0.89 for private office). This makes an estimate from tenure within tier reasonable, and it is the planned way to fill them in later.
 
 \subsubsection{Is the missing data random, and can the add-on gaps be explained?}
 Figure~\ref{fig:missing} shows the share of members with a missing value (left) and a correlation heat map of the missing flags (right). The gaps do not occur together: correlations are at most 0.04. They look random, which supports imputing later rather than dropping members. The missing rates are the same for active and ended members for lifetime value (6.8\% and 6.6\%).

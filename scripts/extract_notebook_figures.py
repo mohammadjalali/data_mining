@@ -31,7 +31,6 @@ CHARTS: dict[str, str] = {
     "# Do the engineered features show": "engineered_features.png",
     "# Which variables are related": "correlation_and_eta.png",
     "# Independents vs employees in 2023": "eurostat.png",
-    "# Try 2 to 8 groups": "silhouette.png",
 }
 
 

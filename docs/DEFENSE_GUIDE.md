@@ -8,7 +8,7 @@ What the instructors want to see (guide.md, 4.1 and 4.2): a systematic workflow,
 
 ## 1. The story in 60 seconds (everyone must be able to say this)
 
-> ACDC has 15,450 members and 74% have already left. The raw file had real problems: 22.5% of members break at least one rule, from a placeholder end date to impossible values. We found each problem with a column scan, proved it with a check or chart, and either repaired it, set it to missing, or kept and flagged it, with a written reason for each. After that, three things stand out. Plan tier explains how much a member is worth, but not how they behave. A group of premium members still pay but almost never come, which is the main retention risk. And value and behaviour are almost independent, so we will cluster from several perspectives in Deliverable 2. A quick preview suggests about five groups.
+> ACDC has 15,450 members and 74% have already left. The raw file had real problems: 22.5% of members break at least one rule, from a placeholder end date to impossible values. We found each problem with a column scan, proved it with a check or chart, and either repaired it, set it to missing, or kept and flagged it, with a written reason for each. After that, three things stand out. Plan tier explains how much a member is worth, but not how they behave. A group of premium members still pay but almost never come, which is the main retention risk. And value and behaviour are almost independent, so judging members by value alone and by behaviour alone puts many of them in different places.
 
 ## 2. How to read the notebook (about 90 minutes the first time)
 
@@ -45,7 +45,7 @@ Read in this order, and in each section read **the markdown first, then the outp
 | 0.93 and 0.10 | rank correlation of lifetime value with tenure and with utilization | 5.3 |
 | 40% | share of the spread in value explained by plan tier | 5.3 |
 | 67% | share of lifetime value held by the top 10% of members | 4.5 |
-| 0.32 to 0.35 | preview silhouette, flat from 3 to 7 groups; we expect 4 to 6, working hypothesis 5 | 7 |
+| 4,661 (30%) | members who left within four months | 7 |
 | 2.3 to 4.2 times | how much more often independents usually work from home (Eurostat) | 6 |
 
 ## 4. Decisions you must be able to defend
@@ -54,14 +54,14 @@ For each one, practise the three parts: the evidence, the reason, the alternativ
 
 | Decision | Evidence | Reason in one line | What would have changed our mind |
 |---|---|---|---|
-| Drop 15 repeated `member_id` rows | Identical in every column, all in the last 15 rows | Export artifact, so counting them twice would bias every cluster | Different values would suggest a renewal or re-join, so we would keep them |
+| Drop 15 repeated `member_id` rows | Identical in every column, all in the last 15 rows | Export artifact, so counting them twice would bias every count and average | Different values would suggest a renewal or re-join, so we would keep them |
 | Replace 1970-01-01 by an `is_active` flag | Those members swiped a median of 19 days before the extract, ended members 351 | The date is a placeholder for "no end date", not a real date | If the date were spread across years, it would be real |
 | Treat 999 as missing, recompute recency | 97.6% have a normal visit history | 999 is not "never visited" | If they had no visits at all, 999 would be a meaningful value |
 | Lifetime value 0 set to missing | Same tenure, visits and renewals as paying members, and the smallest positive value is 12 | A member with months on a paid plan cannot have paid nothing | Complimentary memberships could exist, so we keep a flag and compare with and without |
 | Keep the 82 negative lifetime values | Small amounts (median 704 against 1,668) | They are small and cannot be explained from the data (a refund or credit is possible but unconfirmed), so we keep them and use a signed log | If they were huge or random, we would drop them |
 | Keep high lifetime values, use a log transform later | Top 10% hold 67% of value | They are the most valuable members, not errors | Only a data entry error (for example a value of 3 million on a hot desk) would justify removal |
 | Keep and flag the 597 members who start on 2021-01-01 | 42 times an average day, looks like the start of the records | Tenure is a minimum, but the rest of their row is fine | If their other columns were wrong too, we would drop them |
-| Set impossible values to missing, impute in Deliverable 2 | Range checks against the data dictionary | A guess now would hide the problem and the imputation belongs with the modelling steps | n/a |
+| Set impossible values to missing, fill in later with a flag | Range checks against the data dictionary | A guess now would hide the problem | n/a |
 
 ## 5. Mock questions, by section
 
@@ -71,7 +71,7 @@ Practise answering out loud, with the notebook section in mind. Aim for 30 to 45
 - How did you find the spelling and casing problems? (Column scan, 3.1: the rules flag labels that differ only by case or spaces, and the chart shows the variants.)
 - Why not just delete rows with problems? (22.5% of members, and many problems sit in a single column.)
 - Why is a repeated `member_id` not always an error?
-- Why did you not fill missing values straight away? (We separate cleaning from modelling: every fill is a modelling choice, so it comes with Deliverable 2 and a flag.)
+- Why did you not fill missing values straight away? (Every fill is a statistical guess, so it is done later and with a flag; the exploration only repairs what other columns can prove.)
 - Is the 1970 date really a placeholder? What is your evidence?
 
 **Descriptive analysis and features**
@@ -82,8 +82,8 @@ Practise answering out loud, with the notebook section in mind. Aim for 30 to 45
 
 **Insights and next steps**
 - What is the most surprising finding? (Paying but absent premium members.) What are its limits? (We assume they pay because the membership has not ended, and there is no payment history.)
-- Why five groups? (Preview only. Silhouette is flat from 3 to 7, seven makes a group of 79, so 4 to 6 with 5 as hypothesis.)
-- How will you handle the 74% who already left? (Treat lifecycle as its own perspective and check clusters separately for active members.)
+- What kinds of members do you see? (A tier ladder, a lifecycle split with 30% leaving within four months, and the paying-but-absent premium members. These are observations, not a formal grouping.)
+- How will you handle the 74% who already left? (Treat lifecycle as its own view and look at active members separately.)
 - What would you do differently with more data? (Visit by visit history, payment history.)
 
 **Bonuses**
@@ -98,7 +98,6 @@ Practise answering out loud, with the notebook section in mind. Aim for 30 to 45
 - **Rank correlation:** how well two variables move together in order, robust to skew.
 - **Eta squared (rank based):** the share of the spread in a number explained by a category. 0 is nothing, 1 is everything.
 - **Signed log:** a log transform that also works for negative values.
-- **k-means and silhouette:** k-means makes k groups around centres; silhouette scores how well separated the groups are (1 is best, 0 is overlapping).
 - **CRISP-DM:** the project cycle (business understanding, data understanding, data preparation, modelling, evaluation, deployment). This deliverable covers the first two and starts the third.
 
 ## 7. A simple preparation plan for the team
@@ -113,7 +112,7 @@ Practise answering out loud, with the notebook section in mind. Aim for 30 to 45
 - **Do** point to the evidence ("in 3.4 we checked this by...") instead of arguing from memory.
 - **Do** say "we assumed" when something is an assumption (for example that paying-but-absent members still pay). Instructors reward honest limits.
 - **Do** be open about AI help. The guide requires the AI Usage Statement, and you should be able to explain every line you present. If you cannot explain a cell, read it again before the session.
-- **Do not** claim results the notebook does not show (for example "we proved five clusters"; we only previewed them).
+- **Do not** claim results the notebook does not show (for example that the paying-but-absent members are still paying: we assume it because their membership has not ended).
 - **Do not** blame the data when a decision was ours. Say what we did and why.
 - **If you do not know:** say what you would check and where in the notebook you would look.
 
@@ -124,4 +123,3 @@ Practise answering out loud, with the notebook section in mind. Aim for 30 to 45
 - [ ] I can defend each row of the table in section 4, including the alternative.
 - [ ] I ran the notebook myself and it finished without errors.
 - [ ] I know which parts are bonus work and what they add.
-- [ ] I know what we will do in Deliverable 2 and why.

@@ -42,8 +42,7 @@ from another column, with flags), so every later section works on an analysis-re
 imputation is left for the Deliverable 2 data preparation. Section 5 measures tenure to the extract date
 (2024-01-01) instead of to today. Sections 1, 4, 5, 6 and 7 are now written as AI-assisted drafts from the real
 numbers (takeaways per variable group, a feature justification table, a variable-relevance analysis, the
-Eurostat remote-work bonus with a credibility assessment, and the four-question synthesis with a k-means
-preview that suggests 4-6 groups). The group must still read them, rewrite them in its own words, fill in the
+Eurostat remote-work bonus with a credibility assessment, and the four-question synthesis). The group must still read them, rewrite them in its own words, fill in the
 member names/IDs in the header, and list the AI help in the AI Usage Statement.
 
 Everything below is scaffolded and owned, but still needs the actual write-up prose swapped in against the

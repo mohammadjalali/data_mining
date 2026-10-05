@@ -33,7 +33,7 @@ Same data, but now we're hunting for stuff that looks wrong rather than just mis
 3. **List what is still wrong** as yes/no checks on every member, ranked in one chart by how many members each issue touches.
 4. **Prove** the main issues: do the time columns agree with each other, are values impossible, can broken values be recovered from other columns, is the missing data random.
 5. **Raw vs standardised** shows what the formatting fixes changed.
-6. **Decision log** (3.7) says, for each issue, why it matters for clustering, what we do, and why. Section 3.8 then applies the decisions that need no guessing, so everything after it works on an analysis-ready table.
+6. **Decision log** (3.7) says, for each issue, why it matters, what we do, and why. Section 3.8 then applies the decisions that need no guessing, so everything after it works on an analysis-ready table.
 
    The decision log: A strange value is not automatically wrong (a repeated member ID could be a real second record, a swipe after the end date could be a returning member), so the evidence has to back each decision.
 
@@ -49,7 +49,7 @@ This is where we build new columns out of the raw data because the raw columns a
 - **Value per visit**: normalizes revenue by how often they actually come in
 - **RFM score**: a classic recency, frequency, monetary blend, common in customer segmentation for a reason
 
-Each one has a row in the notebook's table (5.1) saying what it captures, why it should help clustering, and what we actually see. Section 5.3 then asks which variables really matter for segmentation (rank correlations, and how much of the spread in value and usage each category explains).
+Each one has a row in the notebook's table (5.1) saying what it captures, why it helps, and what we actually see. Section 5.3 then asks which variables really matter for segmentation (rank correlations, and how much of the spread in value and usage each category explains).
 
 ### 6. Bonus: External Data Integration (Member C)
 This is the optional bonus piece. We use Eurostat's remote-work statistics (share of workers who usually work from home, by country, for employees and for the self-employed), saved in `data/external_eurostat_remote_work.csv`, to put our own numbers in context and to check one of our findings against an outside source. The section ends with an assessment of how credible the source is and what it cannot tell us.
@@ -57,12 +57,12 @@ This is the optional bonus piece. We use Eurostat's remote-work statistics (shar
 ### 7. Synthesis (everyone)
 Once the real numbers are in, we come back together and answer four questions as a group:
 
-1. What surprised us most, and what might that mean for clusters
-2. What data problems are the riskiest for clustering, and how we're fixing them
-3. What patterns point to natural groupings, and what we think those groups will look like
+1. What surprised us most, and what might that mean for ACDC
+2. What data problems are the riskiest for the analysis, and how we're handling them
+3. What patterns point to distinct kinds of members
 4. How would we explain this to someone at ACDC who isn't technical
 
-These four answers basically become the slides. Section 7 also contains a quick, clearly labelled preview (a simple k-means) that suggests 4 to 6 groups; the real clustering is Deliverable 2.
+These four answers basically become the slides.
 
 ### 8. Bonus: Interactive EDA Dashboard (Member C)
 A small Streamlit app (`dashboard/app.py`) that lets someone without code explore the members: filter by tier, status, country, industry, age and more, watch the key figures update, compare groups in a heat map, and click bars to list the matching members. It reads `data/acdc_members_analysis_ready.csv`, which the notebook writes at the end of section 8. Run it with `uv run streamlit run dashboard/app.py`.

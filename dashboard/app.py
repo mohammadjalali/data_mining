@@ -26,7 +26,7 @@ NUMERIC = {
 }
 CATEGORIES = {
     "plan_tier": "Plan tier", "status": "Status (active / ended)", "country": "Country", "industry": "Industry",
-    "account": "Account type", "preview_group": "Preview group (section 7)", "gender": "Gender",
+    "account": "Account type", "gender": "Gender",
 }
 METRICS = {   # label -> (column, function)
     "Median utilization": ("utilization_ratio", "median"), "Median lifetime value": ("lifetime_value", "median"),
@@ -49,7 +49,6 @@ def load() -> pd.DataFrame | None:
     df["account"] = np.where(df["is_team_account"], "team", "individual")
     df["plan_tier"] = df["plan_tier_clean"].fillna("unknown").astype(str)
     df["country"], df["industry"], df["gender"] = df["country_clean"], df["industry_clean"], df["gender_clean"]
-    df["preview_group"] = df["preview_group"].fillna("(not grouped)")
     return df
 
 
@@ -76,10 +75,9 @@ st.sidebar.header("Filters")
 tiers = st.sidebar.multiselect("Plan tier", TIERS + ["unknown"], default=TIERS + ["unknown"])
 status = st.sidebar.radio("Status", ["all", "active", "ended"], horizontal=True)
 account = st.sidebar.multiselect("Account type", ["individual", "team"], default=["individual", "team"])
-with st.sidebar.expander("Country, industry and preview group"):
+with st.sidebar.expander("Country and industry"):
     countries = st.multiselect("Country", sorted(df["country"].unique()), default=sorted(df["country"].unique()))
     industries = st.multiselect("Industry", sorted(df["industry"].unique()), default=sorted(df["industry"].unique()))
-    groups = st.multiselect("Preview group", sorted(df["preview_group"].unique()), default=sorted(df["preview_group"].unique()))
 age_lo, age_hi = int(df["age"].min()), int(df["age"].max())
 age = st.sidebar.slider("Age", age_lo, age_hi, (age_lo, age_hi))
 ten_hi = int(df["tenure_days"].max())
@@ -87,8 +85,7 @@ tenure = st.sidebar.slider("Tenure (days)", 0, ten_hi, (0, ten_hi))
 keep_unknown = st.sidebar.checkbox("Keep members with unknown age or tenure", value=True)
 ltv_known = st.sidebar.checkbox("Known lifetime value only", value=False)
 
-mask = (df["plan_tier"].isin(tiers) & df["account"].isin(account) & df["country"].isin(countries) & df["industry"].isin(industries)
-        & df["preview_group"].isin(groups))
+mask = (df["plan_tier"].isin(tiers) & df["account"].isin(account) & df["country"].isin(countries) & df["industry"].isin(industries))
 if status != "all":
     mask &= df["status"] == status
 mask &= df["age"].between(*age) | (df["age"].isna() & keep_unknown)
@@ -192,7 +189,7 @@ with tab_members:
     table = view[view[drill].astype(str).isin(picked)] if picked else view
     st.write(f"**{len(table):,} members**" + (f" in {', '.join(sorted(picked))}" if picked else " (select bars above to narrow the list)"))
     cols = ["member_id", "plan_tier", "status", "country", "industry", "account", "age", "tenure_days", "recency_days", "utilization_ratio",
-            "avg_weekly_visits", "addon_breadth", "n_renewals", "lifetime_value", "preview_group", "paying_but_absent"]
+            "avg_weekly_visits", "addon_breadth", "n_renewals", "lifetime_value", "paying_but_absent"]
     st.dataframe(table[cols].sort_values("lifetime_value", ascending=False), width="stretch", hide_index=True)
     st.download_button("Download these members as CSV", table.drop(columns=["status", "account", "plan_tier", "country", "industry", "gender"]).to_csv(index=False),
                        file_name="acdc_selected_members.csv", mime="text/csv")

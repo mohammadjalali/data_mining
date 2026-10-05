@@ -59,23 +59,22 @@ def paying_but_absent(df: pd.DataFrame) -> None:
     fig.savefig(OUT / "paying_but_absent.png")
 
 
-def preview_groups(df: pd.DataFrame) -> None:
-    """Each preview group by lifetime value (log scale) and share of the plan used."""
-    known = df.dropna(subset=["preview_group", "lifetime_value", "utilization_ratio"])
+def value_vs_use(df: pd.DataFrame) -> None:
+    """Lifetime value (log scale) against the share of the plan used, with the paying-but-absent members highlighted."""
+    known = df.dropna(subset=["lifetime_value", "utilization_ratio"])
     known = known[known["lifetime_value"] > 0]
-    colors = {"New members": "#5BA3CF", "Early leavers": GREY, "Engaged, then left": "#6BAA75", "Paying but absent": ORANGE, "Long-standing heavy users": BLUE}
-    fig, ax = plt.subplots(figsize=(8.6, 3.8))
-    for name, color in colors.items():
-        part = known[known["preview_group"] == name]
-        ax.scatter(part["lifetime_value"], part["utilization_ratio"].clip(upper=1.5), s=5, alpha=0.35, color=color, label=f"{name} ({len(df[df['preview_group'] == name]):,})")
+    absent = known["paying_but_absent"]
+    fig, ax = plt.subplots(figsize=(8.2, 3.8))
+    ax.scatter(known.loc[~absent, "lifetime_value"], known.loc[~absent, "utilization_ratio"].clip(upper=1.5), s=5, alpha=0.25, color=GREY, label="other members")
+    ax.scatter(known.loc[absent, "lifetime_value"], known.loc[absent, "utilization_ratio"].clip(upper=1.5), s=7, alpha=0.5, color=ORANGE, label="paying but absent")
     ax.set(xscale="log", xlabel="lifetime value (log scale)", ylabel="share of the plan used")
-    legend = ax.legend(frameon=False, fontsize=11, loc="center left", bbox_to_anchor=(1.01, 0.5), markerscale=3)
+    legend = ax.legend(frameon=False, fontsize=10, loc="upper left", markerscale=3)
     for handle in legend.legend_handles:
         if handle is not None:
             handle.set_alpha(1)
     clean_axes(ax)
     fig.tight_layout()
-    fig.savefig(OUT / "preview_groups.png")
+    fig.savefig(OUT / "value_vs_use.png")
 
 
 def main() -> None:
@@ -83,7 +82,7 @@ def main() -> None:
     df = pd.read_csv(ROOT / "data" / "acdc_members_analysis_ready.csv")
     churn_by_tier(df)
     paying_but_absent(df)
-    preview_groups(df)
+    value_vs_use(df)
     print("Wrote", ", ".join(sorted(p.name for p in OUT.glob("*.png"))), "to", OUT.relative_to(ROOT))
 
 

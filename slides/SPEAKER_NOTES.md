@@ -10,10 +10,10 @@ We are Group 01. Our question is simple: who are ACDC's members, and who is abou
 ## Slide 1: Three out of four members have already left (2 min)
 - The file has 15,450 members once we remove 15 rows that were copies of other rows (3.2). Those 15 were identical in every column and sat at the very end of the file, which is why we were comfortable dropping them.
 - 74% of the members have already ended their membership. It goes from 87% on hot desk to 43% on dedicated desk (4.2).
-- ACDC sees one big group today. We want segments that lead to different actions: who to win back, who to keep, what to offer.
+- ACDC sees one big group today. We want to see the different kinds of members, so ACDC can decide who to win back, who to keep and what to offer.
 - **If asked:** "Why call a member ended?" Because the end date is filled in. A member with no end date is active, but that only means nobody ended the membership, not that the person still comes (see slide 3).
 
-## Slide 2: The raw file could not be clustered as it was (2.5 min)
+## Slide 2: The raw file could not be used as it was (2.5 min)
 - We did not find these problems by luck. We ran the same simple rules on every column (type, value list, spelling, round numbers, date format), and the rules flagged where to look (3.1). Then we proved each problem with a check or a chart (3.2 to 3.5).
 - In total 3,478 members, 22.5%, break at least one rule (3.3).
 - Pick two examples to tell in full:
@@ -32,9 +32,9 @@ We are Group 01. Our question is simple: who are ACDC's members, and who is abou
 ## Slide 4: A member's worth and a member's behaviour differ (2.5 min)
 - Lifetime value follows how long someone has been a member (rank correlation 0.93) but hardly follows how much they use the space (0.10) (5.3).
 - Who a member is matters little. Age, gender and account type explain almost nothing. Plan tier explains 40% of the spread in value.
-- We ran a quick k-means as a first look, not as a result. It hints at four to six natural groups. The chart shows five of them on value and plan use.
+- The chart puts every member on two axes: lifetime value (log scale) and the share of the plan used. The orange points are the 1,374 active premium members who use less than a fifth of their plan: high value, almost no use.
 - **Why it matters:** judging members by value alone and judging them by behaviour alone would put many of them in different places.
-- **If asked:** "Is five final?" No. It is only a preview. The score is flat between three and seven groups (silhouette 0.32 to 0.35), and seven groups already makes a group of only 79 members.
+- **If asked:** "Why a log scale?" Lifetime value is very skewed (the top 10% of members hold 67% of the value), so a normal scale would squeeze almost everyone into one corner.
 
 ## Slide 5: What we did, what it means for ACDC, and what limits it (2.5 min)
 - What we did: we scanned all 31 columns with the same rules, and 19 raised a flag. We proved each problem, logged 25 decisions with a reason, repaired what other columns could recover, left the rest unknown and checked the result. Then we described the variables in five groups and built five new features.
