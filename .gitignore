@@ -250,3 +250,11 @@ docs/notebook_course/*.aux
 docs/notebook_course/*.log
 docs/notebook_course/*.out
 docs/notebook_course/*.toc
+
+# EDA report build output (rebuild with `make eda-report`)
+eda_report/*.aux
+eda_report/*.log
+eda_report/*.out
+eda_report/*.toc
+eda_report/*.lof
+eda_report/*.lot

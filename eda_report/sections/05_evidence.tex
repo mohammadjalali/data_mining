@@ -1,0 +1,251 @@
+\section{Data quality, part 3: what is still wrong, and the proof}
+\label{sec:evidence}
+
+\subsection{Rules as yes/no checks}
+After standardising, the notebook turns every remaining concern into a \emph{rule}: a yes/no check evaluated for every member. Because the count, the chart and the evidence all use the same definition, the numbers agree everywhere. The rules come from three sources: the data dictionary (the guide's variable description), logic (a start date cannot come after an end date) and the scan flags. There are \textbf{6 time rules and 17 value rules}, plus one missing-data check for each of the seven columns with gaps. The thresholds that need judgement (age 16 to 100, at most one visit a day, at most 24 meeting-room hours a day) are assumptions, and the notebook says so; the evidence below shows what each one catches.
+
+\subsection{The register: every issue and the members it touches}
+Figure~\ref{fig:register} ranks all issues by the number of members affected. Table~\ref{tab:register} lists the same counts. The headline:
+
+\begin{center}\large\textbf{3,478 members (22.5\%) break at least one time or value rule.}\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/register.png}
+\caption{What is still wrong after standardising: members affected per issue. Blue: time columns, orange: impossible values, grey: missing data (notebook 3.3).}
+\label{fig:register}
+\end{figure}
+
+\begin{longtable}{@{}p{0.08\linewidth}p{0.62\linewidth}rr@{}}
+\caption{All issues found after standardising, with the members affected (notebook 3.3).}\label{tab:register}\\
+\toprule
+\textbf{Type} & \textbf{Issue} & \textbf{Members} & \textbf{Share} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Type} & \textbf{Issue} & \textbf{Members} & \textbf{Share} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+value & \code{lifetime_value} $= 0$ (placeholder?) & 1,742 & 11.3\% \\
+time & \code{days_since_last_visit} $= 999$ (placeholder) & 1,298 & 8.4\% \\
+missing & \code{meeting_room_hours} is missing & 1,295 & 8.4\% \\
+missing & \code{guest_passes_issued} is missing & 1,269 & 8.2\% \\
+missing & \code{lifetime_value} is missing & 1,040 & 6.7\% \\
+time & \code{membership_start} on the first day of the records & 597 & 3.9\% \\
+value & \code{n_colleagues_on_account} $= -1$ (placeholder) & 565 & 3.7\% \\
+missing & \code{age} is missing & 557 & 3.6\% \\
+missing & \code{gender} is missing & 530 & 3.4\% \\
+missing & \code{country} is missing & 429 & 2.8\% \\
+time & \code{days_since_last_visit} disagrees with the dates & 285 & 1.8\% \\
+value & \code{total_visits} $>$ days of membership & 158 & 1.0\% \\
+time & \code{membership_end} $<$ \code{membership_start} & 152 & 1.0\% \\
+value & \code{total_visits} $= 0$ but \code{avg_weekly_visits} $>0$ & 109 & 0.7\% \\
+missing & \code{plan_tier} is missing & 105 & 0.7\% \\
+value & \code{age} $<16$ & 98 & 0.6\% \\
+value & \code{plan_days_per_week} not a real plan length & 97 & 0.6\% \\
+time & \code{last_badge_swipe} $<$ \code{membership_start} & 94 & 0.6\% \\
+value & \code{lifetime_value} $<0$ & 82 & 0.5\% \\
+value & \code{n_renewals} $<0$ & 66 & 0.4\% \\
+time & \code{days_since_last_visit} $<0$ & 56 & 0.4\% \\
+value & \code{age} $>100$ & 45 & 0.3\% \\
+value & \code{avg_weekly_visits} $>7$ (more than a visit a day) & 42 & 0.3\% \\
+value & \code{total_visits} $<0$ & 42 & 0.3\% \\
+value & \code{meeting_room_hours} $>24\times$ days of membership & 32 & 0.2\% \\
+value & \code{meeting_room_hours} $<0$ & 16 & 0.1\% \\
+value & \code{entitled_visits_last_period} $=0$ & 10 & 0.1\% \\
+value & actual $>$ entitled visits & 8 & 0.1\% \\
+value & \code{event_space_hours} $<0$ & 8 & 0.1\% \\
+value & \code{guest_passes_issued} $<0$ & 7 & 0.0\% \\
+\end{longtable}
+
+\noindent Three issues stand out by size and by how much they would distort a clustering: the zero lifetime values, the 999 recency placeholder, and the missing add-on amounts. The following subsections prove the most important issues one at a time. Each starts from the question the cell asks.
+
+\subsection{Can we trust the time columns?}
+Recency, how long since a member last came, is the backbone of a behavioural segmentation, so it must be right. Two details from the data dictionary matter. First, \code{membership_end} is the date the membership \emph{first} ended, so a member may have come back. Second, \code{days_since_last_visit} is the last \emph{recorded visit} while \code{last_badge_swipe} is the last \emph{physical entry}. The notebook asks four questions.
+
+\subsubsection{Q1. Does ``no end date'' really mean still a member?}
+Members with the placeholder end date might just be members with missing data. The test measures every member's last swipe against the same date, the extract date (2024-01-01, the latest real end date). If the placeholder means ``still active'', their swipes should be recent.
+
+\begin{table}[H]
+\centering
+\caption{Median days from the last swipe to the extract date, share who swiped in the last 90 days, and mean renewals, by end-date status (notebook 3.4 Q1).}
+\label{tab:q1}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}rrrr@{}}
+\toprule
+ & \textbf{Members} & \textbf{Median days} & \textbf{Last 90 days} & \textbf{Renewals} \\
+\midrule
+Real end date (ended) & 11,496 & 351 & 15\% & 0.80 \\
+Placeholder (``active'') & 3,954 & 19 & 61\% & 1.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/q1_last_swipe.png}
+\caption{Date of the last badge swipe for active and ended members (notebook 3.4 Q1). Active members cluster in the weeks before the extract date.}
+\label{fig:q1}
+\end{figure}
+
+\textbf{Result:} the placeholder does mean ``still a member'': these members swiped a median of 19 days before the extract, against 351 for ended members, and 61\% swiped in the last 90 days, against 15\%. This is the evidence that supports replacing the date by the flag \code{is_active}. \textbf{A caution that the notebook records:} 864 of the 3,954 ``active'' members (21.9\%) have not swiped for 180 days or more. So \code{is_active} means ``no end date'', not ``engaged''. This matters for the paying-but-absent finding (Section~\ref{sec:synthesis}).
+
+\subsubsection{Q2. Does \code{days_since_last_visit} agree with the dates?}
+If recency equals the end date (or the extract date for active members) minus the last swipe, it can be recomputed from the date columns (Figure~\ref{fig:recency}). Three checks follow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+  \draw[thick, color=acdcgrey] (0,0) -- (14,0);
+  \draw[thick] (0,0.12) -- (0,-0.12); \node[note] at (0,-0.4) {start};
+  \node[gbox] (sw) at (4,1.3) {last badge swipe};
+  \node[box] (en) at (8.5,1.3) {end date\\(ended members)};
+  \node[obox] (ex) at (12.5,1.3) {extract date\\(active members)};
+  \foreach \x in {4,8.5,12.5} {\draw[thick] (\x,0.12) -- (\x,-0.12);}
+  \draw[arr] (sw.south) -- (4,0.12); \draw[arr] (en.south) -- (8.5,0.12); \draw[oarr] (ex.south) -- (12.5,0.12);
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcblue] (4,-0.7) -- (8.5,-0.7);
+  \node[note, text width=4.4cm] at (6.25,-1.5) {\textbf{ended members:} the gap before leaving};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=acdcorange] (4,-2.3) -- (12.5,-2.3);
+  \node[note, text width=7cm] at (8.25,-3.1) {\textbf{our \code{recency_days}:} time since the last swipe, measured to the extract date for everyone};
+\end{tikzpicture}
+\caption{What recency measures. For ended members the reported value stops at the end date, so it describes the gap before leaving and not the time since the last visit; the notebook therefore recomputes one definition for everyone.}
+\label{fig:recency}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{One extract date.} For active members, adding the reported recency to the last swipe gives 2024-01-01 for 3,294 members, 2023-12-31 for 231 and 2023-12-28 for 4. Almost everyone points to the same date, so the definition is right.
+  \item \textbf{The gap.} Reported minus recomputed recency is 0 for 13,195 members, $-1$ for 456 and $+1$ for 216 (rounding). That justifies a one-day tolerance. Within one day, the recomputation reproduces the reported value for \textbf{13,867 of 15,450 members (90\%)}.
+  \item \textbf{Negative recency.} All 56 members with negative recency have a swipe dated after the end (or extract) date.
+\end{itemize}
+
+\subsubsection{Q3. What is 999?}
+The placeholder is reported for 1,298 members (8.4\%). It could mean ``never visited''. The notebook tests this. \textbf{97.6\%} of these members have a swipe date inside their membership window, and their median total visits is 13, against 37 for everyone else, so they have a normal, if slightly lighter, visit history and did visit. 999 is therefore a placeholder for ``unknown'', and the value cannot be used as a number.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/q2_recency_agreement.png}
+\caption{Left: 90\% of members agree with the recomputed recency; 1,298 carry the 999 placeholder and 285 disagree. Right: the distribution of \code{days_since_last_visit}, with the spike near 999 and 56 negative values (notebook 3.4 Q2 and Q3).}
+\label{fig:agree}
+\end{figure}
+
+A further finding explains the 285 disagreements and the negatives. For ended members, the reported recency equals the end date minus the last swipe, so it measures the gap before leaving, as Figure~\ref{fig:recency} shows. 213 ended members swipe after their end date (median 105 days later), and more of them renewed (50\% with at least one renewal, against 42\%). Because the dictionary says the end date is when the membership \emph{first} ended, these can be returning members rather than errors. The decision (Section~\ref{sec:decisions}) is to define recency once for everyone and to flag, not drop, the inconsistent rows.
+
+\subsubsection{Q4. Why do 597 members start on the same day?}
+The scan flagged that one start date holds 3.6\% of the raw rows. On the cleaned file, \textbf{597 members (3.9\%) start on 2021-01-01}, 42 times the 0.09\% of an average day. Figure~\ref{fig:startmonth} shows the January 2021 spike. These members do not look like errors: they have a median of 157 visits (against 31), 2.29 renewals on average (against 0.95), and 92\% are still active. They look long-standing, so their true start is probably before the records begin. Their tenure is \emph{censored}: it is cut off at three years, so it understates their loyalty.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/q4_start_month.png}
+\caption{Members by start month. January 2021 is inflated by its first day alone (notebook 3.4 Q4).}
+\label{fig:startmonth}
+\end{figure}
+
+\subsection{Can we trust the numbers?}
+\subsubsection{Impossible values and outliers}
+The first check looks at how many values are impossible and how extreme the outliers are (Figure~\ref{fig:values}). Ages run from 1 to 149 (percentiles: 1\% at 18, median 34, 99\% at 57). Applying the interquartile-range rule flags 97 low and 160 high ages, 1,730 high visit totals and 1,204 high lifetime values. The interquartile range, IQR, is the span of the middle half of the data. A value far outside it is a \emph{candidate} outlier, not proof of an error: the very high lifetime values may be the most valuable members.
+
+\begin{table}[H]
+\centering
+\caption{Interquartile-range fences for three variables (notebook 3.5).}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \textbf{Q1} & \textbf{Q3} & \textbf{lower fence} & \textbf{upper fence} & \textbf{below} & \textbf{above} \\
+\midrule
+age & 29.0 & 40.0 & 12.5 & 56.5 & 97 & 160 \\
+total visits & 8.0 & 132.0 & $-178.0$ & 318.0 & 0 & 1,730 \\
+lifetime value & 252.7 & 5,057.3 & $-6{,}954.2$ & 12,264.3 & 9 & 1,204 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/value_rules_and_outliers.png}
+\caption{Left: members breaking each value rule. Right: lifetime value on a log-like scale; the median is 825 and the maximum 3,371,260 (notebook 3.5).}
+\label{fig:values}
+\end{figure}
+
+\subsubsection{Does entitlement line up with the plan?}
+Each tier should have one plan length. The cross-table in Table~\ref{tab:plan} shows that every tier has exactly one real plan length (hot desk 2 days, flex 3, dedicated desk and full time 5, private office 7), while the values 0 and 9 are spread over all tiers. They are therefore errors in the field, not special plans, and a broken plan length can be \emph{restored} from the tier. The same table, read the other way, shows that a plan length of 7 points only to private office.
+
+\begin{table}[H]
+\centering
+\caption{Plan days per week by plan tier (notebook 3.5).}
+\label{tab:plan}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Tier} & \textbf{0} & \textbf{2} & \textbf{3} & \textbf{5} & \textbf{7} & \textbf{9} \\
+\midrule
+hot desk & 14 & 5,183 & 0 & 0 & 0 & 15 \\
+flex & 20 & 0 & 5,407 & 0 & 0 & 22 \\
+dedicated desk & 3 & 0 & 0 & 1,540 & 0 & 6 \\
+full time & 5 & 0 & 0 & 2,456 & 0 & 10 \\
+private office & 1 & 0 & 0 & 0 & 662 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entitlement check uses a scatter plot of actual against entitled visits (Figure~\ref{fig:entitled}). No member exceeds a positive entitlement. The 8 members whose actual visits exceed their entitlement all have an entitlement of exactly zero, so the zero is the error, not real over-use.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/entitled_vs_actual.png}
+\caption{Actual against entitled visits in the last period. The 8 red points sit on entitled $=0$ (notebook 3.5).}
+\label{fig:entitled}
+\end{figure}
+
+\subsubsection{Is a lifetime value of exactly zero real?}
+The scan showed that one value holds 12\% of the lifetime values. If zero were real, such members would differ from the others. Table~\ref{tab:zero} compares them.
+
+\begin{table}[H]
+\centering
+\caption{Members with lifetime value 0 against members with a positive value (notebook 3.5).}
+\label{tab:zero}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{lifetime value $=0$} & \textbf{lifetime value $>0$} \\
+\midrule
+members & 1,742 & 12,586 \\
+median total visits & 24 & 33 \\
+median days of membership & 279.5 & 255 \\
+members with 180+ days of membership & 964 (55\%) & 6,852 (54\%) \\
+mean renewals & 1.0 & 1.0 \\
+private office members & 83 (4.8\%) & 508 (4.0\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent They look like ordinary paying members, and the smallest positive value is 12, so there is no ramp of small amounts leading down to zero. A member with months on a paid plan cannot have earned nothing. The zeros are therefore treated as unknown. The notebook admits the opposite reading is possible (free or complimentary memberships) and plans to keep a flag.
+
+\subsubsection{Can a broken value be recovered from other columns?}
+This question decides repair, flag or drop. \textbf{Visits:} total visits should equal weekly visits times weeks of membership. Across valid rows the median ratio is 1.00 and 92.6\% fall within 10\%, so negative or zero totals can be recomputed. They are not simple sign flips (median absolute ratio 0.27). \textbf{Lifetime value:} 82 members are negative, with a median size of 703.5 against 1,667.76 for positive values, and far fewer visits (median 6 against 35): low-activity members with refunds or credits, not flipped signs. \textbf{Renewals:} 66 are negative. A sign flip does not hold up, since rows with $-1$ look like $+1$ but rows with $-2$ and $-3$ do not. \textbf{Team size:} the cross-table in Table~\ref{tab:colleagues} shows that every valid individual account has 0 colleagues and every valid team account has 1 or more, so for the 412 individuals the value $-1$ is certain to mean 0, while the 153 teams are unknown.
+
+\begin{table}[H]
+\centering
+\caption{Colleagues on the account by account type (notebook 3.5).}
+\label{tab:colleagues}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \textbf{$-1$} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3+} \\
+\midrule
+individual account & 412 & 10,688 & 0 & 0 & 0 \\
+team account & 153 & 0 & 1,758 & 1,116 & 1,323 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent For missing lifetime values, within each tier the value follows days of membership closely (rank correlation 0.94 for hot desk and flex, 0.88 for dedicated desk, 0.90 for full time, 0.89 for private office). This makes an estimate from tenure within tier reasonable, and it is planned for the clustering preparation.
+
+\subsubsection{Is the missing data random, and can the add-on gaps be explained?}
+Figure~\ref{fig:missing} shows the share of members with a missing value (left) and a correlation heat map of the missing flags (right). The gaps do not occur together: correlations are at most 0.04. They look random, which supports imputing later rather than dropping members. The missing rates are the same for active and ended members for lifetime value (6.8\% and 6.6\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/missing_data.png}
+\caption{Left: members with a missing value. Right: do gaps occur together? Correlation of the missing flags (notebook 3.5).}
+\label{fig:missing}
+\end{figure}
+
+The add-on amounts need one more test. A missing meeting-room amount may mean ``none''. Where the amount is present, the matching usage flag almost perfectly predicts it: with the flag False, 99.4\% of known meeting-room hours are 0 and 100\% of known guest passes are 0; with the flag True, 99.5\% and 95.0\% are above 0. Of the 1,295 missing meeting-room amounts, 902 have flag False (almost certainly 0) and 393 flag True (genuinely unknown); of the 1,269 missing guest-pass counts, 1,066 and 203.

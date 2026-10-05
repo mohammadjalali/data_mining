@@ -1,0 +1,78 @@
+\section{Data quality, part 2: standardising formats}
+\label{sec:standardise}
+
+This step changes how things are written and nothing about what they mean, so it is allowed to be mechanical. Every item below follows the same recipe: start from a scan flag, show the evidence, apply the fix, and check that nothing was lost. Anything that changes the meaning of a value (a placeholder, an impossible number) is left for the decision log (Section~\ref{sec:decisions}).
+
+\subsection{Step 1: repeated members}
+\textbf{Flag:} \code{member_id} should be unique but repeats. \textbf{Question:} is a repeat a legitimate second record, such as a renewal, a re-join or a plan change, or an error? \textbf{Evidence:} the notebook compares the repeats with the rows they copy. Of the 15 repeated \code{member_id} values, \textbf{all 15 are identical in every column}, and they sit in the last 15 rows of the file (positions 15,450 to 15,464). \textbf{Decision:} drop the second copy, which takes the file from 15,465 to \textbf{15,450 rows}. \textbf{Reason:} copies that match in every column and sit together at the end look like a re-appended batch, an export artifact. A genuine second record of a member would differ in at least one value. Had the repeats differed, they would have been kept and investigated.
+
+\subsection{Steps 2 to 4: spelling and casing of labels}
+\textbf{Flag:} spellings collide in \code{gender}, \code{plan_tier}, \code{country} and \code{industry}. Figure~\ref{fig:spelling} makes the problem visible: each bar is one real category and the orange part is the members whose label is written in some other way. Most categories are written in two to five different ways.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/spellings.png}
+\caption{What ``spellings collide'' looks like. Blue is the most common spelling of a category, orange is every other spelling of the same category (notebook 3.1).}
+\label{fig:spelling}
+\end{figure}
+
+The fixes proceed in two stages for each column: first only case and spaces are ignored, then what remains is examined, because what remains is no longer a formatting difference.
+
+\begin{table}[H]
+\centering
+\caption{How the label columns collapse (notebook 3.2 steps 2 to 4 and 3.6).}
+\label{tab:labels}
+\begin{tabularx}{\linewidth}{@{}lrrrX@{}}
+\toprule
+\textbf{Column} & \textbf{Raw labels} & \textbf{After strip and lowercase} & \textbf{Final} & \textbf{What remains after the first stage} \\
+\midrule
+\code{gender} & 12 & 6 & 3 & abbreviations \code{f}, \code{m}, \code{o} (143, 138, 8 members) mapped to Female, Male, Other \\
+\code{plan_tier} & 19 & 13 & 5 & spelling variants such as \code{hotdesk}, \code{hot desk}, \code{fulltime}, \code{dedicated desk} \\
+\code{country} & 33 & 22 categories & 8 & codes (\code{pt}, \code{uk}, \code{de}), typos (\code{portucal}), synonyms (\code{holland}, \code{deutschland}) \\
+\code{industry} & 43 & 15 categories & 11 & codes and synonyms (\code{it}, \code{tech}, \code{designandcreative}, \code{marketingandpr}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent For each column a check confirms that \textbf{0 labels remain untranslated}. For \code{plan_tier}, the share of members with a valid tier name rises from 97.8\% (after strip and lowercase only) to 100\% after the map. The leftovers are all codes, typos or synonyms of exactly one large category, which is why mapping them is safe. Missing labels stay missing at this stage (530 genders, for example); Section~\ref{sec:decisions} decides what to do with them.
+
+\subsection{Step 5: lifetime value stored as text}
+\textbf{Flag:} numbers stored as text in \code{lifetime_value}. \textbf{Question:} why is it text? \textbf{Evidence:} \textbf{291 values carry a euro sign} (for example \code{246.10 }\texteuro, with the sign after the number) and \textbf{110 carry a thousands comma} (\code{4,311.15}). \textbf{Decision:} remove the symbols and convert. \textbf{Check:} all \textbf{14,410 non-missing values convert} to numbers. Text cannot enter any distance calculation, so this conversion is required for clustering.
+
+\subsection{Step 6: dates in two formats}
+\textbf{Flag:} the three date columns are text. The scan reports that 96 to 97\% of the strings are \code{YYYY-MM-DD} and the rest \code{DD/MM/YYYY} (Figure~\ref{fig:dates}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/date_formats.png}
+\caption{Format of the date strings (\% of members) in each date column (notebook 3.2 step 6).}
+\label{fig:dates}
+\end{figure}
+
+A one-line shortcut exists, \code{pd.to_datetime(..., format="mixed", dayfirst=True)}, but in the pandas 3 environment of this project it reads the ISO date 2021-08-01 as 8 January (2021-01-08). The notebook shows this example and counts the damage: the shortcut misreads \textbf{5,247 dates in \code{membership_start}, 3,934 in \code{membership_end} and 4,604 in \code{last_badge_swipe}}. A swapped day and month would corrupt tenure and recency, both central to the clustering. \textbf{Decision:} parse each format explicitly. \textbf{Check:} the explicit parser leaves none unparsed.
+
+\subsection{Step 7: the placeholder end date}
+\textbf{Flag:} 1970-01-01 placeholder date in \code{membership_end}. The column has \textbf{no blanks at all}, so the question is how members without an end date are stored. The most common value is 1970-01-01 (the Unix zero date), held by \textbf{3,954 members}, followed by 2024-01-01 (75 members) and 2023-12-31 (33). The latter is the latest real end date and is used as the \emph{extract date}: the day the file was produced. The notebook keeps the information from the placeholder as a flag, \code{is_active}, rather than leaving an invented date in the data (3,954 members flagged). Section~\ref{sec:evidence} tests whether the flag really means ``still a member''.
+
+\subsection{Raw against standardised}
+Table~\ref{tab:rawstd} compares the data before and after the formatting fixes. The remaining issues (placeholders, impossible values, missing data) are intentionally still there: they are handled by the decision log.
+
+\begin{table}[H]
+\centering
+\caption{What the formatting fixes changed (notebook 3.6).}
+\label{tab:rawstd}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{Raw} & \textbf{Standardised} \\
+\midrule
+rows & 15,465 & 15,450 \\
+\code{plan_tier} labels & 19 & 5 \\
+\code{country} labels & 33 & 8 \\
+\code{industry} labels & 43 & 11 \\
+members with a recognised plan tier & 14,590 & 15,345 \\
+end date before start date & 1,319 & 152 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The last row is a striking example of why formatting matters: with the day-month shortcut, 1,319 members appear to end before they start. With explicit parsing, only 152 do, and those 152 are a genuine data issue (Section~\ref{sec:evidence}).

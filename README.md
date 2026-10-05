@@ -58,11 +58,12 @@ data/
   acdc_members_analysis_ready.csv     written by notebook section 8, read by the dashboard (git-ignored)
 dashboard/app.py              interactive dashboard, D1 bonus (screenshots in dashboard/screenshots/)
 report/                       LaTeX report for Deliverable 2 (main.tex + sections/)
-scripts/                      setup_git.py, clean_notebook.py, export_notebook.py, fetch_eurostat.py, check_types.py, make_submission.py
+scripts/                      extract_notebook_figures.py, make_report_figures.py, setup_git.py, clean_notebook.py, export_notebook.py, fetch_eurostat.py, check_types.py, make_submission.py
 .github/workflows/            notebook.yml: runs the notebook on every push and exports it as HTML
 docs/EDA_WALKTHROUGH.md       plain-English explanation of every notebook section
 docs/DEFENSE_GUIDE.md          how to read the notebook and prepare for the discussion
 docs/notebook_course/          LaTeX course that teaches the notebook (make -> ACDC_EDA_Notebook_Course.pdf)
+eda_report/                   full LaTeX report on the EDA notebook with its charts and diagrams (make eda-report -> EDA_Report.pdf)
 slides/                        LaTeX slides, speaker notes and charts for the EDA discussion
 PLAN.md, NEXT_STEPS.md        full checklist and current status
 ```

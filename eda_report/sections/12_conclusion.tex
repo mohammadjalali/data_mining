@@ -1,0 +1,21 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\subsection{What this deliverable established}
+\begin{enumerate}
+  \item \textbf{The raw file was not fit for clustering, and we know exactly why.} A column scan found 19 flagged columns; rules turned them into counts (3,478 members break at least one rule); checks and charts proved each important issue; 25 documented decisions repaired, blanked or flagged what was wrong; and a final check confirmed that no member still breaks a repaired rule. Nothing was changed without evidence and a reason, and unknown values were left unknown instead of being invented.
+  \item \textbf{The cleaned data supports a segmentation from several perspectives.} Plan tier and tenure explain value, while utilization and recency describe a different dimension of behaviour, and lifecycle (tenure, renewals, active or ended) adds a third. Demographics describe the segments but do not form them.
+  \item \textbf{There are already actionable insights.} The clearest is the group of premium members who still pay but have almost stopped coming (1,374 members), followed by the early leavers, who point to the first months as the place to improve.
+  \item \textbf{A first look suggests about five groups}, to be confirmed or revised by proper clustering and validation.
+\end{enumerate}
+
+\subsection{Limits of this analysis}
+\begin{itemize}
+  \item The dataset has one row per member, with no visit-by-visit or payment history, so we can see that premium members are absent but not when they stopped, and we assume ``no end date'' means they still pay.
+  \item 18\% of lifetime values are unknown, and 74\% of members have already left, so the groups may describe leavers more than current members.
+  \item Several thresholds are assumptions (age 16 to 100, at most one visit a day), and some ambiguous cases (zero lifetime value, negative lifetime value) rest on evidence of resemblance, not on certainty. The decision log states the opposite reading for each, and the flags let later work test it.
+  \item The k-means preview is a first look with moderate separation (silhouette about 0.35), not a result. The Eurostat data is market context, not proof about ACDC's members.
+\end{itemize}
+
+\subsection{Handing over to the clustering work}
+The decision log already lists what the clustering preparation must do, marked ``in D2'': impute the unknown values with a flag (lifetime value within tier from tenure; ages, team sizes and add-on amounts by median), use a signed log transform for lifetime value, cap extreme visit frequencies at the 99th percentile, leave the bike locker out of the inputs, and compare the clusters with and without the members whose values were imputed. The candidate inputs are lifetime value (log), tenure, utilization, weekly visits, add-on breadth, recency and renewals; the profile-only variables are country, industry, gender, age and account type. The three perspectives (value, behaviour, lifecycle) are clustered on their own with at least two algorithms each and then merged into one segmentation.

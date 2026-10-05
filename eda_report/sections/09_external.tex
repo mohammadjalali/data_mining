@@ -1,0 +1,53 @@
+\section{Bonus: external data integration and validation}
+\label{sec:external}
+
+\subsection{Question and source}
+ACDC sells workspace to people who would otherwise work from home. Is the member base what the labour market would predict, and does outside data support what we see inside? The notebook (section 6) answers with Eurostat data: \emph{Employed persons working from home by professional status} from the EU Labour Force Survey, table \code{lfsa_ehomp}. For each country and year it gives the share of workers aged 15 to 64 who \emph{usually} work from home (more than half of their working days). The series cover ACDC's main countries and the EU-27, for employees and own-account workers (self-employed without staff), 2019 to 2024. They were retrieved from the Eurostat API on 2026-10-04 (the dataset was last updated on 2026-09-10) and saved as \code{data/external_eurostat_remote_work.csv}, so that the notebook runs offline. The script \code{scripts/fetch_eurostat.py} rebuilds the file.
+
+\subsection{Lining it up with ACDC}
+The data are matched to ACDC by country. Table~\ref{tab:eurostat} shows the 2023 values and the number of ACDC members per country.
+
+\begin{table}[H]
+\centering
+\caption{Usually working from home in 2023 (\% of workers aged 15 to 64) and ACDC members per country (notebook 6).}
+\label{tab:eurostat}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Country} & \textbf{All employed} & \textbf{Employees} & \textbf{Own-account} & \textbf{ACDC members} & \textbf{Ratio} \\
+\midrule
+Portugal & 7.7 & 6.6 & 19.5 & 10,499 & 3.0 \\
+Germany & 12.8 & 11.3 & 39.7 & 901 & 3.5 \\
+Spain & 7.1 & 5.9 & 16.4 & 741 & 2.8 \\
+France & 10.8 & 8.4 & 35.4 & 533 & 4.2 \\
+Netherlands & 12.7 & 10.0 & 31.5 & 487 & 3.2 \\
+Ireland & 21.4 & 18.6 & 43.5 & 244 & 2.3 \\
+EU-27 & 8.9 & 7.4 & 21.5 & n/a & 2.9 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Ratio = own-account workers divided by employees.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/eurostat.png}
+\caption{Left: usually working from home in 2023, employees against independents, with each country's share of ACDC members. Right: employees fell back after 2021, independents did not (notebook 6).}
+\label{fig:eurostat}
+\end{figure}
+
+\subsection{What the outside data tells us}
+\begin{itemize}
+  \item \textbf{Independents are the natural coworking users, and ACDC's base looks like that.} Own-account workers are 3.0 times as likely to usually work from home as employees in Portugal (19.5\% against 6.6\%), and between 2.3 and 4.2 times in the other countries. ACDC's members are mostly individual accounts (72\%), which fits this.
+  \item \textbf{Demand from employees is the volatile part.} In Portugal, usual home working among employees jumped from 4.8\% (2019) to 14.3\% (2021) and fell back to 6.6\% (2023), while among own-account workers it stayed around 20\% (19.3\%, 20.1\%, 19.5\%). The EU-27 shows the same pattern (12.3\% to 7.4\% for employees, 23.5\% to 21.5\% for independents). Memberships tied to employers may therefore be the ones that leave first, which fits the high share of ended memberships (74\%). ACDC's data cannot confirm this, because it records only team versus individual accounts, not employment status.
+  \item \textbf{Portugal looks like a local market.} 68\% of ACDC members are in Portugal, where usual home working among employees (6.6\%) is slightly below the EU-27 (7.4\%) and the own-account share is similar (19.5\% against 21.5\%). This suggests the strong Portuguese base reflects where the space is, not a more remote-friendly labour market.
+\end{itemize}
+
+\subsection{Credibility of the source}
+\begin{description}
+  \item[Who] Eurostat, the statistical office of the European Union, publishing the national statistical institutes' data under common EU rules. Official and widely used.
+  \item[Method] The EU Labour Force Survey, a harmonised household sample survey. Survey estimates carry sampling error, which is larger for small groups such as own-account workers in small countries.
+  \item[Recency] The dataset was last updated on 2026-09-10 and runs to 2024.
+  \item[Comparability limits] Eurostat marks breaks in the series in 2020 to 2021 for our countries (new survey rules) and definition differences for Spain and France from 2021, so the 2021 jump should be read with care. The United Kingdom is not in the data after 2019, although 7.5\% of ACDC's members are in the UK.
+  \item[Fit with our question] This is market context, not a coworking benchmark. It cannot tell us whether ACDC's utilization or churn is good or bad, and it measures where people work, not who buys a membership. We use it to support and frame findings, not as proof.
+\end{description}

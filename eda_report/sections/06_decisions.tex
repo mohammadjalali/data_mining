@@ -1,0 +1,178 @@
+\section{Data quality, part 4: decisions and repairs}
+\label{sec:decisions}
+
+\subsection{How a decision is made}
+Knowing that something is wrong is not the same as knowing what to do. For each issue the notebook asks the same questions in the same order, summarised in Figure~\ref{fig:decisiontree}. The first question is whether the value could be true. Odd is not wrong: a negative lifetime value may be a refund, and a start date on the first day of the records is a limit of the data, not an error. If the value cannot be true, the notebook asks whether another column pins down the correct value. If yes, the value is \textbf{repaired}. If not, it is set to \textbf{missing}, because inventing a value would hide the problem. If the value could be true, or if it is wrong but the row is still useful, the row is \textbf{kept and flagged} so that later analysis can see and test the effect.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 0.5cm]
+  \node[box, text width=2.8cm] (s) {an issue is found by the scan and proved by a check};
+  \node[gbox, text width=2.6cm, right=1cm of s] (q1) {could the value be true?};
+  \node[grbox, text width=3cm, above right=0.3cm and 1cm of q1] (keep) {\textbf{keep and flag}\\e.g. negative lifetime value, 597 members starting on 2021-01-01};
+  \node[gbox, text width=2.6cm, below right=0.3cm and 1cm of q1] (q2) {does another column pin down the value?};
+  \node[obox, text width=3cm, above right=0.2cm and 1cm of q2] (rep) {\textbf{repair}\\e.g. plan length from the tier, visit total from weekly visits};
+  \node[box, text width=3cm, below right=0.2cm and 1cm of q2] (nan) {\textbf{set to missing}\\e.g. age 149, lifetime value $=0$, recency 999};
+  \draw[arr] (s) -- (q1);
+  \draw[arr] (q1.east) -- ++(0.3,0) |- node[near end, above, font=\scriptsize] {yes} (keep.west);
+  \draw[arr] (q1.east) -- ++(0.3,0) |- node[near end, below, font=\scriptsize] {no} (q2.west);
+  \draw[arr] (q2.east) -- ++(0.3,0) |- node[near end, above, font=\scriptsize] {yes} (rep.west);
+  \draw[arr] (q2.east) -- ++(0.3,0) |- node[near end, below, font=\scriptsize] {no} (nan.west);
+\end{tikzpicture}
+\caption{The decision path for each issue. Only the middle question needs a second column as evidence; the others rest on the checks of Section~\ref{sec:evidence}.}
+\label{fig:decisiontree}
+\end{figure}
+
+Every decision has four parts, and they are the columns of the decision log: the \textbf{evidence} (which cell proved it), \textbf{why it matters for clustering}, the \textbf{decision} and the \textbf{justification}, including what the notebook says would have justified the opposite choice. Anything that would need a statistical guess, such as a median, is left missing in the notebook and filled in the clustering data preparation (``D2'' in the log), with a flag.
+
+\subsection{Which action for which issue}
+Table~\ref{tab:actions} groups the 25 decisions by the action taken, so the pattern is visible before the full log.
+
+\begin{table}[H]
+\centering
+\caption{The actions behind the decision log (notebook 3.7).}
+\label{tab:actions}
+\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}X@{}}
+\toprule
+\textbf{Action} & \textbf{Issues} \\
+\midrule
+Standardise (format only) & repeated \code{member_id} rows; two date formats; spelling and casing of four label columns; \code{lifetime_value} stored as text; the 1970 end date turned into \code{is_active} \\
+\addlinespace
+Repair from another column & \code{plan_days_per_week} 0 or 9 (from the tier); missing \code{plan_tier} (from the plan length, where unique); \code{total_visits} negative or 0 (from weekly visits); \code{n_colleagues_on_account} $=-1$ for individual accounts (to 0); missing add-on amounts where the usage flag is False (to 0) \\
+\addlinespace
+Set to missing, fill later & 999 recency; negative \code{n_renewals}; entitlement 0; impossible add-on amounts; ages outside 16 to 100; \code{lifetime_value} $=0$; team size $-1$ for team accounts; add-on amounts where the flag is True \\
+\addlinespace
+Keep and flag & 597 members starting on 2021-01-01 (\code{start_censored}); extreme visit counts (\code{visits_extreme}); inconsistent dates (\code{dates_inconsistent}); repaired visit totals (\code{visits_repaired}) \\
+\addlinespace
+Keep as they are & negative \code{lifetime_value} (82); very high \code{lifetime_value} (transformed later, never removed); missing gender and country (an ``Unknown'' category) \\
+\addlinespace
+Leave out of the clustering inputs & \code{uses_bike_locker} (26 members); kept for description only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The decision log}
+The full log follows (Table~\ref{tab:log}, on the next pages). ``(done)'' means the decision is already applied in the notebook (the repairs of the next subsection); ``in D2'' means the statistical imputation, capping and transforms planned for the data preparation of the clustering deliverable. The numbers come from the same run of the notebook as the rest of this report, and the section and step numbers inside the log (for example ``3.2 step 6'') refer to notebook sections, not to sections of this report. A note on one figure: the share of lifetime value held by the top 10\% of members is 69\% in the log (computed on all 14,410 non-missing values in 3.5, including the zeros) and 67\% in Section~\ref{sec:descriptive} (computed on the 12,668 known values after the zeros are set to missing). Both are correct for their base.
+
+\begin{landscape}
+\small
+\begin{longtable}{@{}p{0.19\linewidth}p{0.06\linewidth}p{0.14\linewidth}p{0.19\linewidth}p{0.34\linewidth}@{}}
+\caption{The decision log (notebook 3.7). Each row gives the evidence, why it matters for clustering, the decision and its justification.}\label{tab:log}\\
+\toprule
+\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters for clustering} & \textbf{Decision} & \textbf{Justification} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Issue} & \textbf{Evidence} & \textbf{Why it matters for clustering} & \textbf{Decision} & \textbf{Justification} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{sections/decision_log_rows}
+\end{longtable}
+\end{landscape}
+\normalsize
+
+\subsection{Applying the decisions (notebook 3.8)}
+Three cells apply every decision that needs no guessing. The result is the \emph{analysis-ready table}, which everything from Section~\ref{sec:descriptive} on uses. A principle governs it: unknown values stay unknown, and every statistic leaves them out instead of inventing them.
+
+\textbf{Time columns.} One recency definition for everyone: \code{recency_days} is the extract date minus the last swipe, for all 15,450 members. Two flags mark rows that are kept but not fully trusted: \code{dates_inconsistent} (279 members) and \code{start_censored} (597).
+
+\textbf{Plan, entitlement, visits, renewals, colleagues.} Plan length restored for 97 members; tier restored for 56 (49 left unknown because a five-day plan fits two tiers); entitlement cleared for 10; total visits repaired for 151 (flag \code{visits_repaired}); renewals cleared for 66; colleagues set to 0 for 412 individual accounts.
+
+\textbf{Add-on amounts, lifetime value, age, demographics.} Impossible amounts become missing; missing amounts become 0 where the usage flag is False; zero lifetime values become missing; invalid ages become missing; missing gender and country become the category ``Unknown''.
+
+\begin{table}[H]
+\centering
+\caption{What the repairs did (notebook 3.8).}
+\label{tab:repairs}
+\begin{tabular}{@{}p{0.5\linewidth}r@{}}
+\toprule
+\textbf{Repair} & \textbf{Members} \\
+\midrule
+plan length restored from the tier & 97 \\
+tier restored from the plan length & 56 \\
+entitlement cleared & 10 \\
+\code{total_visits} repaired & 151 \\
+\code{n_renewals} cleared & 66 \\
+colleagues set to 0 (individual accounts) & 412 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:unknown} lists the values that are unknown after the repairs; they are the input of the later imputation. Together with the flags, they are the complete record of what the notebook did not know.
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\caption{Values unknown after 3.8.}
+\label{tab:unknown}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Column} & \textbf{Unknown} \\
+\midrule
+\code{lifetime_value} & 2,782 \\
+\code{age} & 700 \\
+\code{meeting_room_hours} & 441 \\
+\code{guest_passes_issued} & 210 \\
+\code{n_colleagues_on_account} & 153 \\
+\code{n_renewals} & 66 \\
+\code{plan_tier} & 49 \\
+\code{entitled_visits_last_period} & 10 \\
+\code{event_space_hours} & 8 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\captionof{table}{Flags kept for rows we do not fully trust.}
+\label{tab:flags}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Flag} & \textbf{Members} \\
+\midrule
+\code{dates_inconsistent} & 279 \\
+\code{start_censored} & 597 \\
+\code{visits_repaired} & 151 \\
+\code{visits_extreme} & 189 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\subsubsection{The check: did the fix do what we claimed?}
+The final cell of 3.8 re-runs the rules on the repaired table. Table~\ref{tab:check} shows that \textbf{no member still breaks a repaired rule}. This is the third requirement of the project's rule: a check that the fix did what we claimed.
+
+\begin{table}[H]
+\centering
+\caption{Members still breaking each repaired rule after 3.8 (notebook 3.8).}
+\label{tab:check}
+\begin{tabular}{@{}p{0.75\linewidth}r@{}}
+\toprule
+\textbf{Rule} & \textbf{Members still breaking it} \\
+\midrule
+\code{plan_days_per_week} not a real plan length & 0 \\
+\code{plan_tier} missing but the plan length points to one tier & 0 \\
+\code{entitled_visits_last_period} $=0$ & 0 \\
+\code{total_visits} $<0$, or 0 with \code{avg_weekly_visits} $>0$ & 0 \\
+\code{n_renewals} $<0$ & 0 \\
+\code{n_colleagues_on_account} $=-1$ & 0 \\
+negative hours or guest passes & 0 \\
+\code{meeting_room_hours} $>24\times$ days of membership & 0 \\
+\code{lifetime_value} $=0$ & 0 \\
+\code{age} $<16$ or $>100$ & 0 \\
+\code{recency_days} $<0$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.6cm]
+  \node[gbox, text width=2.6cm] (r) {15,465 rows in the export};
+  \node[box, text width=2.6cm, right=of r] (m) {15,450 members\\(15 repeats dropped)};
+  \node[obox, text width=3.0cm, right=of m] (b) {3,478 members (22.5\%) break at least one rule};
+  \node[grbox, text width=3.1cm, right=of b] (c) {0 members break a repaired rule\\2,782 lifetime values and 700 ages stay unknown};
+  \draw[arr] (r) -- (m); \draw[arr] (m) -- (b); \draw[oarr] (b) -- (c);
+\end{tikzpicture}
+\caption{From the export to the analysis-ready table.}
+\end{figure}

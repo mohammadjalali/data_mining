@@ -1,0 +1,51 @@
+\section{Bonus: interactive dashboard}
+\label{sec:dashboard}
+
+\subsection{Purpose}
+The notebook (section 8) turns its results into a tool that stakeholders can use without writing code. A Streamlit and Plotly dashboard (\code{dashboard/app.py}) reads the analysis-ready table and lets a user filter members, compare groups and drill down to individual members. The notebook ends by saving that table, \code{data/acdc_members_analysis_ready.csv} (15,450 members, 42 columns, with 1,374 flagged as paying but absent). The file is a generated output and is not tracked in git.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.5cm]
+  \node[gbox, text width=2.0cm] (raw) {raw export\\15,465 rows};
+  \node[box, text width=2.3cm, right=of raw] (nbk) {notebook\\scan, repair, features};
+  \node[obox, text width=2.4cm, right=of nbk] (csv) {analysis-ready table\\42 columns};
+  \node[grbox, text width=2.4cm, right=of csv] (app) {Streamlit dashboard};
+  \draw[arr] (raw) -- (nbk); \draw[arr] (nbk) -- (csv); \draw[oarr] (csv) -- (app);
+  \node[note, below=0.1cm of app, text width=3cm] {\code{uv run streamlit run dashboard/app.py}};
+\end{tikzpicture}
+\caption{From the raw export to the dashboard.}
+\end{figure}
+
+\subsection{What it offers}
+\begin{itemize}
+  \item \textbf{Filters} in the sidebar: plan tier, active or ended, country, industry, account type, age, tenure, the preview group, and ``known lifetime value only''.
+  \item \textbf{Key figures} that update with the filters: members, share still active, median lifetime value, median utilization, and the number of paying-but-absent members (active premium members who use less than a fifth of their plan).
+  \item \textbf{Distributions:} any variable, optionally split by a category, on a linear or log scale.
+  \item \textbf{Compare:} a heat map of a metric across two categories, for example utilization by plan tier and status, which shows the paying-but-absent group at a glance.
+  \item \textbf{Relationships:} a scatter plot of any two numeric variables, coloured by a category.
+  \item \textbf{Drill-down:} select bars in the category chart to list the matching members, and download the filtered table as CSV.
+\end{itemize}
+Unknown values stay empty in the table. The dashboard leaves them out of every statistic and shows how many are unknown. By default, the top 1\% of lifetime values are hidden in the distribution so that a handful of very large values do not flatten the chart; this can be switched off.
+
+\subsection{Screenshots}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{../dashboard/screenshots/distributions.png}
+\caption{Distributions tab.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{../dashboard/screenshots/compare.png}
+\caption{Compare tab.}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{../dashboard/screenshots/drill_down.png}
+\caption{Members tab after selecting the dedicated-desk bar.}
+\end{subfigure}
+\caption{The dashboard (notebook 8).}
+\end{figure}
+
+The Compare tab shows the main finding of Section~\ref{sec:synthesis} directly: on dedicated desk the median utilization is 0.06 for active members and 0.83 for members who left.
