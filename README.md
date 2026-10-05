@@ -5,7 +5,7 @@ with unsupervised learning, following CRISP-DM.
 
 | Deliverable | Files to hand in | Due | Status |
 |---|---|---|---|
-| 1. EDA (20 pts) | `Group01_EDA_Code.ipynb`, `Group01_EDA_Slides.pdf` | 4 Nov 2026 | Notebook written (two bonuses done); slides not started |
+| 1. EDA (20 pts) | `Group01_EDA_Code.ipynb`, `Group01_EDA_Slides.pdf` | 4 Nov 2026 | Notebook written (two bonuses done); slides drafted in `slides/` |
 | 2. Clustering (60 pts) | `Group01_Clustering_Code.ipynb`, `Group01_Clustering_Report.pdf` | 3 Jan 2027 | Not started (report skeleton in `report/`) |
 | 3. Discussion (20 pts) | Individual in-person assessment | Jan 2027 | Nothing to produce |
 
@@ -61,6 +61,9 @@ report/                       LaTeX report for Deliverable 2 (main.tex + section
 scripts/                      setup_git.py, clean_notebook.py, export_notebook.py, fetch_eurostat.py, check_types.py, make_submission.py
 .github/workflows/            notebook.yml: runs the notebook on every push and exports it as HTML
 docs/EDA_WALKTHROUGH.md       plain-English explanation of every notebook section
+docs/DEFENSE_GUIDE.md          how to read the notebook and prepare for the discussion
+docs/notebook_course/          LaTeX course that teaches the notebook (make -> ACDC_EDA_Notebook_Course.pdf)
+slides/                        LaTeX slides, speaker notes and charts for the EDA discussion
 PLAN.md, NEXT_STEPS.md        full checklist and current status
 ```
 
@@ -155,7 +158,7 @@ The script writes to `submission/` (git-ignored):
 Before building, it checks that the notebook has no error outputs and that every code cell was run (without `--execute`
 it needs a notebook you already ran), and afterwards it lists placeholders still in the files (member names, `TODO`,
 `Placeholder` in the report).
-Put the finished slides at `slides/Group01_EDA_Slides.pdf`. Use `--allow-missing` to build before the slides or the
+The slides are LaTeX (`slides/main.tex`); `make slides` (from the project folder) builds `slides/Group01_EDA_Slides.pdf`, and the submission script does it for you. Speaker notes are in `slides/SPEAKER_NOTES.md`. The charts are redrawn from the notebook output with `uv run python scripts/make_slide_figures.py`. Use `--allow-missing` to build before the slides or the
 report exist, and `--help` for the other options.
 
 ## Rules to remember (from `guide.md`)

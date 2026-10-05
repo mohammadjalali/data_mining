@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # files every package carries so that the work can be re-run
-COMMON = ["README.md", "pyproject.toml", "uv.lock", ".python-version", "scripts/fetch_eurostat.py", "scripts/check_types.py", "scripts/export_notebook.py", "scripts/make_submission.py"]
+COMMON = ["README.md", "pyproject.toml", "uv.lock", ".python-version", "scripts/fetch_eurostat.py", "scripts/check_types.py", "scripts/export_notebook.py", "scripts/make_submission.py", "scripts/make_slide_figures.py"]
 DATA_ALWAYS = ["data/external_eurostat_remote_work.csv", "data/acdc_members_analysis_ready.csv"]
 DATASET = "data/acdc_members.csv"
 DASHBOARD = ["dashboard/app.py", "dashboard/screenshots"]
@@ -178,6 +178,10 @@ def main() -> int:
         missing.append(f"notebooks/{notebook_name}")
     second_target = out / second_name
     if d1:
+        if (ROOT / "slides" / "main.tex").exists() and shutil.which("pdflatex"):       # rebuild the slides from their LaTeX source
+            build = subprocess.run(["make", "-C", str(ROOT / "slides")], capture_output=True, text=True)
+            if build.returncode != 0:
+                warnings.append("the slides did not compile (run `make` in slides/ to see why); using the existing PDF if there is one")
         slides = next((c for c in (ROOT / "slides" / second_name, ROOT / second_name) if c.exists()), None)
         if slides:
             shutil.copy(slides, second_target)
