@@ -15,6 +15,7 @@ OUT = ROOT / "eda_report" / "figures"
 # first words of the drawing cell -> file name
 CHARTS: dict[str, str] = {
     '# What "spellings collide"': "spellings.png",
+    "from matplotlib.axes import Axes": "profile_cards.png",
     "# 6. Dates.": "date_formats.png",
     "# The overview: every issue": "register.png",
     "import matplotlib.dates as mdates": "explore_dates.png",

@@ -119,6 +119,21 @@ For example, the spelling rule is only a few lines: count the distinct labels as
 
 \noindent Two of the flags need a careful reading. ``One value dominates'' on \code{entitled_visits_last_period} (26.09 holds 27\%) is not a problem: it is what a plan with a fixed entitlement looks like, because the entitled visits depend on the plan. ``One value dominates'' on \code{lifetime_value} (0 holds 12\%) is a lead that needs investigation, which Section~\ref{sec:evidence} does. A flag points at where to look. It never decides.
 
+\subsection{Seeing every column: profile cards}
+\label{sec:cards}
+The rules table says which rules fired, but it cannot show the shape of a column. A spike, a pile-up or a handful of spellings is easy to see in a picture and easy to miss in a number. The notebook therefore draws one small card per column of the raw export (Figure~\ref{fig:cards}), with a chart that suits the content: a log-scale histogram for numbers, the most common values as bars for dates and labels, the share of True and False for yes/no columns, and, for the key \code{member_id}, how many times each id appears. A red title marks a column that the scan flagged. No decision is taken at this point.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/profile_cards.png}
+\caption{Profile cards of the 31 columns of the raw export. A red title means the scan flagged the column (notebook 3.1).}
+\label{fig:cards}
+\end{figure}
+
+\textbf{What the cards show.} \code{days_since_last_visit} has one isolated bar at 999. \code{n_colleagues_on_account} has a bar at $-1$. \code{membership_end} is dominated by one date, 1970-01-01, and \code{membership_start} has a second pile on its first day, plus the same date written in the other format (\code{01/01/2021}). The label columns split into several spellings of the same category. \code{lifetime_value} has a tall bar at 0 and a long tail, and \code{uses_bike_locker} is one bar.
+
+\textbf{What the cards show that the rules missed.} Two cards have a black title because no rule fired, yet the pictures are not clean: \code{age} has two small groups far outside the main block (around 1 to 9 and 131 to 149), and \code{plan_days_per_week} has two tiny bars at 0 and 9 next to the real plan lengths. Neither is on the placeholder list, so the rules could not catch them. Both are tested later, in Section~\ref{sec:evidence}. This is the reason for using pictures together with rules.
+
 \subsection{Reading the flags: from flag to suspicion to test}
 A flag only says where to look. Table~\ref{tab:flagtest} turns each flag into a suspicion and says where it is tested. In the notebook, a markdown cell explaining \emph{why} comes before every cell that changes the data, and a discovery cell shows the values themselves before a flag is called a placeholder.
 
