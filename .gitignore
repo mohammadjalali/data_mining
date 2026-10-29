@@ -258,3 +258,5 @@ eda_report/*.out
 eda_report/*.toc
 eda_report/*.lof
 eda_report/*.lot
+
+classes/

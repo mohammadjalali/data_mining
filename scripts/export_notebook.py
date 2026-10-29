@@ -1,7 +1,7 @@
 """Run a notebook from scratch and export it as HTML. The GitHub Action uses this; it is also handy on your machine.
 
 Usage (from the project folder):
-    uv run python scripts/export_notebook.py                          # notebooks/Group01_EDA_Code.ipynb -> build/
+    uv run python scripts/export_notebook.py                          # notebooks/Group37_EDA_Code.ipynb -> build/
     uv run python scripts/export_notebook.py notebooks/X.ipynb --out build
 
 Writes <out>/<name>.executed.ipynb (every cell run, outputs saved) and <out>/<name>.html (one self-contained file:
@@ -55,7 +55,7 @@ def fix_heading_links(page: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("notebook", nargs="?", default="notebooks/Group01_EDA_Code.ipynb")
+    parser.add_argument("notebook", nargs="?", default="notebooks/Group37_EDA_Code.ipynb")
     parser.add_argument("--out", default="build")
     args = parser.parse_args()
 

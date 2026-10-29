@@ -1,7 +1,7 @@
 """Type-check the notebook, the dashboard and the scripts with mypy.
 
 Usage (from the project folder):
-    uv run python scripts/check_types.py                         # checks notebooks/Group01_EDA_Code.ipynb too
+    uv run python scripts/check_types.py                         # checks notebooks/Group37_EDA_Code.ipynb too
     uv run python scripts/check_types.py notebooks/Other.ipynb   # another notebook
 
 The notebook's code cells are joined into one temporary module, mypy runs on it, and every error is reported with
@@ -40,7 +40,7 @@ def locate(line: int, spans: list[tuple[int, int, int]]) -> str:
 
 
 def main() -> int:
-    notebooks = [ROOT / a for a in sys.argv[1:]] or [ROOT / "notebooks" / "Group01_EDA_Code.ipynb"]
+    notebooks = [ROOT / a for a in sys.argv[1:]] or [ROOT / "notebooks" / "Group37_EDA_Code.ipynb"]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
         targets = [str(p) for p in (ROOT / "dashboard" / "app.py", *sorted((ROOT / "scripts").glob("*.py"))) if p.exists()]

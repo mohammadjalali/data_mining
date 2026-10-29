@@ -2,7 +2,7 @@
 
 Run from the project folder:   uv run streamlit run dashboard/app.py
 
-It reads data/acdc_members_analysis_ready.csv, which section 8 of notebooks/Group01_EDA_Code.ipynb writes.
+It reads data/acdc_members_analysis_ready.csv, which section 15 of notebooks/Group37_EDA_Code.ipynb writes.
 Unknown values stay empty in that table; every statistic here leaves them out and the page says how many.
 """
 from collections.abc import Mapping
@@ -67,7 +67,7 @@ def unknown_note(frame: pd.DataFrame, column: str) -> str:
 df = load()
 st.title("ACDC member explorer")
 if df is None:
-    st.error(f"Data file not found: {DATA}. Run section 8 of notebooks/Group01_EDA_Code.ipynb to create it.")
+    st.error(f"Data file not found: {DATA}. Run section 15 of notebooks/Group37_EDA_Code.ipynb to create it.")
     st.stop()
 
 # ---------------------------------------------------------------- sidebar filters
@@ -103,7 +103,7 @@ c[0].metric("Members", f"{len(view):,}", f"{len(view) / len(df):.0%} of all")
 c[1].metric("Still active", f"{view['is_active'].mean():.0%}")
 c[2].metric("Median lifetime value", f"{view['lifetime_value'].median():,.0f}" if view["lifetime_value"].notna().any() else "n/a")
 c[3].metric("Median utilization", f"{view['utilization_ratio'].median():.2f}" if view["utilization_ratio"].notna().any() else "n/a")
-c[4].metric("Paying but absent", f"{int(view['paying_but_absent'].sum()):,}", help="Active premium members (dedicated_desk, full_time, private_office) who use less than a fifth of their plan.")
+c[4].metric("Paying but absent", f"{int(view['paying_but_absent'].sum()):,}", help="Active dedicated_desk and full_time members who use less than a fifth of their plan.")
 
 tab_dist, tab_cmp, tab_rel, tab_members = st.tabs(["Distributions", "Compare", "Relationships", "Members"])
 

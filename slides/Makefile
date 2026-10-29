@@ -1,5 +1,5 @@
-# Builds slides/Group01_EDA_Slides.pdf (the hand-in file name) from main.tex. Needs pdflatex; run: make
-NAME := Group01_EDA_Slides
+# Builds slides/Group37_EDA_Slides.pdf (the hand-in file name) from main.tex. Needs pdflatex; run: make
+NAME := Group37_EDA_Slides
 
 .PHONY: all figures clean
 

@@ -9,15 +9,15 @@ its output visible. --execute runs the notebooks for you, in this Python environ
 your working files are not changed. Without --execute the notebook must already be run in your working folder.
 
 What it produces in submission/ (this folder is git-ignored):
-    Group01_EDA_Code.ipynb, Group01_EDA_Slides.pdf               (d1: upload these two files)
-    Group01_Clustering_Code.ipynb, Group01_Clustering_Report.pdf (d2: upload these two files)
-    Group01_D1_package.zip / Group01_D2_package.zip              (everything needed to re-run the work)
+    Group37_EDA_Code.ipynb, Group37_EDA_Slides.pdf               (d1: upload these two files)
+    Group37_Clustering_Code.ipynb, Group37_Clustering_Report.pdf (d2: upload these two files)
+    Group37_D1_package.zip / Group37_D2_package.zip              (everything needed to re-run the work)
 
 Before it builds anything it checks that the notebook has no error outputs and that every code cell was run,
 and it lists placeholders that are still in the files (names, TODO, "Placeholder" in the report).
 
 Options:
-    --group 01          group number used in the file names (default 01)
+    --group 37          group number used in the file names (default 37)
     --allow-missing     build even if the slides / the D2 notebook / the report PDF do not exist yet
     --no-dataset        leave data/acdc_members.csv out of the package (the notebook cannot run without it)
     --execute           run the notebook(s) first and ship the executed copy (start with `uv run python`)
@@ -142,7 +142,7 @@ def write_zip(target: Path, folder: str, files: list[Path], replace: dict[Path, 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("deliverable", choices=["d1", "d2"])
-    parser.add_argument("--group", default="01")
+    parser.add_argument("--group", default="37")
     parser.add_argument("--allow-missing", action="store_true")
     parser.add_argument("--no-dataset", action="store_true")
     parser.add_argument("--execute", action="store_true")
