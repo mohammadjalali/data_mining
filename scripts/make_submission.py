@@ -178,7 +178,7 @@ def main() -> int:
         missing.append(f"notebooks/{notebook_name}")
     second_target = out / second_name
     if d1:
-        if (ROOT / "slides" / "main.tex").exists() and shutil.which("pdflatex"):       # rebuild the slides from their LaTeX source
+        if (ROOT / "slides" / "main.tex").exists() and not (ROOT / "slides" / second_name.replace(".pdf", ".pptx")).exists() and shutil.which("pdflatex"):       # rebuild the slides from their LaTeX source
             build = subprocess.run(["make", "-C", str(ROOT / "slides")], capture_output=True, text=True)
             if build.returncode != 0:
                 warnings.append("the slides did not compile (run `make` in slides/ to see why); using the existing PDF if there is one")

@@ -1,5 +1,5 @@
-# Builds slides/Group37_EDA_Slides.pdf (the hand-in file name) from main.tex. Needs pdflatex; run: make
-NAME := Group37_EDA_Slides
+# Builds the older LaTeX draft slides/Beamer_draft_EDA_Slides.pdf from main.tex. The hand-in deck is Group37_EDA_Slides.pptx, exported to Group37_EDA_Slides.pdf. Needs pdflatex; run: make
+NAME := Beamer_draft_EDA_Slides
 
 .PHONY: all figures clean
 

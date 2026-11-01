@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1B2433}
+\definecolor{coral}{HTML}{E76F51}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{soft}{HTML}{EEF1F5}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small Group 37 · Teaching guide for the Deliverable 1 slides}
+\fancyfoot[R]{\small \thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em, topsep=0.2em}
+
+\newcommand{\say}[1]{\par\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textit{#1}}}\par}
+\newcommand{\qa}[2]{\par\noindent\textbf{\textcolor{coral}{Q.}} \textbf{#1}\\ \textbf{\textcolor{teal}{A.}} #2\par}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+{\Large\bfseries\color{ink} Group 37: teaching guide for the Deliverable 1 slides}\\[0.3em]
+{\color{ink!70} ACDC member segmentation · EDA and data quality · numbers from the Group 37 EDA notebook}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Read this first.} This guide was written with AI help (Claude Code), like the slides. It explains the slides so that every member can present any of them. The guide grades your \emph{own} understanding and analysis: after reading, close the guide and explain each slide out loud in your own words. Where a number appears, the notebook section that produced it is in brackets.}}
+
+\section{How the assessment works}
+\begin{itemize}
+\item \textbf{Slides:} 3 to 5 content slides plus a cover, as a PDF named \code{Group37\_EDA\_Slides.pdf}. They are worth 15 of the 20 points of Deliverable 1; the notebook is worth 5.
+\item \textbf{What is graded:} analytical thinking and business insight, following CRISP-DM. The guide says slides must show \emph{insights and interpretations, not just data descriptions}.
+\item \textbf{Discussion:} 10 to 15 minutes with the instructors (target 9 to 13 November 2026, to be confirmed on Moodle). Anyone can be asked about anything, in the slides or in the notebook.
+\item \textbf{Own work and AI:} AI use is allowed but must be disclosed, and your contribution must exceed the AI's. You may be asked to explain any AI-generated content, so do not present anything you cannot explain.
+\end{itemize}
+
+\section{The story in six sentences}
+\begin{enumerate}
+\item ACDC has 15\,450 members, and three in four have already left, so retention is the business question.
+\item Before clustering we checked the data: about one member in five breaks a rule, and fake values would look like extreme members.
+\item We repaired what could be repaired without guessing, flagged the rest, and deleted no member for a bad value.
+\item The strongest finding: many premium members who still have no end date almost never visit.
+\item From this we expect four to six kinds of members, and we say which features should separate them.
+\item We name four risks for clustering and what Deliverable 2 will do about each.
+\end{enumerate}
+
+\textbf{The guide's four questions and where we answer them}
+
+\begin{tabular}{@{}p{7.6cm}p{6.6cm}@{}}
+\toprule
+Question in the guide & Slides \\
+\midrule
+1. Most unexpected or insightful findings, and what they say about clusters & 1 and 3 \\
+2. Data limitations that risk clustering, and mitigation & 2 and 5 \\
+3. Patterns that suggest natural groups, and expected characteristics & 3 and 4 \\
+4. Explain to non-technical stakeholders: number of clusters, key features, challenges & 4 and 5 \\
+\bottomrule
+\end{tabular}
+
+\section{Five ideas to understand before the slides}
+
+\subsection*{Idea 1: clustering is about distance}
+Clustering (Deliverable 2) groups members so that members in a group are similar and members in different groups are not. There is no ``right answer'' column, which is why it is called unsupervised learning (Session 3). \emph{Similar} has to be turned into a number, and that number is a distance. The usual choice is Euclidean distance (Lab 01): subtract the two members' values on each variable, square each difference, add them up, take the square root.
+
+\textbf{Why scale matters, with an invented example.} Member A has a lifetime value of 8\,000, 3 visits a week and 400 days of tenure. Member B has 2\,000, 1 visit a week and 100 days.
+The squared differences are $6000^2 = 36\,000\,000$ for value, $2^2 = 4$ for visits and $300^2 = 90\,000$ for tenure. Value makes up about 99.7\% of the distance, so visits barely count. That is exactly what we measured on the real data: in raw units \code{lifetime\_value} carries 89\% of the squared distance between two random members, and after z-scoring (subtract the mean, divide by the standard deviation) the largest share is 15\% [section 11].
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{figs/scale.png}\caption*{Left: the invented example in raw units. Right: after z-scoring (illustrative). On the real data the shares are 89\% and 15\%.}\end{figure}
+
+
+\textbf{Why fake values matter.} A 999 in ``days since last visit'' is, for the distance, a member who has not visited for nearly three years. If it is really a placeholder, the clustering would build a group around an error.
+
+\subsection*{Idea 2: CRISP-DM}
+The standard process for data mining projects, in six steps: business understanding, data understanding, data preparation, modeling, evaluation, deployment. Deliverable 1 covers the first three (data preparation only partly: the repairs that need no guessing, plus the engineered features). Deliverable 2 does modeling and evaluation. The strip on slide 1 shows this.
+
+\subsection*{Idea 3: odd is not the same as wrong}
+Our rule from the project notes: every data decision needs (1) the evidence that exposed the problem, (2) the reason for the chosen action, and what would justify the opposite, and (3) a check that the fix did what we claimed.
+\begin{itemize}
+\item \textbf{Placeholder (sentinel):} a value a system uses for ``unknown'': 999, $-1$, 0, or the date 1970-01-01. We convert them deliberately, and say what they meant.
+\item \textbf{Odd but possible:} 82 members have a negative \code{lifetime\_value}. Their median is $-704$ and they have a median of 6 visits against 35 for the rest, mostly on hot desk and flex. That fits refunds on short memberships, not a sign error, so we \emph{kept} them.
+\item \textbf{Exact copies:} 15 repeated \code{member\_id} rows, identical in every column and all in the last 15 rows of the file. A genuine second record (a renewal) would differ somewhere. Different values would have meant keeping them.
+\end{itemize}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{figs/crispdm.png}\caption*{CRISP-DM: what Deliverable 1 covers and what is left for Deliverable 2.}\end{figure}
+
+
+\subsection*{Idea 4: Pearson against Spearman}
+Pearson correlation measures how well two variables follow a \emph{straight line}, and a few huge values can wreck it. Spearman first replaces every value by its rank (1st, 2nd, \dots) and then correlates, so extremes cannot dominate. For \code{lifetime\_value} against \code{tenure\_days}, Pearson gives 0.13 and Spearman 0.93 [section 8]. The largest lifetime value is about 3.4 million against a median of about 1\,600. Lesson from Lab 04: always plot the data, never trust one number.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{figs/pearson_spearman.png}\caption*{Same two variables, real data. A few huge values flatten the straight-line view (left); ranks show a steady rise (right).}\end{figure}
+
+
+\subsection*{Idea 5: outliers}
+\begin{itemize}
+\item \textbf{One variable (Labs 04 and 06):} the boxplot whiskers end at Q1 $-$ 1.5 IQR and Q3 + 1.5 IQR, and points beyond are only \emph{candidates}. Applying this to every variable at once would remove 63\% of members; the rule of thumb is not to lose more than about 5\% [section 7]. So we do not remove by rule.
+\item \textbf{Several variables at once (Session 5):} a member can be normal on each variable but unusual in combination. \emph{k-NN distance}: how far the member is from its 10 nearest neighbours. \emph{Isolation Forest}: random splits isolate unusual members in fewer steps. We use both, so that no finding rests on one method [section 12].
+\item Extreme does not mean wrong (Session 5: the ``Bill Gates effect''). Inspect first, then decide to remove, cap, transform or keep.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.55\linewidth]{figs/outliers.png}\caption*{Two methods, little overlap: only 19 members are flagged by both.}\end{figure}
+
+\end{itemize}
+
+\newpage
+\section{Slide by slide}
+
+\subsection*{Cover}
+Group 37, the title, member names and IDs (to be filled in), and the AI-assistance line. Keep the AI line, and edit it if you rewrite the text yourselves.
+
+\subsection*{Slide 1: ``Three in four members have already left, so retention is the question''}
+\say{ACDC sees one big group of 15,450 members. 74\% have already left. We want to know what kinds of members it contains, so ACDC can decide whom to win, whom to keep, and whom to win back.}
+\textbf{On the slide:} three number cards, and the CRISP-DM strip.
+\begin{itemize}
+\item \textbf{15\,450:} 15\,465 rows minus 15 exact copies [section 3].
+\item \textbf{74\%:} members with an end date. The other 26\% have \emph{no end date}. In the raw file those carry the placeholder 1970-01-01, which we replaced by a flag \code{is\_active}. \textbf{Careful:} \code{is\_active} means ``no end date'', not ``engaged'' (see slide 3).
+\item \textbf{Three views:} value, behaviour, lifecycle. We chose lifecycle as the third view because retention is the biggest issue in the data.
+\end{itemize}
+\qa{Why is retention the question?}{Because 74\% of members in the file have already ended, so finding members who are about to leave, or have stopped coming, matters most.}
+\qa{Why did you remove the 15 rows?}{They were identical in every column and sat at the end of the file, like a batch appended twice. Different values would have meant keeping them.}
+
+\subsection*{Slide 2: ``One in five members breaks a data rule\dots''}
+\say{We ran the same simple rules on every column. 3,350 members, 21.7\%, break at least one. The worst are placeholders: a lifetime value of exactly 0, 999 days since the last visit. We turned those into missing values, flagged the rest, and deleted no member for a bad value.}
+\textbf{On the slide:} a bar chart of the eight biggest rules out of 20, and three blocks.
+\begin{itemize}
+\item \textbf{A rule} is a yes/no check on every member (``age under 16''). The chart counts members per rule, and one member can break several rules, which is why bars do not add up to 3\,350.
+\item \textbf{How we found problems:} not by luck. A column scan (data types, value lists, spelling, placeholder-like values, cross-field checks), then each suspicion was proved with a check or chart [sections 3 and 4].
+\item \textbf{Example 1, 1970-01-01:} 3\,954 members have it as end date. It is the computer's zero date. Their last swipes were a median of 19 days before the extract date (1 January 2024), against 351 days for members with a real end date. So it means ``no end date''.
+\item \textbf{Example 2, 999 days since last visit:} 1\,298 members. For the other members, the reported value matches the value recomputed from the dates within a day in 98\% of cases. For the 999 rows, 99.1\% have a swipe date inside their membership. So 999 is a placeholder, not a real gap, and we recompute recency from the last swipe.
+\item \textbf{Example 3, lifetime value of 0:} 1\,742 members. They look like ordinary paying members (median tenure 280 against 255 days, 24 against 33 visits), so 0 is a placeholder and we set it to missing. Keeping 0 would put 11\% of members in the lowest-value group whatever they pay.
+\item \textbf{Other fixes:} spelling variants merged (gender 12 labels to 3, plan tier 19 to 5, country 33 to 8, industry 43 to 11, none left untranslated); text lifetime values with a euro sign or comma converted; dates read with explicit formats, because the one-line shortcut on pandas 3 swaps day and month for 5\,247 start dates.
+\end{itemize}
+\qa{Why not just delete the bad rows?}{That would remove about a fifth of the members, probably interesting ones, and most problems sit in one or two columns. We repair or blank only the broken value.}
+\qa{Why missing, and not the median?}{Filling in needs a statistical guess that depends on the model. Session 5 says: start with the simplest option and compare. That is a Deliverable 2 choice [section 5].}
+\qa{How do you know 999 is not real?}{The dates contradict it: the swipe date is normal for 99.1\% of those members, and every other member's recency agrees with the dates.}
+
+\subsection*{Slide 3: ``Premium members who still pay have stopped coming''}
+\say{This is the finding that surprised us. Compare teal and coral. On dedicated desk, members who left used 83\% of their plan, but members with no end date use 6\%. 1,150 of the 1,806 active dedicated-desk and full-time members use less than a fifth of their plan. They look like members who pay but no longer come.}
+\textbf{On the slide:} a clustered chart of the median \emph{utilization} by plan tier and status, and four notes.
+\begin{itemize}
+\item \textbf{Utilization} = actual visits divided by entitled visits in the last period of the membership. 1 means the member uses everything the plan allows, 0 means nothing.
+\item \textbf{Reading the chart}, with the values on the slide (ended / no end date): hot desk 0.46 / 0.52, flex 0.61 / 0.38, dedicated desk 0.83 / 0.06, full time 0.55 / 0.05, private office 0.18 / 0.13. Private office is low for both groups, so this is not a pattern of all premium plans.
+\item \textbf{Paying but absent} = no end date, on dedicated desk or full time, utilization below 0.2: 1\,150 of 1\,806 (64\%). Their last swipe was a median of 190 days ago, and they hold 8.8\% of the known lifetime value [section 13, and the dashboard].
+\item \textbf{Why a surprise:} the plan tier says nothing about use. Tier alone explains only 4\% of the spread in utilization, active against ended 7\%, both together 14\% [section 10].
+\item \textbf{Value and usage are different dimensions:} the rank correlation of lifetime value with utilization is 0.11, but with tenure 0.93 (idea 4). So judging members by value alone, or by behaviour alone, puts many of them in the wrong group.
+\end{itemize}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\linewidth]{figs/utilization.png}\caption*{Slide 3 in one picture: members with no end date on dedicated desk and full time barely use their plan.}\end{figure}
+
+\qa{Do they still pay?}{We do not know. ``No end date'' only means nobody ended the membership, and the file has no payment history. ACDC should confirm. We say this on the slide.}
+\qa{Why do you say premium and then exclude private office?}{The chart shows private office is low for both active and ended members (0.13 and 0.18), so there is no drop to explain.}
+\qa{What would this change in Deliverable 2?}{It tells us that value and behaviour should be separate views, and that utilization and recency are likely to separate groups.}
+
+\subsection*{Slide 4: ``We expect four to six kinds of members''}
+\say{A hypothesis is a checkable guess. From the EDA we expect five groups, with sizes from simple threshold rules. About 35\% of members fit none of them, so we also expect a middle group. Altogether that suggests four to six clusters, and Deliverable 2 will test it.}
+\textbf{On the slide:} five group cards with a size, and a column with the cluster count.
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{3.6cm}p{6.6cm}@{}}
+\toprule
+Group & Rule used for the size & What the data show \\
+\midrule
+Established high-value (20\%, 3\,040) & tenure $\ge 365$ days and value in the top quarter & median tenure 815 days, value 10\,681 against 1\,639 overall \\
+Paying but absent (7\%, 1\,150) & no end date, dedicated desk or full time, utilization $<0.2$ & utilization 0.0, 190 days since last swipe, value 8\,345 \\
+New engaged regulars (9\%, 1\,338) & no end date, utilization $\ge 0.6$, swipe within 30 days & tenure only 81 days, value 637 so far \\
+Short-stay light users (30\%, 4\,602) & hot desk or flex, tenure $<180$ days, ended & tenure 66 days, value 326 \\
+Add-on heavy (15\%, 2\,345) & four or more add-ons & median 4 add-ons, value 9\,477, tenure 629 days \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item The rules overlap, so sizes do not add up. 65\% of members meet at least one rule, 15\% meet two or more, 35\% none.
+\item \textbf{Why 4 to 6:} four patterns plus a middle group; add-on heavy probably overlaps the first group (its rank correlation is 0.52 with value, only 0.39 with tenure); and each of the three views supports about three levels (low, medium, high), which merge into five or six segments.
+\item \textbf{What separates them:} tenure, value, utilization, recency, and plan tier. Variables that only say \emph{who} members are (country, industry, gender, age, account type) explain little [section 10].
+\end{itemize}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\linewidth]{figs/groups.png}\caption*{Hypothesised group sizes (they overlap, so they do not add to 100\%).}\end{figure}
+
+\qa{How can you say 4 to 6 before running clustering?}{It is an expectation from the EDA, not a result. In Deliverable 2 we try several cluster counts and a validity measure. If the data disagree, we say so.}
+\qa{What would prove a hypothesis wrong?}{For example, if the paying-but-absent members end up in the same cluster as engaged members, or if add-on breadth is only a copy of tenure. The notebook lists one such condition per hypothesis [section 13].}
+\qa{How do you explain this to a non-technical manager?}{``We expect four to six kinds of members, and the biggest differences are how long they have been here, what they are worth, and how much of their plan they use.''}
+
+\subsection*{Slide 5: ``Four risks for clustering, and how Deliverable 2 handles them''}
+\say{Each risk comes from something we measured. The scales are very uneven, a fifth of the lifetime values are missing, 291 members stand out, and too many variables blur distances. For each there is a plan, and we also did two bonuses.}
+\begin{itemize}
+\item \textbf{Very uneven scales:} 89\% of the distance from one variable [section 11]. Plan: transform the long tails (log or cap), then standardise.
+\item \textbf{Missing and negative values:} 18\% of lifetime values are unknown, and 82 are negative. Plan: compare two fill-in methods; a plain log fails on negatives, so use a signed log or analyse them separately.
+\item \textbf{Outliers [section 12]:} each method flags 155 members (the top 1\%, a comparison cut, not a claim that 1\% are anomalies). 291 are flagged by either method and only 19 by both. They are of two kinds: real top members (15.8\% are in the top 1\% of lifetime value against 0.5\% of the rest) and members with a data problem (19.9\% carry a quality flag against 2.4\%). Plan: keep them in the main run, rerun without them, compare the clusters.
+\item \textbf{Too many variables:} as variables are added, the spread of distances falls from 0.6 with 2 variables to 0.3 with 8, so everybody looks equally far away. Plan: a few well-chosen variables per view.
+\end{itemize}
+\begin{figure}[htbp]\centering\includegraphics[width=0.55\linewidth]{figs/dimensionality.png}\caption*{Curse of dimensionality: distances lose contrast as variables are added.}\end{figure}
+\begin{itemize}
+\item \textbf{Bonuses:} option 2 (multidimensional outliers, section 12) and option 3 (interactive dashboard, section 15). The dashboard lets ACDC managers filter and compare members without code.
+\end{itemize}
+\qa{Why not remove the outliers?}{Most flagged members look like real and valuable ones (long tenure, high value), and removing them would delete what ACDC cares about. The ones with data problems are checked by rerunning without them.}
+\qa{Why two methods for outliers?}{Only 19 members are flagged by both, so ``outlier'' depends on the definition. We report both rather than trust one.}
+\qa{What is the plan for Deliverable 2?}{Prepare the data (transform, fill in, standardise), choose a few variables per view, run at least two algorithms per view, compare them, and merge the views into one segmentation.}
+
+\section{Limits you must say out loud}
+\begin{itemize}
+\item \textbf{No end date is not engagement.} 864 of the 3\,954 members with no end date (21.9\%) have not swiped for 180 days or more.
+\item \textbf{No payment history.} We assume paying but absent members still pay.
+\item \textbf{The hypothesis rules are our thresholds.} Different thresholds change the sizes. The 1\% outlier cut is a comparison choice, and the score histograms show no natural cut-off.
+\item \textbf{Selection bias:} the file holds ACDC's members only, so clusters describe members, not the market (Session 3).
+\item \textbf{Correlation is not causation:} higher tiers have higher value, but tier and tenure are linked.
+\item \textbf{AI help:} the code and the first draft of the text were AI-assisted. Rewrite what you present in your own words.
+\end{itemize}
+
+\section{Glossary}
+\begin{tabular}{@{}p{3.6cm}p{10.6cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+CRISP-DM & Six-step process for data mining projects. \\
+Clustering & Grouping members by similarity, with no answer column (unsupervised). \\
+Euclidean distance & Square root of the sum of squared differences over all variables. \\
+z-score & Value minus the mean, divided by the standard deviation. Puts variables on a comparable scale. \\
+Placeholder (sentinel) & A value such as 999 or 1970-01-01 that means ``unknown''. \\
+Imputation & Filling in missing values (median, nearest neighbours, \dots). \\
+Utilization & Actual visits divided by entitled visits in the last period. \\
+Tenure & Days from membership start to the end date, or to the extract date for members with no end date. \\
+Recency & Days from the last badge swipe to the extract date. \\
+Pearson / Spearman & Correlation of values (straight lines) / of ranks (steady trends). \\
+IQR rule & Points beyond Q1 $-$ 1.5 IQR or Q3 + 1.5 IQR are outlier candidates. \\
+k-NN distance & Average distance from a member to its nearest neighbours. \\
+Isolation Forest & Method that isolates unusual members with random splits. \\
+Hypothesis & A specific, checkable guess about the groups. \\
+Eta squared & Share of the spread of a variable explained by a category (0 none, 1 all). \\
+\bottomrule
+\end{tabular}
+
+\section{Where the evidence is in the notebook}
+\begin{tabular}{@{}p{3.2cm}p{11cm}@{}}
+\toprule
+Notebook section & Content \\
+\midrule
+3 and 4 & Quality checks, placeholders, the rule register (3\,350 members), decision table, before and after charts \\
+5 & What quality means for clustering, and what we leave for Deliverable 2 \\
+7 and 8 & Distributions, outliers by variable, correlations (Pearson against Spearman), crosstabs \\
+9 and 10 & Engineered features (utilization, tenure, add-on breadth, value per visit, RFM score); which variables matter \\
+11 & Scale demo (89\% against 15\%), curse of dimensionality \\
+12 & k-NN distance, Isolation Forest, PCA view, decision on outliers (bonus 2) \\
+13 & The five hypotheses and the expected number of clusters \\
+14 and 15 & Link to Deliverable 2, interactive dashboard (bonus 3) \\
+\bottomrule
+\end{tabular}
+
+\section{Practice plan}
+\begin{enumerate}
+\item Read the guide once. Open the slides and notebook next to it.
+\item Each member presents every slide out loud in about two minutes. No notes for the first minute.
+\item Swap: a teammate asks three questions from this guide, then one the guide does not contain.
+\item For each slide, find the notebook cell that produced its main number. You may be asked to show it.
+\item Agree who answers which kind of question (data quality, insights, hypotheses and Deliverable 2), but all must be able to answer any of them.
+\item Before submitting: fill in names and IDs, rewrite the text in your own words, keep the AI disclosure, and re-export the PDF if you edit the \code{.pptx}.
+\end{enumerate}
+
+\end{document}
