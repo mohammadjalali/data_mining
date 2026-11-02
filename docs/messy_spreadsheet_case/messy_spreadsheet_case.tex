@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{14233A}
+\definecolor{muted}{HTML}{4F6078}
+\definecolor{blue}{HTML}{2F5D8C}
+\definecolor{orange}{HTML}{C96F12}
+\definecolor{teal}{HTML}{1F8A7D}
+\definecolor{plum}{HTML}{B03A5B}
+\definecolor{paper}{HTML}{F3F6FA}
+\definecolor{softblue}{HTML}{DCE8F5}
+\definecolor{softorange}{HTML}{FCE9D2}
+\definecolor{softteal}{HTML}{D6F0EC}
+\definecolor{softplum}{HTML}{F8DDE5}
+\definecolor{lineg}{HTML}{C5CFDC}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted} The Messy Spreadsheet Case}
+\fancyfoot[R]{\small\color{muted} \thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlist{itemsep=0.2em, topsep=0.2em}
+\color{ink}
+\renewcommand{\familydefault}{\sfdefault}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\makeatletter
+\newcommand{\needspace}[1]{\begingroup\setlength\dimen@{#1}\vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\endgroup}
+\makeatother
+\newcommand{\case}[3][8.5cm]{\par\addvspace{1.6em}\needspace{#1}%
+  {\ttfamily\small\bfseries\color{orange}\MakeUppercase{#2}}\par\nopagebreak
+  {\Large\bfseries\color{ink}#3}\par\nopagebreak\vspace{0.2em}}
+\newcommand{\say}[2]{\par\noindent\colorbox{softblue}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{blue}#1}\quad #2}}\par}
+\newsavebox{\findbox}
+\newenvironment{finding}[3]{\def\findbg{#1}\par\noindent\begin{lrbox}{\findbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\textbf{\color{#2}\ttfamily\small\MakeUppercase{#3}}\par\vspace{-0.2em}}{\end{minipage}\end{lrbox}\colorbox{\findbg}{\usebox{\findbox}}\par}
+
+\tikzset{
+  panel/.style={rounded corners=6pt, draw=lineg, fill=paper, line width=0.8pt},
+  lab/.style={font=\sffamily\small, text=ink},
+  labs/.style={font=\sffamily\footnotesize, text=muted},
+  mono/.style={font=\ttfamily\small, text=ink},
+  cell/.style={draw=lineg, fill=white, line width=0.6pt, minimum height=0.8cm, inner sep=3pt, font=\ttfamily\footnotesize, anchor=north west},
+  headcell/.style={cell, fill=softblue},
+  desk/.style={fill=softblue, draw=blue, line width=0.8pt, rounded corners=1.5pt},
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title
+\begin{minipage}[c]{0.74\linewidth}
+{\fontsize{26}{29}\selectfont\bfseries\color{ink} The Messy\\Spreadsheet Case\par}
+\vspace{0.6em}
+{\large\color{muted} How a team of data detectives gets a coworking company's member list ready to be sorted into groups. Explained step by step, with pictures.\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.2\linewidth}
+\begin{tikzpicture}[scale=0.95]
+  \fill[softblue, rounded corners=14pt] (0,0) rectangle (3,3);
+  \foreach \y in {2.2,1.7,1.2} \draw[lineg, fill=white, rounded corners=1pt] (0.4,\y) rectangle (1.9,\y+0.36);
+  \draw[orange, line width=3pt, fill=paper, fill opacity=0.75] (1.9,1.45) circle (0.7);
+  \draw[orange, line width=4.5pt, line cap=round] (2.4,0.95) -- (2.85,0.4);
+  \node[font=\bfseries\sffamily\large, text=ink] at (1.9,1.45) {999?};
+\end{tikzpicture}
+\end{minipage}
+
+\vspace{0.8em}
+\noindent\colorbox{softorange}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Read this first.} This is a study guide for Group 37's analysis notebook. It was written with AI help (Claude Code). Every number comes from that notebook. The drawings are pictures, not real records, unless a caption says otherwise. It is a learning aid and not part of the hand-in. After reading, close it and explain each case out loud in your own words.}}
+
+% ---------------------------------------------------------------- case 0
+\case{Case 0 \textperiodcentered{} The mission}{Who is sitting in our building?}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,6.6);
+  % hot desk
+  \draw[fill=white, draw=lineg, line width=0.8pt, rounded corners=4pt] (0.4,3.3) rectangle (4.6,6.2);
+  \foreach \x in {0.9,2.7} \foreach \y in {5.0,3.9} \draw[desk] (\x,\y) rectangle ++(1.3,0.65);
+  \node[lab] at (2.5,2.85) {\textbf{hot desk}}; \node[labs] at (2.5,2.45) {grab any free seat};
+  % flex
+  \draw[fill=white, draw=lineg, line width=0.8pt, rounded corners=4pt] (5.3,3.3) rectangle (9.5,6.2);
+  \foreach \x in {5.8,7.6} \foreach \y in {5.0,3.9} \draw[desk] (\x,\y) rectangle ++(1.5,0.65);
+  \node[lab] at (7.4,2.85) {\textbf{flex}}; \node[labs] at (7.4,2.45) {a few days a week};
+  % dedicated
+  \draw[fill=white, draw=lineg, line width=0.8pt, rounded corners=4pt] (10.2,3.3) rectangle (14.6,6.2);
+  \foreach \x in {10.7,12.6} \draw[desk] (\x,4.7) rectangle ++(1.5,0.8);
+  \node[labs] at (12.4,4.1) {name on the desk};
+  \node[lab] at (12.4,2.85) {\textbf{dedicated desk}}; \node[labs] at (12.4,2.45) {always yours};
+  % office
+  \draw[fill=softteal, draw=teal, line width=1.1pt, rounded corners=4pt] (5.3,0.3) rectangle (9.5,1.9);
+  \foreach \x in {6.2,7.4,8.6} \fill[blue] (\x,1.1) circle (0.2);
+  \node[lab] at (7.4,0.55) {\textbf{private office}};
+  \node[labs] at (2.5,1.1) {plus full-time plans};
+\end{tikzpicture}
+\end{center}
+
+\textbf{ACDC} is a coworking company. People pay to use desks and rooms in a shared office instead of working at home. The company has one big list of its members: \textbf{15,465 rows}, one row per member, and 31 columns of facts about each one.
+
+The boss wants to know: \textbf{what kinds of members do we have?} That is like a school wanting to know which kinds of students it has, so it can plan better clubs. To answer, a computer will later sort the members into groups of similar members. That sorting is the next project. This notebook is the step before it.
+
+\say{Big idea}{A computer sorts members by measuring numbers. If the numbers are wrong, the groups will be wrong. So first we act like detectives and make the list trustworthy.}
+
+% ---------------------------------------------------------------- case 1
+\case{Case 1 \textperiodcentered{} Reading the list}{Rows are people, columns are facts}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,7);
+  \node[headcell, minimum width=3.2cm] at (0.5,6.5) {member\_id};
+  \node[headcell, minimum width=1.6cm] at (3.7,6.5) {age};
+  \node[headcell, minimum width=3.0cm] at (5.3,6.5) {plan};
+  \node[headcell, minimum width=2.4cm] at (8.3,6.5) {visits};
+  \node[headcell, minimum width=3.3cm] at (10.7,6.5) {value};
+  \foreach \r/\id/\age/\plan/\vis/\val in {1/CW000001/38/flex/46/3{,}210, 2/CW000002/27/hot\_desk/9/415, 3/CW000003/45/full\_time/212/9{,}870} {
+    \pgfmathsetmacro{\y}{6.5-0.8*\r}
+    \node[cell, minimum width=3.2cm] at (0.5,\y) {\id};
+    \node[cell, minimum width=1.6cm] at (3.7,\y) {\age};
+    \node[cell, minimum width=3.0cm] at (5.3,\y) {\plan};
+    \node[cell, minimum width=2.4cm] at (8.3,\y) {\vis};
+    \node[cell, minimum width=3.3cm] at (10.7,\y) {\val};
+  }
+  \draw[orange, fill=orange, fill opacity=0.18, line width=1.8pt, rounded corners=2pt] (0.45,4.1) rectangle (14.05,4.9);
+  \draw[teal, fill=teal, fill opacity=0.16, line width=1.8pt, rounded corners=2pt] (5.25,2.4) rectangle (8.35,6.55);
+  \fill[orange] (0.5,1.45) rectangle ++(0.35,0.35); \node[lab, anchor=west] at (1.0,1.62) {one \textbf{row} = one member};
+  \fill[teal] (0.5,0.8) rectangle ++(0.35,0.35); \node[lab, anchor=west] at (1.0,0.97) {one \textbf{column} = one fact about everybody};
+  \node[labs, anchor=east] at (14.7,0.3) {example rows, made up};
+\end{tikzpicture}
+\end{center}
+
+Our table has \textbf{15,465 rows} and \textbf{31 columns}. A column such as \code{plan\_tier} says which plan a member has. Another says how many times they came in. Another says how much money they have paid, called \code{lifetime\_value}.
+
+Some columns are numbers (age, visits). Some are labels (plan, country). Some are yes or no (does this member use the print room?). Numbers get averages and pictures. Labels get counts. The detectives treat each kind differently.
+
+% ---------------------------------------------------------------- case 2
+\case{Case 2 \textperiodcentered{} The checklist}{Five questions before we trust anything}
+
+\begin{center}
+\begin{tikzpicture}[box/.style={draw=lineg, fill=white, rounded corners=5pt, line width=0.8pt, text width=2.7cm, inner sep=6pt, align=left, font=\sffamily\footnotesize, anchor=north west}]
+  \node[box] at (0,0) {\textbf{\color{blue}Is anything blank?}\\ Empty cells, even ones that only look like spaces.};
+  \node[box] at (3.1,0) {\textbf{\color{blue}Right type?}\\ A date stored as plain text cannot be measured.};
+  \node[box] at (6.2,0) {\textbf{\color{blue}One spelling?}\\ ``Flex'' and ``FLEX'' are one plan, not two.};
+  \node[box] at (9.3,0) {\textbf{\color{blue}Listed twice?}\\ Copies would count one member two times.};
+  \node[box] at (12.4,0) {\textbf{\color{blue}Impossible?}\\ No person is 149 years old.};
+\end{tikzpicture}
+\end{center}
+
+The detectives do not search ``by eye''. They run the \textbf{same rules on every column}, so nothing is missed because someone was tired. Every rule has a yes or no answer for every member: \emph{does this member break the rule?}
+
+\begin{finding}{softorange}{orange}{In our data}
+\begin{itemize}
+  \item \textbf{3,352 members} (about 1 in 5) break at least one rule.
+  \item For every fix, the notebook writes down the evidence, the reason, and a check that it worked. If we cannot explain a change, we do not make it.
+\end{itemize}
+\end{finding}
+
+% ---------------------------------------------------------------- case 3
+\case{Case 3 \textperiodcentered{} Sticky-note codes}{When 999 does not mean 999}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,5.4);
+  \node[lab] at (7.5,4.9) {\textbf{days since the member's last visit}};
+  \foreach \x/\v in {0.5/3, 3.0/12, 5.5/29, 8.0/7} {
+    \draw[fill=white, draw=lineg, line width=0.9pt, rounded corners=5pt] (\x,2.9) rectangle ++(2.1,1.5);
+    \node[font=\ttfamily\Large\bfseries, text=ink] at (\x+1.05,3.65) {\v};
+  }
+  \begin{scope}[rotate around={-6:(12.4,3.65)}]
+    \fill[orange, rounded corners=2pt] (11.1,2.85) rectangle (13.7,4.5);
+    \node[font=\ttfamily\Large\bfseries, text=white] at (12.4,3.65) {999};
+  \end{scope}
+  \node[lab, text=orange] at (12.4,2.45) {sticky note!};
+  \node[lab] at (7.5,1.45) {Dates say they last came in about 29 days ago (median).};
+  \node[lab] at (7.5,0.8) {So 999 is a code for ``not filled in''.};
+\end{tikzpicture}
+\end{center}
+
+Sometimes the person who built a file needs a box filled in, but has no real answer. So they write a \textbf{code}, like a sticky note on a form. It looks like data but it is not. These codes are called \textbf{placeholders}.
+
+A computer that reads \textbf{999} thinks ``this member was away for almost three years''. That member would look very different from everyone else, and the sorting would go wrong. So we find placeholders, say what each one means, and turn each into a clean ``unknown''.
+
+\begin{finding}{softorange}{orange}{How we proved 999 was a code}
+\begin{itemize}
+  \item For members with a normal number, the file matches the dates 98\% of the time (within 1 day). So the column is usually right.
+  \item For the \textbf{1,298} members with 999, the dates say something else: a median of about \textbf{29 days}, and none near 999.
+  \item The same trick works for the date \code{1970-01-01}. Computer clocks start counting on that day, so it shows up when nobody typed a date. \textbf{3,956 members} had it as their end date. Their last visit was a median of 19 days before the file was made (members who really left: 351 days). So it means ``has not left''.
+  \item Other codes found: \code{lifetime\_value = 0} (1,743 members) and \code{colleagues = -1}.
+\end{itemize}
+\end{finding}
+
+% ---------------------------------------------------------------- case 4
+\case{Case 4 \textperiodcentered{} Spellings}{One plan, nineteen spellings}
+
+\begin{center}
+\begin{tikzpicture}[chip/.style={draw=plum, dashed, fill=softplum, text=plum, rounded corners=8pt, inner sep=4pt, font=\ttfamily\small}]
+  \node[chip] at (0.8,0) {flex}; \node[chip] at (2.6,0) {Flex}; \node[chip] at (4.5,0) {FLEX};
+  \node[chip] at (6.5,0) {\textvisiblespace flex}; \node[chip] at (8.7,0) {fLeX};
+  \draw[-{Stealth[length=3mm]}, muted, line width=1.4pt] (10.0,0) -- (11.4,0);
+  \node[draw=teal, fill=softteal, text=teal, rounded corners=8pt, inner sep=4pt, font=\ttfamily\small\bfseries, line width=1.1pt] at (12.6,0) {flex};
+\end{tikzpicture}
+\end{center}
+
+People typed the plan type by hand, so the same plan appears in many forms. The column has only \textbf{5 real plans} but \textbf{19 different spellings}. Gender has about a dozen spellings for 3 answers, and countries and industries have the same problem.
+
+A computer treats each spelling as a different group. A small group such as \code{FLEX} would then be treated as its own kind of member, which is nonsense. So we make every spelling lowercase, remove spaces, and fix a few typos by hand (\code{Portucal} becomes \code{Portugal}).
+
+\begin{finding}{softteal}{teal}{The check that it worked}
+After fixing, \textbf{0 labels} are left untranslated. We count, so we are sure.
+\end{finding}
+
+% ---------------------------------------------------------------- case 5
+\case{Case 5 \textperiodcentered{} Impossible numbers}{More hours than a membership can hold}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,5.4);
+  \node[lab, anchor=west] at (0.4,4.7) {typical member (average)};
+  \fill[blue] (0.4,3.95) rectangle (0.46,4.4); \node[mono, anchor=west] at (0.7,4.18) {33 h};
+  \node[lab, anchor=west] at (0.4,3.4) {every hour in the longest membership};
+  \fill[teal, rounded corners=2pt] (0.4,2.65) rectangle (8.7,3.1); \node[mono, anchor=west] at (8.9,2.88) {26,280 h};
+  \node[lab, anchor=west, text=plum] at (0.4,2.1) {the entry in the file};
+  \fill[plum, rounded corners=2pt] (0.4,1.35) rectangle (13.4,1.8); \node[mono, anchor=west, text=white] at (0.6,1.58) {41,220 h};
+  \node[labs] at (7.5,0.5) {all three bars use the same scale (the first is a sliver)};
+\end{tikzpicture}
+\end{center}
+
+One member's file says they booked meeting rooms for \textbf{41,220 hours}. That is nearly five years without stopping to sleep. Even the \textbf{longest membership} in the file is only 1,095 days, which has \textbf{26,280 hours} in it (1,095 $\times$ 24). So the number cannot be true.
+
+We wrote this as a rule: \textbf{hours booked can never be more than 24 times the days of membership}. Members who break it get a blank (``unknown'') in that cell. We do not guess the right number, because we cannot know it.
+
+\begin{finding}{softorange}{orange}{More impossible values we caught}
+\begin{itemize}
+  \item Ages of \textbf{149}. \textbf{98} members are under 16 and \textbf{45} are over 100, so we set those ages to unknown.
+  \item Negative numbers of visits or renewals. You cannot visit minus 112 times.
+  \item A plan of ``9 days a week'' or ``0 days a week''. Each plan has one real length, so we restore it from the plan.
+\end{itemize}
+\end{finding}
+
+% ---------------------------------------------------------------- case 6
+\case{Case 6 \textperiodcentered{} The twins}{The same member, signed in twice}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,6.6);
+  \foreach \x/\id/\plan in {0.5/CW004213/flex, 8.3/CW015140/Flex} {
+    \draw[fill=white, draw=blue, line width=1.3pt, rounded corners=6pt] (\x,1.3) rectangle ++(6.2,4.8);
+    \node[font=\ttfamily\bfseries\small, text=plum, anchor=west] at (\x+0.4,5.5) {\id};
+    \node[lab, anchor=west] at (\x+0.4,4.6) {age 34 $\cdot$ \plan};
+    \node[lab, anchor=west] at (\x+0.4,3.8) {joined 2022-03-01};
+    \node[lab, anchor=west] at (\x+0.4,3.0) {42 visits};
+    \node[lab, anchor=west] at (\x+0.4,2.2) {value 2,415.50};
+  }
+  \node[font=\sffamily\fontsize{40}{40}\selectfont\bfseries, text=teal] at (7.5,3.7) {=};
+  \node[lab] at (7.5,0.65) {only the id number (and one spelling) differ};
+  \node[labs, anchor=east] at (14.8,0.25) {made-up example};
+\end{tikzpicture}
+\end{center}
+
+Every member has a unique id number, like a student number. If two rows match in \textbf{every other column}, it is very unlikely that two real people have the same age, plan, start date, visits and money to the cent. It is far more likely to be \textbf{one person recorded twice}.
+
+The detectives checked after fixing spellings. Before that, many copies looked different only because one said \code{Flex} and the other \code{flex}.
+
+\begin{finding}{softorange}{orange}{What we found}
+\begin{itemize}
+  \item \textbf{356} extra rows out of 15,465: \textbf{16} repeated the id and \textbf{340} carried a new id.
+  \item Every copy with a new id had a number \textbf{above 15,000}, a block of ids added at the end. No original had one.
+  \item We keep the lowest id (the original) and drop the rest. That leaves \textbf{15,109 members}.
+  \item This is an inference, not a proof. If the company told us that returning members get a new id with the same history, we would think again.
+\end{itemize}
+\end{finding}
+
+% ---------------------------------------------------------------- case 7
+\case[6cm]{Case 7 \textperiodcentered{} Odd is not wrong}{Fix it, flag it, or keep it}
+
+A strange value is not always a mistake. Imagine a student scoring 100 when everyone else scores 50. Maybe they cheated. Maybe they studied all night. You must look before you decide. For each odd thing, the team picks one of three actions.
+
+\vspace{0.4em}
+\noindent
+\colorbox{softteal}{\parbox[t][3.3cm]{0.3\linewidth}{\textbf{\color{teal}Fix}\par\footnotesize We are sure what it should be. Example: a plan of ``9 days a week'' is restored from the plan type.}}\hfill
+\colorbox{softorange}{\parbox[t][3.3cm]{0.3\linewidth}{\textbf{\color{orange}Flag}\par\footnotesize We cannot tell which value is wrong. Example: about 600 members start on the very first day of the records, so they may have joined earlier. We mark them and leave them.}}\hfill
+\colorbox{softblue}{\parbox[t][3.3cm]{0.3\linewidth}{\textbf{\color{blue}Keep}\par\footnotesize It is odd but probably true. Example: 81 members have a negative amount of money, which fits refunds on short memberships.}}
+
+\vspace{0.6em}
+\begin{finding}{softteal}{teal}{The members we did not delete on purpose}
+\begin{itemize}
+  \item \textbf{The top 1\% by money paid.} They stayed a median of about 930 days (others: about 280) and 43\% have private offices. They are our \textbf{best members}, not mistakes. Deleting them would delete exactly the people the company cares about most.
+  \item \textbf{Negative money.} The amounts are small and these members visited only 6 times (others: 35). That looks like refunds, not a flipped minus sign.
+\end{itemize}
+\end{finding}
+
+\say{Rule}{Never throw data away just because it is unusual. Write down the evidence, the reason, and a check afterwards.}
+
+% ---------------------------------------------------------------- case 8
+\case{Case 8 \textperiodcentered{} The shape of the data}{Most are small, a few are giants}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,6.6);
+  \draw[muted, line width=1pt] (0.4,1.4) -- (14.6,1.4);
+  \foreach \h [count=\i from 0] in {3.6,2.1,1.2,0.7,0.42,0.25,0.16,0.11,0.08,0.06,0.05,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04}
+    \fill[blue, rounded corners=1pt] (0.6+\i*0.58,1.4) rectangle ++(0.5,\h);
+  \draw[teal, dashed, line width=1.4pt] (1.15,1.4) -- (1.15,5.6); \node[lab, anchor=west, text=teal] at (1.3,5.5) {middle member};
+  \draw[orange, dashed, line width=1.4pt] (2.95,1.4) -- (2.95,4.4); \node[lab, anchor=west, text=orange] at (3.1,4.3) {average};
+  \node[lab, anchor=east] at (14.5,2.2) {a few giants};
+  \draw[-{Stealth}, muted, line width=1pt] (13.4,2.0) -- (14.1,1.55);
+  \node[lab] at (7.5,0.85) {lifetime value, from small (left) to huge (right)};
+  \node[labs] at (7.5,0.35) {shape drawn for illustration};
+\end{tikzpicture}
+\end{center}
+
+A \textbf{histogram} counts how many members fall into each size range. For money paid, the picture is lopsided: lots of members on the left, and a very long thin tail to the right. This is called \textbf{skew}.
+
+Two ways to describe a ``typical'' member:
+\begin{itemize}
+  \item The \textbf{median} is the member in the middle of the line. About \textbf{1,650}.
+  \item The \textbf{average} (mean) shares all the money out equally. About \textbf{7,300}.
+\end{itemize}
+The average is much bigger because a few giants pull it up. The largest value is about 3.4 million. It is like a billionaire walking into a room of ten friends: the average wealth jumps, but nobody else got richer. That is why detectives \textbf{draw pictures} and do not trust one number alone.
+
+% ---------------------------------------------------------------- case 9
+\case{Case 9 \textperiodcentered{} New clues}{Making a better question from two columns}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,6.8);
+  \draw[muted, line width=1pt] (0.6,1.7) -- (14.4,1.7);
+  % axis scale: 4 cm = 100 percent
+  \foreach \x/\h/\c/\t in {2.0/3.32/muted/83, 3.1/0.20/orange/5, 6.0/2.20/muted/55, 7.1/0.20/orange/5, 10.0/0.72/muted/18, 11.1/0.52/orange/13} {
+    \fill[\c!70, rounded corners=1.5pt] (\x,1.7) rectangle ++(0.95,\h);
+    \node[lab] at (\x+0.475,1.7+\h+0.3) {\t\%};
+  }
+  \node[lab] at (3.05,1.3) {dedicated desk}; \node[lab] at (7.05,1.3) {full time}; \node[lab] at (11.05,1.3) {private office};
+  \fill[muted!70] (4.4,0.35) rectangle ++(0.3,0.3); \node[labs, anchor=west] at (4.85,0.5) {left the company};
+  \fill[orange!70] (8.2,0.35) rectangle ++(0.3,0.3); \node[labs, anchor=west] at (8.65,0.5) {still a member};
+  \node[labs, anchor=west] at (0.6,6.3) {share of the plan used (median)};
+\end{tikzpicture}
+\end{center}
+
+Sometimes the best clue is not in any one column. It comes from \textbf{combining two}. We built a new column called \textbf{utilization}: the visits a member made, divided by the visits their plan allows.
+
+Utilization of 1.0 means ``uses the plan fully''. Utilization of 0.05 means ``uses 5\% of what they pay for''. Two members on the same plan can look completely different.
+
+\begin{finding}{softorange}{orange}{What it revealed}
+\begin{itemize}
+  \item Members on a dedicated desk who \textbf{left} used 83\% of their plan. Those \textbf{still on the books} use only 5\%.
+  \item \textbf{1,128 of 1,772} still-active dedicated-desk and full-time members use less than a fifth of their plan. Their last visit was a median of \textbf{190 days ago}.
+  \item Careful: ``no end date'' is not proof they still pay. The file has no payment history, so the company must check.
+\end{itemize}
+\end{finding}
+
+% ---------------------------------------------------------------- case 10
+\case{Case 10 \textperiodcentered{} Loud numbers}{Why one column can shout over the others}
+
+To sort members, the computer measures how far apart two members are, like two dots on a map, using \textbf{all the columns together}. Now imagine measuring one side of a field in kilometres and the other in centimetres. The centimetre number is huge, so it decides everything.
+
+Our columns have the same problem. Money paid goes into the millions. Visits per week never pass about 7. The two bars below show who decides the ``distance'' between two members.
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (15,6.4);
+  \node[lab, anchor=west] at (0.4,5.7) {\textbf{Raw numbers}};
+  \fill[orange, rounded corners=2pt] (0.4,4.5) rectangle (12.9,5.2); \fill[softblue, draw=lineg] (12.9,4.5) rectangle (14.6,5.2);
+  \node[lab, text=white] at (6.65,4.85) {\textbf{lifetime value: 89\%}}; \node[labs] at (13.75,4.85) {11\%};
+  \node[lab, anchor=west] at (0.4,3.5) {\textbf{After putting every column on the same ruler}};
+  \fill[orange, rounded corners=2pt] (0.4,2.3) rectangle (2.55,3.0); \fill[softblue, draw=lineg] (2.55,2.3) rectangle (14.6,3.0);
+  \node[lab, text=white] at (1.47,2.65) {\textbf{15\%}}; \node[lab] at (8.6,2.65) {the other 13 columns share the rest};
+  \node[labs] at (7.5,1.1) {share of the distance between two random members that each column decides};
+\end{tikzpicture}
+\end{center}
+
+The fix is called \textbf{scaling}: shrink every column to the same ruler before measuring. Afterwards the biggest single column decides only \textbf{15\%}. This notebook only \emph{shows} the problem. The real fix is done in the next project.
+
+% ---------------------------------------------------------------- case 11
+\case{Case 11 \textperiodcentered{} Unusual members}{Looking for dots far from the crowd}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (14.5,6.4);
+\fill[blue] (6.71,3.66) circle (0.07);
+\fill[blue] (6.77,2.92) circle (0.07);
+\fill[blue] (5.43,3.01) circle (0.07);
+\fill[blue] (9.31,3.58) circle (0.07);
+\fill[blue] (9.17,3.42) circle (0.07);
+\fill[blue] (7.95,3.37) circle (0.07);
+\fill[blue] (4.03,3.97) circle (0.07);
+\fill[blue] (8.16,3.65) circle (0.07);
+\fill[blue] (3.99,1.63) circle (0.07);
+\fill[blue] (5.51,2.78) circle (0.07);
+\fill[blue] (7.78,3.16) circle (0.07);
+\fill[blue] (8.19,2.62) circle (0.07);
+\fill[blue] (7.79,3.55) circle (0.07);
+\fill[blue] (5.94,4.75) circle (0.07);
+\fill[blue] (8.26,4.28) circle (0.07);
+\fill[blue] (6.02,2.53) circle (0.07);
+\fill[blue] (6.55,3.10) circle (0.07);
+\fill[blue] (8.40,3.42) circle (0.07);
+\fill[blue] (6.35,2.34) circle (0.07);
+\fill[blue] (6.21,4.30) circle (0.07);
+\fill[blue] (5.66,3.42) circle (0.07);
+\fill[blue] (8.01,1.86) circle (0.07);
+\fill[blue] (7.29,4.38) circle (0.07);
+\fill[blue] (3.37,2.91) circle (0.07);
+\fill[blue] (7.00,2.46) circle (0.07);
+\fill[blue] (8.15,3.14) circle (0.07);
+\fill[blue] (4.42,3.95) circle (0.07);
+\fill[blue] (8.47,4.05) circle (0.07);
+\fill[blue] (9.94,3.53) circle (0.07);
+\fill[blue] (7.43,2.03) circle (0.07);
+\fill[blue] (8.37,2.65) circle (0.07);
+\fill[blue] (6.34,2.06) circle (0.07);
+\fill[blue] (5.36,2.72) circle (0.07);
+\fill[blue] (9.65,1.37) circle (0.07);
+\fill[blue] (4.43,3.42) circle (0.07);
+\fill[blue] (9.94,3.72) circle (0.07);
+\fill[blue] (3.59,0.93) circle (0.07);
+\fill[blue] (7.88,2.54) circle (0.07);
+\fill[blue] (5.07,4.08) circle (0.07);
+\fill[blue] (9.29,3.34) circle (0.07);
+\fill[blue] (7.67,3.59) circle (0.07);
+\fill[blue] (10.23,3.76) circle (0.07);
+\fill[blue] (8.19,3.69) circle (0.07);
+\fill[blue] (4.22,4.35) circle (0.07);
+\fill[blue] (9.01,3.68) circle (0.07);
+\fill[blue] (3.45,2.63) circle (0.07);
+\fill[blue] (8.80,1.57) circle (0.07);
+\fill[blue] (6.85,4.12) circle (0.07);
+\fill[blue] (4.71,4.65) circle (0.07);
+\fill[blue] (8.25,3.06) circle (0.07);
+\fill[blue] (7.82,3.78) circle (0.07);
+\fill[blue] (7.43,4.23) circle (0.07);
+\fill[blue] (5.94,2.83) circle (0.07);
+\fill[blue] (9.18,3.22) circle (0.07);
+\fill[blue] (5.53,4.05) circle (0.07);
+\fill[blue] (9.98,2.80) circle (0.07);
+\fill[blue] (4.58,3.08) circle (0.07);
+\fill[blue] (6.92,2.93) circle (0.07);
+\fill[blue] (9.87,2.28) circle (0.07);
+\fill[blue] (9.60,2.06) circle (0.07);
+\fill[blue] (5.70,3.77) circle (0.07);
+\fill[blue] (9.34,3.97) circle (0.07);
+\fill[blue] (7.86,3.33) circle (0.07);
+\fill[blue] (7.49,3.72) circle (0.07);
+\fill[blue] (6.87,3.45) circle (0.07);
+\fill[blue] (8.29,3.20) circle (0.07);
+\fill[blue] (8.65,3.71) circle (0.07);
+\fill[blue] (11.02,3.49) circle (0.07);
+\fill[blue] (6.39,2.86) circle (0.07);
+\fill[blue] (7.18,4.03) circle (0.07);
+\fill[blue] (6.56,3.55) circle (0.07);
+\fill[blue] (10.69,0.89) circle (0.07);
+\fill[blue] (5.06,3.42) circle (0.07);
+\fill[blue] (7.96,3.41) circle (0.07);
+\fill[blue] (6.38,3.79) circle (0.07);
+\fill[blue] (7.74,2.73) circle (0.07);
+\fill[blue] (11.82,3.52) circle (0.07);
+\fill[blue] (6.15,3.11) circle (0.07);
+\fill[blue] (6.77,3.14) circle (0.07);
+\fill[blue] (2.02,2.76) circle (0.07);
+\fill[blue] (9.12,2.15) circle (0.07);
+\fill[blue] (7.07,4.06) circle (0.07);
+\fill[blue] (8.83,4.54) circle (0.07);
+\fill[blue] (3.97,2.88) circle (0.07);
+\fill[blue] (6.55,3.76) circle (0.07);
+\fill[blue] (9.27,0.79) circle (0.07);
+\fill[blue] (9.27,1.90) circle (0.07);
+\fill[blue] (8.50,1.86) circle (0.07);
+\fill[blue] (7.53,4.28) circle (0.07);
+\fill[blue] (6.92,3.37) circle (0.07);
+\fill[blue] (8.71,3.33) circle (0.07);
+\fill[blue] (7.03,4.58) circle (0.07);
+\fill[blue] (9.19,2.94) circle (0.07);
+\fill[blue] (12.42,2.17) circle (0.07);
+\fill[blue] (8.94,2.96) circle (0.07);
+\fill[orange] (1.20,0.95) circle (0.11);
+\fill[orange] (13.10,5.60) circle (0.11);
+\fill[orange] (13.40,1.00) circle (0.11);
+\fill[orange] (1.00,5.50) circle (0.11);
+\draw[orange,dashed,line width=1pt] (1.2,0.95) circle (0.38);
+\draw[orange,dashed,line width=1pt] (13.1,5.6) circle (0.38);
+\draw[orange,dashed,line width=1pt] (13.4,1.0) circle (0.38);
+\draw[orange,dashed,line width=1pt] (1.0,5.5) circle (0.38);
+  \node[labs] at (7.25,0.28) {members who look alike sit close together};
+  \node[lab, anchor=west, text=orange] at (0.55,1.65) {far from everyone};
+\end{tikzpicture}
+\end{center}
+
+A member can look normal in every single column and still be unusual \textbf{in combination}, for example a very high value but no visits at all. Two detective tools look for such members:
+\begin{itemize}
+  \item \textbf{Nearest-neighbour distance:} a member whose closest neighbours are all far away is lonely.
+  \item \textbf{Isolation forest:} it cuts the data with random lines. A member who ends up alone after only a few cuts is unusual.
+\end{itemize}
+
+\begin{finding}{softorange}{orange}{What they found}
+\begin{itemize}
+  \item Each tool flags about 150 members. Only \textbf{24} are flagged by \textbf{both}. In total \textbf{280} are flagged by at least one. So ``unusual'' depends on who is asking.
+  \item About \textbf{16\%} of the flagged members are in the top 1\% by money paid (others: 0.5\%). Many are real VIPs.
+  \item About \textbf{21\%} of them have a data-problem flag (others: 2.4\%). So both kinds hide in this group.
+\end{itemize}
+\end{finding}
+
+\say{Decision}{Do not delete them and do not ignore them. In the next project, sort once with them and once without, and see if the groups change.}
+
+% ---------------------------------------------------------------- case 12
+\case{Case 12 \textperiodcentered{} Our guesses}{Five guesses about who is in the building}
+
+A \textbf{hypothesis} is a guess you can check. From the pictures and numbers, the team guessed five kinds of members. The percentages are how many members fit each simple rule. Groups can overlap.
+
+\newcommand{\guess}[4]{\noindent\begin{minipage}{\linewidth}\colorbox{white}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  \parbox[c]{1.3cm}{\Large\bfseries\color{orange}#1\%}\parbox[c]{\dimexpr\linewidth-1.3cm-2\fboxsep}{\textbf{#2}\\[-0.1em]{\small\color{muted}#3}}\\[0.2em]
+  \tikz\fill[softblue, rounded corners=2pt] (0,0) rectangle (\dimexpr\linewidth-2\fboxsep\relax,0.14); \hspace{-\dimexpr\linewidth-2\fboxsep}\tikz\fill[orange, rounded corners=2pt] (0,0) rectangle (#4*\dimexpr\linewidth-2\fboxsep\relax/100,0.14);}}\end{minipage}\par\vspace{0.3em}}
+\guess{20}{Established high-value members}{Years with ACDC and a lot of money paid.}{20}
+\guess{7}{Paying but absent}{Premium plan, no end date, almost no visits.}{7}
+\guess{9}{New engaged regulars}{A few months in, visit often, little money paid so far.}{9}
+\guess{30}{Short-stay light users}{Hot desk or flex, left within six months.}{30}
+\guess{15}{Add-on heavy members}{Four or more extra services such as print or phone booths.}{15}
+
+About \textbf{35\%} of members fit none of the five. We expect them to form a ``middle group'' of average members. The team expects \textbf{between 4 and 6} groups in the end. That is a starting point to test, not an answer.
+
+% ---------------------------------------------------------------- case 13
+\case{Case 13 \textperiodcentered{} What comes next}{From a clean list to piles of similar members}
+
+\begin{center}
+\begin{tikzpicture}
+  \path[panel] (0,0) rectangle (14.5,6.4);
+  \draw[blue, dashed, fill=blue, fill opacity=0.13, line width=1pt] (3.2,3.1) ellipse (1.9 and 1.5);
+  \draw[teal, dashed, fill=teal, fill opacity=0.13, line width=1pt] (7.6,4.5) ellipse (1.9 and 1.25);
+  \draw[orange, dashed, fill=orange, fill opacity=0.13, line width=1pt] (11.3,2.4) ellipse (2.0 and 1.4);
+\fill[blue] (3.30,3.56) circle (0.07);
+\fill[blue] (3.37,3.52) circle (0.07);
+\fill[blue] (2.05,2.12) circle (0.07);
+\fill[blue] (3.66,2.47) circle (0.07);
+\fill[blue] (2.43,2.14) circle (0.07);
+\fill[blue] (4.15,3.59) circle (0.07);
+\fill[blue] (4.30,2.49) circle (0.07);
+\fill[blue] (3.20,2.36) circle (0.07);
+\fill[blue] (3.77,4.13) circle (0.07);
+\fill[blue] (2.53,4.11) circle (0.07);
+\fill[blue] (3.94,2.98) circle (0.07);
+\fill[blue] (1.72,4.01) circle (0.07);
+\fill[blue] (3.13,2.71) circle (0.07);
+\fill[blue] (3.50,3.37) circle (0.07);
+\fill[blue] (4.32,2.44) circle (0.07);
+\fill[blue] (4.05,4.07) circle (0.07);
+\fill[blue] (4.29,2.98) circle (0.07);
+\fill[blue] (2.64,3.76) circle (0.07);
+\fill[blue] (3.29,3.18) circle (0.07);
+\fill[blue] (4.27,2.93) circle (0.07);
+\fill[blue] (1.48,2.85) circle (0.07);
+\fill[blue] (1.81,3.63) circle (0.07);
+\fill[blue] (3.44,2.70) circle (0.07);
+\fill[blue] (3.19,3.64) circle (0.07);
+\fill[blue] (3.26,3.96) circle (0.07);
+\fill[blue] (3.15,3.78) circle (0.07);
+\fill[blue] (4.32,4.15) circle (0.07);
+\fill[blue] (2.70,3.67) circle (0.07);
+\fill[blue] (1.79,2.40) circle (0.07);
+\fill[blue] (1.73,3.79) circle (0.07);
+\fill[teal] (6.61,4.49) circle (0.07);
+\fill[teal] (7.45,4.48) circle (0.07);
+\fill[teal] (7.13,4.63) circle (0.07);
+\fill[teal] (9.03,4.52) circle (0.07);
+\fill[teal] (8.02,5.05) circle (0.07);
+\fill[teal] (7.44,3.81) circle (0.07);
+\fill[teal] (7.16,5.09) circle (0.07);
+\fill[teal] (6.28,4.17) circle (0.07);
+\fill[teal] (8.41,4.94) circle (0.07);
+\fill[teal] (7.61,4.94) circle (0.07);
+\fill[teal] (7.73,3.85) circle (0.07);
+\fill[teal] (6.35,4.15) circle (0.07);
+\fill[teal] (8.34,4.19) circle (0.07);
+\fill[teal] (6.88,4.08) circle (0.07);
+\fill[teal] (6.37,4.44) circle (0.07);
+\fill[teal] (6.66,4.70) circle (0.07);
+\fill[teal] (5.71,4.68) circle (0.07);
+\fill[teal] (7.09,3.43) circle (0.07);
+\fill[teal] (8.18,4.35) circle (0.07);
+\fill[teal] (5.82,4.02) circle (0.07);
+\fill[teal] (7.83,4.25) circle (0.07);
+\fill[teal] (8.22,4.91) circle (0.07);
+\fill[teal] (8.13,4.68) circle (0.07);
+\fill[teal] (8.67,4.86) circle (0.07);
+\fill[teal] (7.96,3.35) circle (0.07);
+\fill[teal] (8.32,5.22) circle (0.07);
+\fill[teal] (7.36,4.24) circle (0.07);
+\fill[teal] (9.15,3.53) circle (0.07);
+\fill[teal] (6.86,4.88) circle (0.07);
+\fill[teal] (9.11,4.43) circle (0.07);
+\fill[orange] (11.81,2.99) circle (0.07);
+\fill[orange] (10.48,2.34) circle (0.07);
+\fill[orange] (11.56,2.94) circle (0.07);
+\fill[orange] (11.27,2.27) circle (0.07);
+\fill[orange] (10.39,2.17) circle (0.07);
+\fill[orange] (12.10,2.47) circle (0.07);
+\fill[orange] (10.53,1.85) circle (0.07);
+\fill[orange] (13.70,3.14) circle (0.07);
+\fill[orange] (11.86,2.71) circle (0.07);
+\fill[orange] (12.82,2.68) circle (0.07);
+\fill[orange] (11.24,2.74) circle (0.07);
+\fill[orange] (9.55,3.07) circle (0.07);
+\fill[orange] (11.59,1.94) circle (0.07);
+\fill[orange] (12.49,3.58) circle (0.07);
+\fill[orange] (10.04,1.97) circle (0.07);
+\fill[orange] (11.56,2.52) circle (0.07);
+\fill[orange] (10.94,1.77) circle (0.07);
+\fill[orange] (13.21,3.07) circle (0.07);
+\fill[orange] (10.23,1.53) circle (0.07);
+\fill[orange] (12.83,3.04) circle (0.07);
+\fill[orange] (12.94,2.93) circle (0.07);
+\fill[orange] (10.52,2.57) circle (0.07);
+\fill[orange] (9.36,1.91) circle (0.07);
+\fill[orange] (11.25,2.74) circle (0.07);
+\fill[orange] (10.65,2.32) circle (0.07);
+\fill[orange] (11.71,2.64) circle (0.07);
+\fill[orange] (11.87,2.54) circle (0.07);
+\fill[orange] (11.01,2.91) circle (0.07);
+\fill[orange] (11.34,1.86) circle (0.07);
+\fill[orange] (10.74,2.40) circle (0.07);
+  \node[lab] at (3.2,1.05) {pile A}; \node[lab] at (7.6,2.95) {pile B}; \node[lab] at (11.3,0.65) {pile C};
+\end{tikzpicture}
+\end{center}
+
+The next project is called \textbf{clustering}. It works like sorting a big pile of LEGO bricks by shape and colour, without anyone telling you the names of the piles first. The computer puts members who are close together into the same pile.
+
+Our clean list makes that work. Placeholders are gone, spellings are fixed, copies are removed, and we know which columns are loud and which members are unusual. Then we look at each pile and ask the human question: \textbf{who are these people, and what would help them?}
+
+% ---------------------------------------------------------------- quiz
+\case[9cm]{Check yourself}{Four quick questions}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, itemsep=0.5em]
+  \item A member's ``days since last visit'' is 999. What do we do first?
+  \item Two rows match in every column except the member id. Do we delete one?
+  \item The average is 7,300 but the middle member is 1,650. Why?
+  \item Why do we not delete the top 1\% biggest spenders?
+\end{enumerate}
+
+\vspace{0.4em}
+\noindent\colorbox{softteal}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{\color{teal}Answers}
+\begin{enumerate}[label=\textbf{\arabic*.}, itemsep=0.3em, topsep=0.2em]
+  \item Check whether 999 is a real number or a code. We compared it with the visit dates: they said about a month, not almost three years. So 999 is a code for ``not filled in'', and we replace it by a number worked out from the dates.
+  \item Probably, but only with evidence. Matching on dozens of columns by chance is very unlikely, and the copies had ids from a block added at the end. We keep the original (lowest id). We also say what would change our mind.
+  \item A few giants pull the average up. The median is the member in the middle, so giants cannot move it much.
+  \item They are unusual because they are the best members, not because of mistakes. Deleting them would remove the people the company cares about most. Odd is not the same as wrong.
+\end{enumerate}}}
+
+% ---------------------------------------------------------------- words
+\case[12cm]{Word list}{Words you now know}
+
+\begin{description}[style=multiline, leftmargin=3.4cm, labelwidth=3.2cm, labelsep=0.2cm, font=\bfseries\color{blue}, itemsep=0.2em, parsep=0pt]
+  \item[Row] One member in the table.
+  \item[Column] One fact about every member.
+  \item[Placeholder] A code like 999 that stands in for ``unknown''. It looks like data but is not.
+  \item[Duplicate] The same member recorded twice.
+  \item[Missing value] An empty cell, meaning ``we do not know''.
+  \item[Outlier] A value or member far from the crowd. It may be a mistake or a star.
+  \item[Median] The value of the member in the middle of the line.
+  \item[Average] The total shared equally. Giants pull it up.
+  \item[Skew] A lopsided shape with a long tail on one side.
+  \item[Feature] A column used by the computer. Some we build ourselves, such as utilization.
+  \item[Scaling] Putting all columns on the same ruler so none shouts.
+  \item[Hypothesis] A guess you can test.
+  \item[Clustering] Letting the computer sort members into piles of similar members.
+\end{description}
+
+\end{document}

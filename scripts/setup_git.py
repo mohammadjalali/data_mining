@@ -11,6 +11,7 @@ What it sets (in this clone's .git/config only):
     merge.renormalize        re-applies the filter when merging, so two people who re-ran the notebook do not conflict
 The .gitattributes file (committed) tells git which files use the filter. Everyone must run this script once after cloning.
 """
+
 import json
 import subprocess
 import sys
@@ -39,16 +40,22 @@ def verify() -> list[str]:
     problems = []
     for key, value in SETTINGS.items():
         if git("config", "--local", "--get", key) != value:
-            problems.append(f"git setting {key} is missing: run python3 scripts/setup_git.py")
+            problems.append(
+                f"git setting {key} is missing: run python3 scripts/setup_git.py"
+            )
     attributes = ROOT / ".gitattributes"
     if not attributes.exists() or "filter=nbclean" not in attributes.read_text():
         problems.append(".gitattributes does not assign the nbclean filter to *.ipynb")
     for notebook in git("ls-files", "*.ipynb").splitlines():
-        stored = subprocess.run(["git", "show", f":{notebook}"], cwd=ROOT, capture_output=True, text=True).stdout
+        stored = subprocess.run(
+            ["git", "show", f":{notebook}"], cwd=ROOT, capture_output=True, text=True
+        ).stdout
         try:
             if stored.strip() and not is_clean(stored):
-                problems.append(f"{notebook}: the copy stored in git still has outputs or machine metadata "
-                                f"(stage it again with: git add {notebook}, or git add --renormalize .)")
+                problems.append(
+                    f"{notebook}: the copy stored in git still has outputs or machine metadata "
+                    f"(stage it again with: git add {notebook}, or git add --renormalize .)"
+                )
         except json.JSONDecodeError:
             problems.append(f"{notebook}: not valid notebook JSON")
     return problems
@@ -57,7 +64,9 @@ def verify() -> list[str]:
 def main() -> int:
     if "--check" not in sys.argv:
         for key, value in SETTINGS.items():
-            subprocess.run(["git", "config", "--local", key, value], cwd=ROOT, check=True)
+            subprocess.run(
+                ["git", "config", "--local", key, value], cwd=ROOT, check=True
+            )
         print("Configured the notebook filter for this clone.")
     problems = verify()
     if problems:

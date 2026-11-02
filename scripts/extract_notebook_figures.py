@@ -4,6 +4,7 @@ Usage (from the project folder, after running the notebook so that its cells hav
     uv run python scripts/extract_notebook_figures.py
 A chart is found by the first words of the code cell that draws it, so adding or moving cells does not break the file names.
 """
+
 import base64
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ CHARTS: dict[str, str] = {
     "# Ages: where is the plausible block": "explore_ages.png",
     "# Visit frequency: is": "explore_visits.png",
     "# How we found the 999": "found_999.png",
-    "# Q1: does \"no end date\"": "q1_last_swipe.png",
+    '# Q1: does "no end date"': "q1_last_swipe.png",
     "# Q2/Q3: does days_since_last_visit": "q2_recency_agreement.png",
     "# Q4: why do so many members": "q4_start_month.png",
     "# Q: how many values are impossible": "value_rules_and_outliers.png",
@@ -47,8 +48,14 @@ def main() -> None:
         if cell["cell_type"] != "code":
             continue
         source = "".join(cell["source"])
-        name = next((file for start, file in CHARTS.items() if source.startswith(start)), None)
-        images = [out["data"]["image/png"] for out in cell.get("outputs", []) if "image/png" in out.get("data", {})]
+        name = next(
+            (file for start, file in CHARTS.items() if source.startswith(start)), None
+        )
+        images = [
+            out["data"]["image/png"]
+            for out in cell.get("outputs", [])
+            if "image/png" in out.get("data", {})
+        ]
         if name and images:
             (OUT / name).write_bytes(base64.b64decode(images[0]))
             found.add(name)

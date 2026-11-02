@@ -4,9 +4,11 @@ Usage (from the project folder, after running the notebook once):
     uv run python scripts/make_slide_figures.py
 Writes slides/figures/*.png. Every number on a slide comes from the notebook; these charts only redraw it.
 """
+
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,7 +19,14 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "slides" / "figures"
 BLUE, ORANGE, GREY = "#2F5D8C", "#D9822B", "#8C8C8C"
 TIERS = ["hot_desk", "flex", "dedicated_desk", "full_time", "private_office"]
-plt.rcParams.update({"font.size": 13, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 200})
+plt.rcParams.update(
+    {
+        "font.size": 13,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "figure.dpi": 200,
+    }
+)
 
 
 def clean_axes(ax: Axes) -> None:
@@ -42,9 +51,18 @@ def churn_by_tier(df: pd.DataFrame) -> None:
 def paying_but_absent(df: pd.DataFrame) -> None:
     """Median share of the plan used, active vs ended members, in the three premium tiers."""
     premium = ["dedicated_desk", "full_time", "private_office"]
-    median = df[df["plan_tier_clean"].isin(premium)].groupby(["plan_tier_clean", "is_active"])["utilization_ratio"].median().unstack().reindex(premium)
+    median = (
+        df[df["plan_tier_clean"].isin(premium)]
+        .groupby(["plan_tier_clean", "is_active"])["utilization_ratio"]
+        .median()
+        .unstack()
+        .reindex(premium)
+    )
     x = np.arange(len(premium))
-    left, active = median[False].to_numpy(dtype=float), median[True].to_numpy(dtype=float)
+    left, active = (
+        median[False].to_numpy(dtype=float),
+        median[True].to_numpy(dtype=float),
+    )
     fig, ax = plt.subplots(figsize=(6, 3.6))
     ax.bar(x - 0.2, left, 0.4, color=GREY, label="members who left")
     ax.bar(x + 0.2, active, 0.4, color=ORANGE, label="members still active")
@@ -65,9 +83,27 @@ def value_vs_use(df: pd.DataFrame) -> None:
     known = known[known["lifetime_value"] > 0]
     absent = known["paying_but_absent"]
     fig, ax = plt.subplots(figsize=(8.2, 3.8))
-    ax.scatter(known.loc[~absent, "lifetime_value"], known.loc[~absent, "utilization_ratio"].clip(upper=1.5), s=5, alpha=0.25, color=GREY, label="other members")
-    ax.scatter(known.loc[absent, "lifetime_value"], known.loc[absent, "utilization_ratio"].clip(upper=1.5), s=7, alpha=0.5, color=ORANGE, label="paying but absent")
-    ax.set(xscale="log", xlabel="lifetime value (log scale)", ylabel="share of the plan used")
+    ax.scatter(
+        known.loc[~absent, "lifetime_value"],
+        known.loc[~absent, "utilization_ratio"].clip(upper=1.5),
+        s=5,
+        alpha=0.25,
+        color=GREY,
+        label="other members",
+    )
+    ax.scatter(
+        known.loc[absent, "lifetime_value"],
+        known.loc[absent, "utilization_ratio"].clip(upper=1.5),
+        s=7,
+        alpha=0.5,
+        color=ORANGE,
+        label="paying but absent",
+    )
+    ax.set(
+        xscale="log",
+        xlabel="lifetime value (log scale)",
+        ylabel="share of the plan used",
+    )
     legend = ax.legend(frameon=False, fontsize=10, loc="upper left", markerscale=3)
     for handle in legend.legend_handles:
         if handle is not None:
@@ -83,7 +119,12 @@ def main() -> None:
     churn_by_tier(df)
     paying_but_absent(df)
     value_vs_use(df)
-    print("Wrote", ", ".join(sorted(p.name for p in OUT.glob("*.png"))), "to", OUT.relative_to(ROOT))
+    print(
+        "Wrote",
+        ", ".join(sorted(p.name for p in OUT.glob("*.png"))),
+        "to",
+        OUT.relative_to(ROOT),
+    )
 
 
 if __name__ == "__main__":
