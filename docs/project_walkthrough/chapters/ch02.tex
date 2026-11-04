@@ -1,0 +1,306 @@
+\chapter{The four quality checks plus a placeholder scan}
+\label{ch:two}
+
+This chapter covers notebook section 3 (cells 8 to 17). It turns the suspicions of chapter~\ref{ch:one} into checks. It applies the first, mechanical repairs: labels, number and date formats, and the 1970 placeholder. Rules for impossible values come in chapter~\ref{ch:three}.
+
+\section{Why ``four checks plus a placeholder scan''?}
+\begin{qbox}{Q2.1}
+What are the four checks and why is there a fifth?
+\end{qbox}
+
+\qpart{The idea in plain words}Bad values come from four places: (1) unusual but correct cases, (2) wrong measurements, (3) collection errors, and (4) the lack of a code for ``missing'', so someone typed 999 or 0 instead. The standard checks are missing values, wrong types, strange category labels and duplicates. The \emph{placeholder scan} covers the fourth cause. The standard checks miss it, because a placeholder looks like a normal number.
+
+A \emph{placeholder} (also called a \emph{sentinel}) is a made-up value that stands for ``we do not know''. Examples here: 999, 0, $-1$ and the date 1970-01-01.
+
+\qpart{How it works}There is no code in this cell. The duplicate check is placed at the end of section 4 on purpose. Copies of one member only look alike after labels and values have been cleaned (see Q5.3).
+
+\qpart{What we saw}Not applicable.
+
+\begin{tfig}{The order of the cleaning checks, with the count each one finds. Read left to right. Each box is a check, and the number under it says what it found. Duplicates come last because copies only match after cleaning.}
+\begin{tikzpicture}[node distance=0.35cm,every node/.style={font=\scriptsize}]
+  \node[gbox,text width=1.5cm] (raw) {raw file\\15,465 rows};
+  \node[box,text width=1.6cm,right=of raw] (m) {missing\\values};
+  \node[box,text width=1.6cm,right=of m] (t) {wrong\\types};
+  \node[box,text width=1.6cm,right=of t] (l) {strange\\labels};
+  \node[obox,text width=1.9cm,right=of l] (p) {placeholders and impossible values};
+  \node[box,text width=1.6cm,right=of p] (d) {duplicates};
+  \node[tbox,text width=1.5cm,right=of d] (c) {clean table\\15,109 rows};
+  \foreach \a/\b in {raw/m,m/t,t/l,l/p,p/d,d/c} \draw[arr] (\a) -- (\b);
+  \node[lab,below=0.15cm of m,text width=1.6cm] {7 columns, up to 8.4\%};
+  \node[lab,below=0.15cm of t,text width=1.6cm] {4 text columns};
+  \node[lab,below=0.15cm of l,text width=1.6cm] {107 labels to 27};
+  \node[lab,below=0.15cm of p,text width=1.9cm] {3,352 members (21.7\%)};
+  \node[lab,below=0.15cm of d,text width=1.6cm] {356 rows};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}A fixed order avoids doing a repair before the evidence for it is available.
+
+\qpart{Check that it worked}Not applicable.
+
+\section{Are there missing values, even hidden ones?}
+\begin{qbox}{Q2.2}
+Blank strings can hide NaNs, so look for them first. What does that mean?
+\end{qbox}
+
+\qpart{The idea in plain words}A missing value can be stored as an empty cell (pandas reads that as NaN). It can also be stored as a text like \texttt{" "}. The second kind is \emph{not} counted by \code{isna()}. So we first count text cells that are empty after trimming spaces.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{df.select_dtypes(include=["object","string"])} keeps only the text columns.
+  \item \code{.apply(lambda s: s.str.strip().eq(""))} runs on each column. \code{str.strip()} removes spaces at both ends. \code{.eq("")} is True where nothing is left. (A \code{lambda} is a tiny one-line function.)
+  \item \code{.sum()} counts the True values per column (True counts as 1). A second \code{.sum()} adds the columns.
+  \item \code{df.isna().sum()} counts real NaN per column. \code{missing[missing > 0]} keeps the columns that have any. \code{.assign(percent=...)} adds the percentage of the 15,465 rows.
+\end{itemize}
+
+\qpart{What we saw}Blank strings hiding a missing value: \textbf{0}.
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+column & missing & percent\\\midrule
+age & 558 & 3.6\\
+gender & 530 & 3.4\\
+country & 430 & 2.8\\
+plan\_tier & 105 & 0.7\\
+meeting\_room\_hours & 1,298 & 8.4\\
+guest\_passes\_issued & 1,271 & 8.2\\
+lifetime\_value & 1,040 & 6.7\\\bottomrule
+\end{tabular}
+\end{center}
+See Figure~\ref{fig:missing} for the before and after picture. After the repairs of chapter~\ref{ch:four}, \code{lifetime_value} goes from 6.7\% to 18.0\% missing: the repairs add gaps on purpose.
+
+\qpart{Why we decided so}No action yet. We first need to know that no gap hides as text, so the counts above are the full truth. The 0 means the only missing values are real NaN. An opposite result, for example 200 blanks, would have meant converting them to NaN before counting.
+
+\qpart{Check that it worked}The counts match \code{df.info()} in Q1.3 (for example $15{,}465 - 14{,}907 = 558$ for age).
+
+\begin{tfig}{\label{fig:missing}Hidden versus real gaps. A cell with a space looks filled to \texttt{isna()}. Stripping the spaces first reveals it. In this file the number of such hidden gaps is zero.}
+\begin{tikzpicture}
+  \foreach \i/\t/\c in {0/{38.0}/white,1/{}/lineg,2/{" "}/softorange,3/{Female}/white}{
+    \node[draw=blue,fill=\c,minimum width=1.6cm,minimum height=0.7cm,font=\footnotesize] at (\i*1.7,0) {\t};
+  }
+  \node[lab] at (1*1.7,-0.75) {real NaN\\\texttt{isna()} counts it};
+  \node[lab,text=orange] at (2*1.7,-0.75) {text blank\\\texttt{isna()} misses it};
+  \draw[arr,orange] (2*1.7,0.55) -- ++(0,0.5) node[above,font=\scriptsize,text=orange] {\texttt{s.str.strip().eq("")} finds it};
+\end{tikzpicture}
+\end{tfig}
+
+\section{Which text columns are really numbers or dates?}
+\begin{qbox}{Q2.3}
+How do we find wrong data types? What is that \code{.str.replace(r"\d", "9")} doing?
+\end{qbox}
+
+\qpart{The idea in plain words}Instead of reading 15,000 values by eye, we reduce each value to its \emph{shape}. Every digit becomes \texttt{9}, and every run of letters becomes \texttt{a}. Then \texttt{1,234.50} and \texttt{99.00} show as a handful of shapes, and we count the shapes.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{df[c].dropna().astype(str)} makes the column text and removes NaN.
+  \item \code{.str.replace(r"\d", "9", regex=True)} replaces each digit by 9. The pattern \code{\d} means ``a digit''. The \code{r} before the quote means ``raw string'': the backslash is passed on unchanged.
+  \item \code{.str.replace(r"[A-Za-z]+", "a", regex=True)} replaces each run of letters by \texttt{a}.
+  \item \code{.value_counts().head(3).to_dict()} counts each shape and keeps the three most common.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}ll@{}}\toprule
+column & most common shapes (count)\\\midrule
+lifetime\_value & \texttt{9999.99} 4,550; \texttt{999.99} 4,418; \texttt{9} 1,725\\
+membership\_start & \texttt{9999-99-99} 14,826; \texttt{99/99/9999} 639\\
+membership\_end & \texttt{9999-99-99} 15,002; \texttt{99/99/9999} 463\\
+last\_badge\_swipe & \texttt{9999-99-99} 14,826; \texttt{99/99/9999} 639\\\bottomrule
+\end{tabular}
+\end{center}
+The flag \code{uses_print} has values \code{[0, 1]}, another flag has \code{[False, True]}.
+
+\fig{M03_shapes.png}{1.0}{The five most common value shapes in four text columns (redrawn from the CSV). Each panel is one column. A long bar means many rows have that shape. Two shapes for one date column means two date formats. The shapes \texttt{9999.99} and \texttt{999.99} are numbers stored as text, and the shape \texttt{9} is the single digit 0. Rarer shapes with a euro sign or a comma are not in the notebook's top 3.}
+
+\qpart{What it means}\code{lifetime_value} is stored as text. The shape \texttt{9} (no decimals) has 1,725 rows: that single digit is the value \texttt{0} (cell 6 shows top value \texttt{0}, freq 1,725). The dates come in two formats: year first with dashes, and day first with slashes. Only the top 3 shapes are printed, so the euro signs and commas (rarer shapes) are not visible here. They are counted in Q2.6.
+
+\qpart{Why we decided so}Detect with a systematic scan, then repair in Q2.6 and Q2.7. A date column in two formats cannot be parsed by one rule safely (see Q2.7).
+
+\qpart{Check that it worked}After parsing, 0 dates are unparsed (Q2.7).
+
+\section{Do category columns contain several spellings of one thing?}
+\begin{qbox}{Q2.4}
+Why list every label?
+\end{qbox}
+
+\qpart{The idea in plain words}A category with 12 spellings of 3 genders would become 12 groups in a one-hot encoding. (\emph{One-hot encoding} gives each label its own 0/1 column.) Tiny groups that only differ by a spelling would silently be treated as different people.
+
+\qpart{How it works}\code{df[col].value_counts(dropna=False)} counts each distinct label. \code{dropna=False} also counts NaN. \code{.to_dict()} prints it as a dictionary. \code{.nunique()} counts distinct labels.
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}lrY@{}}\toprule
+column & labels & examples of variants (count)\\\midrule
+gender & 12 (+ NaN 530) & \texttt{Female} 7,414, \texttt{female} 169, \texttt{F} 143, \texttt{" Female"} 141 (leading space), \texttt{Male} 6,172, \texttt{M} 138, \texttt{Other} 465, \texttt{O} 8\\
+plan\_tier & 19 (+ NaN 105) & \texttt{flex} 5,182, \texttt{Flex} 138, \texttt{FLEX} 133; \texttt{hot\_desk} 4,974, \texttt{Hot Desk} 80, \texttt{hotdesk} 79\\
+country & 33 (+ NaN 430) & \texttt{Portugal} 9,959, \texttt{"portugal "} 155, \texttt{Portucal} 142, \texttt{PT} 130, \texttt{portugal} 122\\
+industry & 43 & \texttt{Information Technology} 3,322, \texttt{IT} 53, \texttt{Tech} 40, \texttt{INFORMATION TECHNOLOGY} 54\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\qpart{Why we decided so}We list rather than guess. The full list is how we found typos like \texttt{Portucal} and \texttt{Espana}. Merging is decided in Q2.5.
+
+\qpart{Check that it worked}After Q2.5 the labels drop to 3, 5, 8 and 11.
+
+\section{Decision 1: how do we merge the variants?}
+\begin{qbox}{Q2.5}
+Why a mapping and not dropping the odd rows? What does \code{norm()} do? What are \code{tier_map} and \code{canon}?
+\end{qbox}
+
+\qpart{The idea in plain words}Each leftover spelling is a code, a typo or a synonym of exactly one big category. So the right action is to \emph{translate} it, not to delete the member. There are two steps: (1) mechanically ignore case, spaces and punctuation; (2) by hand, map the few real synonyms (\texttt{PT}, \texttt{Holland}, \texttt{IT}).
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{tier_order} lists the tiers from cheapest to most premium (the order of the data dictionary): hot\_desk, flex, dedicated\_desk, full\_time, private\_office.
+  \item \code{norm(s)} is \code{s.str.lower().str.replace(r"[^a-z0-9]", "", regex=True)}. It lowercases and deletes every character that is not a letter or digit. \texttt{Hot Desk}, \texttt{HOT\_DESK} and \texttt{hotdesk} all become \texttt{hotdesk}. The pattern \code{[^a-z0-9]} means ``anything but a to z or 0 to 9''.
+  \item \code{gender_map} strips spaces, lowercases, and then calls \code{.map(dict)}. \code{.map} looks each value up in the dictionary. A value that is not a key becomes NaN. NaN stays NaN.
+  \item \code{tier_map} is built with a dictionary comprehension so each tier accepts three spellings: \texttt{hot\_desk}, \texttt{hotdesk} and \texttt{hot desk}.
+  \item For country and industry, \code{synonyms[col]} holds the hand-made codes (\texttt{pt}, \texttt{uk}, \texttt{gb}, \texttt{de}, \texttt{deutschland}, \texttt{holland}, \texttt{it}, \texttt{tech}, \dots). For everything else, \code{canon} is built with \code{groupby(norm(s))}. It keeps the most common original spelling of each normalised label (\code{value_counts().index[0]}). So \texttt{"portugal "} and \texttt{PORTUGAL} become the most common spelling, \texttt{Portugal}.
+  \item \code{k.map(synonyms).fillna(k.map(canon))} means ``use the hand mapping if there is one, otherwise the most common spelling''.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrrr@{}}\toprule
+column & labels before & categories after & labels left untranslated\\\midrule
+gender & 12 & 3 & 0\\
+plan\_tier & 19 & 5 & 0\\
+country & 33 & 8 & 0\\
+industry & 43 & 11 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+The last column counts members whose raw label was present but whose clean label is NaN: \code{(df[c].notna() & df[f"{c}_clean"].isna()).sum()}. It would be non-zero if a variant were missing from a map.
+
+\fig{M04_labels.png}{1.0}{Raw labels (grey, log axis) against clean categories (blue). Country on the left, plan tier on the right. Each bar is one spelling and the number is its member count. A long grey tail of tiny bars means one real category is hiding under many spellings. The blue panels show what remains after the maps: 8 countries and 5 tiers. Redrawn from the CSV.}
+
+\begin{tfig}{Many spellings flow into one category. Three of the 19 tier spellings are shown. After \texttt{norm()} (lowercase, no spaces or punctuation) they are identical, and the tier map finishes the job.}
+\begin{tikzpicture}
+  \foreach \i/\t in {0/{Flex},1/{FLEX},2/{flex }}{ \node[gbox,minimum width=1.8cm] (s\i) at (0,-\i*0.9) {\texttt{\t}}; }
+  \node[box,minimum width=2.4cm] (n) at (3.6,-0.9) {\texttt{norm()}\\ignore case, spaces};
+  \node[tbox,minimum width=2cm] (f) at (7.3,-0.9) {\texttt{flex}};
+  \foreach \i in {0,1,2}{ \draw[arr] (s\i) -- (n); }
+  \draw[arr] (n) -- (f);
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}Alternatives: drop the rows with variants (this loses thousands of members for no reason), or keep the variants (a tier-based group silently loses members). The opposite choice would be justified if a variant carried meaning. For example, \texttt{Other (Europe)} is kept as its own category on purpose. A missing gender or country becomes \texttt{Unknown} later (cell 23, Q4.8), because ``unknown'' is itself a group we can describe. A missing \code{plan_tier_clean} stays missing (0.7\%).
+
+\qpart{Check that it worked}The ``0 labels left untranslated'' column is the check, as the notebook text says.
+
+\section{Decision 2a: how do we turn \texorpdfstring{\texttt{lifetime\_value}}{lifetime\_value} text into a number?}
+\begin{qbox}{Q2.6}
+Why strip the euro sign and the comma?
+\end{qbox}
+
+\qpart{The idea in plain words}Text like \texttt{€1,234.50} cannot be added or averaged. We delete the euro sign, the comma and spaces, and ask pandas to read the rest as a number.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{s.str.contains("€")} and \code{s.str.contains(",")} count the entries with each mark.
+  \item \code{df["lifetime_value"].str.replace("[€,\\s]", "", regex=True)} deletes any of: euro sign, comma, whitespace.
+  \item \code{pd.to_numeric(..., errors="coerce")} converts to numbers. Text that cannot be parsed becomes NaN instead of raising an error. We then check that nothing was lost this way.
+\end{itemize}
+
+\qpart{What we saw}With euro sign: 291. With thousands comma: 110. Converted: 14,425 of 14,425 non-missing values.
+
+\begin{tfig}{Three spellings of the same kind of amount. The strings go through ``delete euro sign, comma and spaces'' and become plain numbers. 291 entries had a euro sign and 110 had a comma.}
+\begin{tikzpicture}
+  \foreach \i/\t in {0/{4477.97},1/{€4,477.97},2/{4,477.97}}{ \node[gbox,minimum width=2.4cm] (a\i) at (0,-\i*0.9) {\texttt{\t}}; }
+  \node[box,minimum width=3.6cm] (m) at (4.6,-0.9) {delete \texttt{€}, \texttt{,} and spaces};
+  \node[tbox,minimum width=2.4cm] (r) at (9,-0.9) {4477.97};
+  \foreach \i in {0,1,2}{ \draw[arr] (a\i) -- (m); }
+  \draw[arr] (m) -- (r);
+  \node[lab,text=orange] at (0,-2.5) {291 had a \texttt{€}, 110 had a comma};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}The count equals the number of non-missing text entries, so \code{errors="coerce"} swallowed nothing. If fewer had converted, the leftovers would have been a new kind of garbage to inspect.
+
+\qpart{Check that it worked}14,425 of 14,425.
+
+\section{Decision 2b: why do we parse dates with two explicit formats?}
+\begin{qbox}{Q2.7}
+Why not just \code{pd.to_datetime(format="mixed", dayfirst=True)}?
+\end{qbox}
+
+\qpart{The idea in plain words}The file mixes \texttt{2021-08-01} (year-month-day) and \texttt{03/06/2022} (day/month/year). In pandas 3 the shortcut \code{format="mixed", dayfirst=True} also reads the ISO dates day-first. Then 2021-08-01 becomes 2021-01-08 (1 August turned into 8 January). The error would silently change tenure and recency. So we decide the format per value.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{s.str.match(r"^\d{4}-\d{2}-\d{2}$")} is True when the whole text is four digits, a dash, two digits, a dash, two digits. (\code{^} is the start, \code{$} the end, \code{\d{4}} exactly four digits.) That marks the ISO dates.
+  \item \code{out = pd.Series(pd.NaT, ...)}. \emph{NaT} (``not a time'') is the missing value for dates, like NaN for numbers.
+  \item \code{out[is_iso] = pd.to_datetime(s[is_iso], format="%Y-%m-%d")} and \code{out[~is_iso] = pd.to_datetime(s[~is_iso], format="%d/%m/%Y")}. The \code{~} flips True and False. Explicit formats leave no room for guessing.
+  \item \code{naive} runs the shortcut on purpose. \code{(naive[c] != parsed).sum()} counts how many dates the shortcut gets wrong.
+  \item \code{df["uses_print"].astype(bool)} turns 0/1 into False/True like the sibling flags.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+column & dates the shortcut misreads & unparsed by explicit parser\\\midrule
+membership\_start & 5,252 & 0\\
+membership\_end & 3,940 & 0\\
+last\_badge\_swipe & 4,607 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tfig}{The day-month trap. The same text \texttt{2021-08-01} is read by two parsers. The shortcut (\texttt{mixed} plus \texttt{dayfirst}) swaps day and month and gives 8 January. The explicit format keeps 1 August.}
+\begin{tikzpicture}
+  \node[gbox,minimum width=2.6cm] (s) at (0,0) {\texttt{2021-08-01}};
+  \node[box,minimum width=3.6cm,fill=softplum,draw=red] (a) at (5,0.9) {\texttt{mixed + dayfirst}};
+  \node[box,minimum width=3.6cm,fill=softteal,draw=teal] (b) at (5,-0.9) {\texttt{format="\%Y-\%m-\%d"}};
+  \node[box,minimum width=2.6cm,draw=red] (ra) at (10,0.9) {2021-01-08\\\textcolor{red}{wrong}};
+  \node[box,minimum width=2.6cm,draw=teal] (rb) at (10,-0.9) {2021-08-01\\\textcolor{teal}{right}};
+  \draw[arr] (s) -- (a); \draw[arr] (s) -- (b); \draw[arr,red] (a) -- (ra); \draw[arr,teal] (b) -- (rb);
+\end{tikzpicture}
+\end{tfig}
+
+\fig{M05_dates.png}{0.6}{How many dates the shortcut gets wrong in each column (redrawn from the CSV with the same comparison as the notebook). Each bar is a count of rows, so taller means more damage. The explicit two-format parser leaves 0 unparsed in all three columns.}
+
+\qpart{Why we decided so}The evidence is the comparison of both parsers. Thousands of dates differ, so the shortcut is unsafe on this pandas version. The opposite choice would be justified on pandas 2, where the mixed parser did not flip ISO dates. Not every date flips (the day and month are equal for 1 January, or the day is above 12 so it cannot be a month), so the count is smaller than the number of ISO dates.
+
+\qpart{Check that it worked}``explicit parser leaves 0 unparsed'' for all three columns.
+
+\section{Decision 3: what does 1970-01-01 mean, and what are \texorpdfstring{\texttt{snapshot\_date}}{snapshot\_date} and \texorpdfstring{\texttt{is\_active}}{is\_active}?}
+\begin{qbox}{Q2.8}
+Why is the end date 1970-01-01 a placeholder and not a real date? What is \code{is_active}?
+\end{qbox}
+
+\qpart{The idea in plain words}1970-01-01 is the ``zero'' of computer time (the Unix epoch). A coworking space did not exist then. The value appears in 3,956 rows, which is far too common to be real. If we used it as a date, tenure would be about minus 50 years. It most likely means ``no end date yet'', so those members are still members. We test that guess with the swipe dates. If it means ``still here'', their last swipe should be close to the extract date, unlike members with a real end date.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{snapshot_date = df["membership_end"].max()}: the latest end date in the file is taken as the date of the extract (the ``today'' of the data). The 1970 placeholder can never be the maximum because it is the earliest possible date. Result: 2024-01-01.
+  \item \code{df["is_active"] = df["membership_end"].dt.year == 1970}: True when the end date is the placeholder. \code{.dt.year} takes the year part of a date column.
+  \item \code{df.loc[df["is_active"], "membership_end"] = pd.NaT}: replace the placeholder by a proper missing date. \code{.loc[rows, column] = value} writes into the selected rows of that column.
+  \item \code{days_to_extract = (snapshot_date - df["last_badge_swipe"]).dt.days}: the days from the last swipe to the extract.
+  \item \code{groupby(is_active).agg(median=..., share_within_90_days=lambda x: x.between(0, 90).mean())}: for each group, the median days and the share of members whose last swipe is within 90 days. \code{.between(0,90)} gives True or False, and the \code{.mean()} of True/False is a share.
+\end{itemize}
+
+\qpart{What we saw}Extract date 2024-01-01. Members with the placeholder: 3,956 (25.6\%).
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+is\_active & median days since last swipe & share within 90 days\\\midrule
+False (has a real end date) & 351.0 & 0.15\\
+True (placeholder end date) & 19.0 & 0.61\\\bottomrule
+\end{tabular}
+\end{center}
+Members with the placeholder swiped a median of 19 days before the extract, and 61\% within 90 days. Members with a real end date swiped a median of 351 days before the extract (they left long ago). Only 15\% were within 90 days. So the placeholder behaves like ``still here'', as guessed. The name \code{is_active} means ``has no end date'', \emph{not} ``is engaged'' (see Q9.6: 847 of 3,875 of them have not swiped for 180+ days).
+
+\begin{tfig}{Two places on the time axis. The 1970 placeholder sits half a century to the left of every real date, so it can never be a true end date. Real dates live between 2021 and 2024. The axis is broken between 1970 and 2021.}
+\begin{tikzpicture}
+  \draw[thick,muted] (0,0) -- (3,0); \draw[thick,muted] (5.4,0) -- (13,0);
+  \draw[thick,muted] (3.15,-0.18) -- (3.35,0.18); \draw[thick,muted] (3.35,-0.18) -- (3.55,0.18);
+  \node[circle,fill=greyc,inner sep=3pt] at (0.6,0) {};
+  \node[lab] at (0.6,-0.7) {1970-01-01\\placeholder = ``no end date''};
+  \foreach \x/\y in {6/2021,8.5/2022,11/2023,13/2024}{\draw[thick] (\x,-0.12) -- (\x,0.12); \node[font=\scriptsize] at (\x,0.4) {\y};}
+  \draw[decorate,decoration={brace,amplitude=5pt},draw=teal,thick] (6,-0.35) -- (13,-0.35) node[midway,below=6pt,font=\scriptsize,text=teal] {real dates};
+  \node[font=\scriptsize,text=orange] at (13,-1.3) {snapshot\_date = 2024-01-01};
+\end{tikzpicture}
+\end{tfig}
+
+\fig{M06_timeline.png}{1.0}{Left: 60 random members drawn as lines from start date to end date (orange lines have no end date, so they run to the dashed snapshot line). Read the left end as ``joined'' and the right end as ``left, or still here''. Right: days from the last swipe to the extract. Orange (no end date) piles up near 0, so those members swiped recently. Blue (real end date) spreads out to 1,000 days. Redrawn from the CSV with the notebook's cleaning.}
+
+\qpart{Why we decided so}Alternatives: keep 1970 (tenure of minus 50 years and wrecked distances), delete those rows (we would lose a quarter of the members, the current ones), or guess an end date (unsupported). A flag keeps the information. The opposite choice: if the swipes of the ``no end date'' members were as old as those of ended members, the placeholder would mean ``unknown'', not ``active''.
+
+\qpart{Check that it worked}The table above. Also \code{rules["membership_end < membership_start"]} (chapter~\ref{ch:three}) can only work correctly because the 1970 values are now NaT.

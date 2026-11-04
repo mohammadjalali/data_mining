@@ -1,0 +1,155 @@
+\chapter{Business goal, loading the file, first look}
+\label{ch:one}
+
+This chapter covers notebook sections 1 and 2 (cells 0 to 7). We start with why the project exists. Then we load the file and take a first look at it, before any chart or repair.
+
+\section{What are we even trying to do?}
+\begin{qbox}{Q1.1}
+Why do we clean and explore at all? What is the business goal?
+\end{qbox}
+
+\qpart{The idea in plain words}ACDC rents desks and offices. It wants to know which kinds of members it has. With that knowledge it can decide whom to market to, how to set prices, and whom to try to keep. To find the kinds of members we will group them. Grouping similar things is called \emph{clustering}. We look at the members from three views:
+\begin{itemize}
+  \item \textbf{Value}: what a member is worth (\code{lifetime_value}, tier, renewals).
+  \item \textbf{Behaviour}: how the space is used (visits, utilization, add-ons).
+  \item \textbf{Lifecycle}: where the member is in their time with ACDC (tenure, active or ended, recency).
+\end{itemize}
+This notebook is Deliverable 1. It does \emph{not} cluster. It asks two questions only: is the data fit for clustering, and what does it already tell us?
+
+\begin{tfig}{The three views of a member. Each circle lists example variables. Where the circles overlap, the views are combined. In Deliverable 2 the three views are merged into one final segmentation (the middle).}
+\begin{tikzpicture}
+  \begin{scope}[blend mode=normal]
+  \fill[blue,opacity=0.22] (0,0) circle (1.9);
+  \fill[orange,opacity=0.22] (3,0) circle (1.9);
+  \fill[teal,opacity=0.22] (1.5,-2.5) circle (1.9);
+  \draw[blue,thick] (0,0) circle (1.9);
+  \draw[orange,thick] (3,0) circle (1.9);
+  \draw[teal,thick] (1.5,-2.5) circle (1.9);
+  \end{scope}
+  \node[font=\bfseries,text=blue] at (-1.0,1.2) {Value};
+  \node[lab] at (-1.0,0.2) {lifetime\_value\\tier\\n\_renewals};
+  \node[font=\bfseries,text=orange] at (4.0,1.2) {Behaviour};
+  \node[lab] at (4.0,0.2) {total\_visits\\utilization\\addon\_breadth};
+  \node[font=\bfseries,text=teal] at (1.5,-3.0) {Lifecycle};
+  \node[lab] at (1.5,-3.65) {tenure\_days\\is\_active\\recency\_days};
+  \node[box,fill=white,inner sep=3pt] at (1.5,-0.9) {final\\segmentation};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{How it works}Nothing is computed here. The table in cell 0 of the notebook only maps each question to the sections that answer it. For example, ``Will distances behave?'' is answered in section 11.
+
+\qpart{What we saw}Not applicable (text only).
+
+\qpart{Why we decided so}The guide (section 2) asks for several perspectives that are merged at the end. Fixing the three views early tells us later which variables belong to which view.
+
+\qpart{Check that it worked}Not applicable.
+
+\section{Why do we keep an untouched copy \texorpdfstring{\texttt{df\_original}}{df\_original}?}
+\begin{qbox}{Q1.2}
+The notebook does \code{df_original = df.copy()} right after loading. Why? And why \code{sep=';'}?
+\end{qbox}
+
+\qpart{The idea in plain words}Later we will write sentences like ``this fix changed 1,743 values''. To say that, we need something to compare with. If we overwrite the table, the evidence is gone. The copy is our ``before'' photo.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{pd.read_csv("../data/acdc_members.csv", sep=";")} reads the file into a table (a \emph{DataFrame}, called \code{df}). The file uses semicolons, not commas, between columns. If we forgot \code{sep=";"}, everything would land in one column.
+  \item \code{df.copy()} makes an independent copy. Without \code{.copy()} both names would point to the \emph{same} table, and changing \code{df} would also change \code{df_original}.
+  \item \code{sns.set_theme(...)} only sets the chart style (white background, no grid, no frame). It is the project's chart rule, not an analysis.
+  \item \code{pd.set_option("display.max_columns", 100)} only lets pandas print all 31 columns.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+item & value\\\midrule
+shape & (15465, 31)\\
+first member & CW000001, age 38.0, Female, IT, Portugal, plan\_tier \texttt{flex}, plan\_days\_per\_week 3\\\bottomrule
+\end{tabularx}
+\end{center}
+The first rows already show messy things: country \texttt{DE} for member 3, plan tier \texttt{HOT\_DESK} for member 2, \code{membership_end} 1970-01-01 for members 2 and 3, and \code{days_since_last_visit} $-17$ for member 1.
+
+\begin{tfig}{Why we keep a copy. The file is read once. One copy is frozen (\texttt{df\_original}). The other is repaired step by step (\texttt{df}). Every ``before versus after'' count compares the two.}
+\begin{tikzpicture}
+  \node[gbox,minimum width=2.6cm] (csv) at (0,0) {CSV file\\15,465 rows};
+  \node[box,minimum width=3.4cm] (o) at (5,1.1) {\texttt{df\_original}\\(frozen, never changed)};
+  \node[obox,minimum width=3.4cm] (d) at (5,-1.1) {\texttt{df}\\(we repair this)};
+  \node[tbox,minimum width=3cm] (c) at (10.3,0) {before versus\\after counts};
+  \draw[arr] (csv) -- (o); \draw[arr] (csv) -- (d);
+  \draw[arr,dashed] (o) -- (c); \draw[arr,dashed] (d) -- (c);
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}One alternative is to re-read the CSV whenever we need the original. That also works. A copy in memory is faster and cannot be changed by mistake. It is used later in the before/after chart (cell 26) and in the duplicate check (cell 30).
+
+\qpart{Check that it worked}The 15,465 rows in the shape are the baseline. The final line ``15,465 $\rightarrow$ 15,109'' (chapter~\ref{ch:five}) is measured against it.
+
+\section{What does \texorpdfstring{\texttt{df.info()}}{df.info()} tell us before any chart?}
+\begin{qbox}{Q1.3}
+What are the non-null counts and the dtypes for?
+\end{qbox}
+
+\qpart{The idea in plain words}\code{info()} shows, for each column, how many values are present and which type pandas guessed. A type that does not fit the meaning is a warning sign. A date stored as text cannot be subtracted. A number stored as text cannot be averaged.
+
+\qpart{How it works}\code{df.info()} prints one line per column. ``Non-Null Count'' is the number of cells that are not \emph{NaN}. NaN means ``not a number'' and is how pandas marks a missing value. \texttt{str} is how pandas 3 labels text columns.
+
+\qpart{What we saw}Selected rows of the output:
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}Xrll@{}}\toprule
+column & non-null of 15,465 & dtype & what it means\\\midrule
+age & 14,907 & float64 & 558 missing\\
+gender & 14,935 & str & 530 missing\\
+country & 15,035 & str & 430 missing\\
+plan\_tier & 15,360 & str & 105 missing\\
+membership\_start, \_end, last\_badge\_swipe & 15,465 & str & dates stored as text\\
+meeting\_room\_hours & 14,167 & float64 & 1,298 missing\\
+guest\_passes\_issued & 14,194 & float64 & 1,271 missing\\
+lifetime\_value & 14,425 & str & 1,040 missing and stored as text\\
+uses\_print & 15,465 & int64 & other flags are bool\\\bottomrule
+\end{tabularx}
+\end{center}
+Overall there are 9 bool, 6 float64, 7 int64 and 9 str columns.
+
+\fig{M01_missing.png}{0.95}{Share of members with a gap, per column. Left: the raw file. Right: after the repairs of chapter~\ref{ch:four}. Read each bar as ``out of 100 members, this many have no value''. The right panel is longer on purpose for \texttt{lifetime\_value} (6.7\% to 18.0\%): the repairs turn impossible values into gaps instead of keeping them. Redrawn from the CSV.}
+
+\qpart{Why we decided so}Nothing is changed here. It only produces suspicions that chapters~\ref{ch:two} and~\ref{ch:three} test with checks.
+
+\qpart{Check that it worked}Not applicable. The suspicions are confirmed in Q2.2 (missing counts) and Q2.3 (text shapes).
+
+\section{What do the minimum and maximum in \texorpdfstring{\texttt{describe()}}{describe()} reveal?}
+\begin{qbox}{Q1.4}
+The notebook says ``already visible in describe and info, before any chart''. What exactly is visible?
+\end{qbox}
+
+\qpart{The idea in plain words}For a count or an amount, a negative minimum or a huge maximum cannot be real. \code{describe()} gives count, mean, standard deviation, minimum, quartiles and maximum per column. So impossible values jump out.
+
+\qpart{How it works}\code{df.describe().T.round(1)} summarises the numeric columns. The \code{.T} turns the table sideways so each variable is one row. The second call, \code{select_dtypes(include=["object","string"]).describe().T}, summarises the text columns: count, number of unique values, the most frequent value (\code{top}) and how often it appears (\code{freq}).
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}lrrrrY@{}}\toprule
+variable & min & median & mean & max & why it is suspicious\\\midrule
+age & 1.0 & 34.0 & 34.9 & 149.0 & a 1-year-old, a 149-year-old\\
+n\_colleagues\_on\_account & $-1.0$ & 0.0 & 0.5 & 9.0 & $-1$ is not a count\\
+plan\_days\_per\_week & 0.0 & 3.0 & 3.4 & 9.0 & 0 and 9 days per week\\
+days\_since\_last\_visit & $-956.0$ & 13.0 & 117.1 & 1212.0 & negative days\\
+total\_visits & $-112.0$ & 34 & 110.4 & 6530.0 & negative visits\\
+meeting\_room\_hours & $-56.6$ & 0.0 & 33.1 & 41220.0 & median 0, mean 33, one value above 41,000\\
+event\_space\_hours & $-13.5$ & 0.0 & 5.1 & 602.8 & negative hours\\
+guest\_passes\_issued & $-24.0$ & 0.0 & 6.2 & 589.0 & negative passes\\
+n\_renewals & $-3.0$ & 0.0 & 1.0 & 6.0 & negative renewals\\\bottomrule
+\end{tabularx}
+\end{center}
+For the text columns: \code{member_id} has 15,465 values but only 15,450 unique (top \texttt{CW015101}, freq 2). The top \code{lifetime_value} is \texttt{0} with freq 1,725 (as text). The top \code{membership_end} is \texttt{1970-01-01} with freq 3,956. \code{gender} has 12 unique labels, \code{plan_tier} 19, \code{country} 33 and \code{industry} 43.
+
+The quartiles of \code{total_visits} are 8, 34 and 132. The mean of 110.4 is more than three times the median: the data is skewed to the right (a few huge values).
+
+\fig{M02_minmax.png}{0.95}{Min, median and max for nine variables. Each row is one variable. The grey line runs from the smallest to the largest value, the blue dot is the median, the red dots are the extremes, and the light band is the range that is possible (for example age 16 to 100). A red dot outside the band is an impossible value. The axis is ``symlog'': straight near zero and logarithmic far away, so huge and tiny values fit on one axis. Redrawn from the CSV.}
+
+\qpart{Why we decided so}The notebook writes each suspicion into the text of cell 7 and then tests it with a rule in section 4. ``Odd'' is not yet ``wrong''. Example: 41,220 meeting room hours is judged wrong only because $41{,}220 / 24 = 1{,}718$ days, nearly five years of non-stop booking, which is longer than the 3-year file. That reasoning is tested for every member in Q3.1.
+
+\qpart{Check that it worked}Not applicable here. The follow-up checks are in chapters~\ref{ch:two} and~\ref{ch:three}.
+
+\begin{keyidea}
+\code{uses_print} is stored as 0/1 while the other flags are True/False. This is harmless. It is repaired in Q2.7 with \code{.astype(bool)}.
+\end{keyidea}

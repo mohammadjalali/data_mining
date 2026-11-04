@@ -1,0 +1,204 @@
+\chapter{Duplicates: repeated ids and the same member under another id}
+\label{ch:five}
+
+This chapter covers the last part of notebook section 4 (cells 30 to 32). Why duplicates matter: a copied member counts twice in every mean and every cluster. Copies of one member sit close together, so a distance-based method may build a tiny cluster from them.
+
+The short answer first: \textbf{15,465 rows become 15,109}. We drop 356 rows: 16 that repeat an id, plus 340 that carry another id. (The number 16 needs a footnote, see Q5.6.)
+
+\section{Is a repeated \texorpdfstring{\texttt{member\_id}}{member\_id} an error?}
+\begin{qbox}{Q5.1}
+``Check 4: duplicates. \code{member_id} is the entity key, so first test a repeated key.'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}\code{member_id} is like a student number. Two rows with the same number should be the same person. But a repeated number is not automatically an error. It could be a legitimate second record (a renewal, a re-join, a plan change) with different values. So we ask whether the rows that share an id are identical in every other column.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{df["member_id"].duplicated(keep=False)}: \code{duplicated} is True for a row whose value has already appeared. With \code{keep=False} it marks \emph{all} rows of a repeated group, including the first, so we count every row involved. (\code{keep="first"} would mark only the later copies, \code{keep="last"} only the earlier ones.)
+  \item \code{df.duplicated(keep=False)} does the same, but for the whole row (all columns equal).
+  \item \code{df.index[df["member_id"].duplicated()].min()} and \code{.max()}: \code{duplicated()} with the default \code{keep="first"} marks the later copies. The code prints the first and last position (row number) of those.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lr@{}}\toprule
+test & result\\\midrule
+rows sharing a member\_id & 30\\
+rows identical in every column & 30\\
+positions of the repeated rows (first, last, of 15,465) & 15,450 to 15,464\\
+rows sharing a member\_id that are NOT identical copies & 0\\\bottomrule
+\end{tabular}
+\end{center}
+Our own check on the raw file: 15 ids repeat once each (15 pairs), and all 15 later copies sit at rows 15,450 to 15,464, the last 15 rows of the file.
+
+\fig{M16_positions.png}{0.95}{Where the repeated ids sit in the file (redrawn from the CSV). Top: all 15,465 rows as thin lines, with the repeated ones in red. They are all at the far right. Bottom: a zoom on the last 115 rows. The 15 red lines are the last 15 rows.}
+
+\qpart{What it means}Every repeated id is an exact copy, and all copies sit at the very end of the file. That looks like a batch appended twice by the export. If the values had differed, we would have kept both rows and investigated.
+
+\qpart{Why we decided so}Evidence: identical in all columns plus position at the end. The opposite choice: different dates or visit counts between rows with the same id would mean a real second record (renewal, re-join).
+
+\qpart{Check that it worked}After the drop: \code{member_id.is_unique} is asserted (Q5.6).
+
+\section{Can the same member appear under two different ids?}
+\begin{qbox}{Q5.2}
+``Then the same member under another id. Done here, after the cleaning, because the copies carry other spellings and other bad values than their originals.''
+\end{qbox}
+
+\qpart{The idea in plain words}Instead of comparing ids, ignore the id and compare everything else. If two members match in all other columns (same dates, age, exact lifetime value, same visits), a coincidence is not credible. But a copy may not look identical in the raw file. It can have \texttt{Flex} where the original has \texttt{flex}, or a bad value that we have since cleaned. So we compare \emph{after} the cleaning, using the clean labels and repaired values.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{raw_labels = [gender, plan_tier, country, industry]}. These are replaced by their \code{_clean} versions, so we exclude the raw ones.
+  \item \code{other_cols = [every column except raw_labels and member_id]}: 36 columns, including the derived ones (\code{recency_days}, \code{tenure_days}, flags).
+  \item \code{id_num = df["member_id"].str[2:].astype(int)}: \code{str[2:]} drops the first two letters (\texttt{CW000123} becomes \texttt{000123}), and \code{astype(int)} makes 123.
+  \item \code{twin = df.duplicated(subset=other_cols, keep=False)}: True for every row that has an identical partner in these 36 columns.
+  \item \code{group = df[twin].groupby(other_cols, dropna=False).ngroup()}: gives each set of identical rows a group number. \code{ngroup()} numbers the groups. \code{dropna=False} keeps rows with NaN in the key (otherwise they would be ignored, and NaN would never match).
+\end{itemize}
+
+\qpart{What we saw}Rows identical to another row in all 36 other columns: 701, in 345 groups (group sizes: 335 pairs, 9 triples, 1 group of 4). So $701 - 345 = 356$ extra copies, matching the later number.
+
+\begin{tfig}{Two table rows that match in every column except the id. Green ticks mean ``same'', the red cross means ``different''. Matching in 36 columns including exact money amounts is not a coincidence. The two ids are an example, not real records.}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \foreach \c/\h in {0/member\_id,2.2/age,3.7/tier,5.5/start,7.3/visits,9.2/lifetime\_value,11.6/\dots}{ \node[font=\scriptsize\bfseries,text=muted] at (\c+0.6,1.2) {\h}; }
+  \foreach \r/\y/\id in {1/0.5/CW000123,2/-0.2/CW015234}{
+    \node[draw=lineg,minimum width=2cm] at (0.6,\y) {\id};
+    \foreach \c in {2.2,3.7,5.5,7.3,9.2,11.6}{ \node[draw=lineg,minimum width=1.2cm] at (\c+0.6,\y) {\phantom{x}}; }
+  }
+  \foreach \c in {2.2,3.7,5.5,7.3,9.2,11.6}{ \node[text=teal] at (\c+0.6,-0.85) {$\surd$}; }
+  \node[text=red] at (0.6,-0.85) {$\times$};
+  \node[font=\scriptsize,text=muted] at (6,-1.4) {same person, new id};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}Evidence: a match in dates, age, visit counts and the exact lifetime value is not credible as a coincidence. Counter-case: two people on a team account with the same plan could match in a few columns, but not in all 36 including exact amounts. The opposite choice: if ACDC says that a re-joining member gets a new id with an identical history, these are one person with two records.
+
+\qpart{Check that it worked}Q5.3 to Q5.5 test the interpretation.
+
+\section{Would the same test have worked on the raw file?}
+\begin{qbox}{Q5.3}
+``Would the same test have found them before the cleaning? Count the groups whose raw rows were not identical.''
+\end{qbox}
+
+\qpart{The idea in plain words}We want to justify why this check is placed \emph{after} the cleaning. So for each group we look at the raw text of the original columns. If the raw rows in a group are not identical (another spelling, another bad value), a raw comparison would have missed that group.
+
+\qpart{How it works}\code{df_original.loc[group.index, raw_cols].astype(str).groupby(group).nunique().gt(1).any(axis=1)}, read from the inside out:
+\begin{itemize}
+  \item \code{df_original.loc[group.index, raw_cols]}: the raw rows of the twin members, all raw columns except the id.
+  \item \code{.astype(str)}: compare as text.
+  \item \code{.groupby(group).nunique()}: for each group and column, the number of different values.
+  \item \code{.gt(1)}: more than 1 different value means the group's raw rows disagree in that column. \code{.any(axis=1)}: in at least one column.
+\end{itemize}
+
+\qpart{What we saw}Groups whose raw rows were NOT identical: \textbf{171 of 345}. About half of the copy groups (50\%) would have been missed by a raw-file duplicate test. So the cleaning order matters. That is why duplicates come last in section 4.
+
+\fig{M17_raw_vs_clean.png}{0.8}{The 345 groups of copies, split by whether the raw text was identical (blue, 174) or differed (orange, 171), recomputed with the notebook's code. Read the orange part as ``missed by a duplicate test run before cleaning''.}
+
+\qpart{Why we decided so}Evidence-based ordering. The opposite choice: check duplicates on the raw file only if copies were exact copies. They are not.
+
+\qpart{Check that it worked}The number 171 is the check.
+
+\section{Which row of a group is the original?}
+\begin{qbox}{Q5.4}
+``Which row is the original? Keep the lowest id of each group; the others are the extra copies.''
+\end{qbox}
+
+\qpart{The idea in plain words}Within a group we must keep one row and drop the rest. The rule: keep the lowest id. The reason: ids run in order of joining, and (see Q5.5) the extra ids are all in the block added after the first 15,000.
+
+\qpart{How it works}
+\begin{center}\small
+\begin{minipage}{0.95\linewidth}
+\begin{verbatim}
+extra = df.assign(id_num=id_num)
+          .sort_values("id_num", kind="stable")
+          .duplicated(subset=other_cols, keep="first")
+          .reindex(df.index)
+\end{verbatim}
+\end{minipage}
+\end{center}
+\begin{itemize}
+  \item \code{.sort_values("id_num", kind="stable")} puts the lowest id first inside each group. \code{kind="stable"} means rows with equal ids keep their original order.
+  \item \code{.duplicated(subset=other_cols, keep="first")}: the first row (lowest id) of each group is False (kept), and every later row is True (a copy).
+  \item \code{.reindex(df.index)} puts the results back in the original row order, so the mask fits \code{df}.
+  \item \code{same_id = df["member_id"].duplicated(keep=False)} marks the rows whose id is shared.
+\end{itemize}
+
+\qpart{What we saw}Extra copies: 356, of which 16 repeat the id of their original and 340 carry another id.
+
+\begin{tfig}{One group of three identical rows. The row with the lowest id (40) is kept. The two later ones are dropped. One of them repeats the id (a file repeat at the end), and the other has a new id in the late block. The ids are an example.}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \node[tbox,minimum width=5.5cm,anchor=west] (a) at (0,0.9) {id 40: lowest id, \textbf{kept}};
+  \node[pbox,minimum width=5.5cm,anchor=west] (b) at (0,0) {id 15,031 (new id in the late block): \textbf{dropped}};
+  \node[pbox,minimum width=5.5cm,anchor=west] (c) at (0,-0.9) {id 40 again (repeat at the end of the file): \textbf{dropped}};
+  \draw[arr,teal] (6.4,0.9) -- (7.6,0.9) node[right] {original};
+  \draw[arr,red] (6.4,0) -- (7.6,0) node[right] {extra copy};
+  \draw[arr,red] (6.4,-0.9) -- (7.6,-0.9) node[right] {extra copy};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}Keep-the-lowest-id is a rule that gives the same answer on every run. The opposite choice: keep the first row in the file. But the original comes first in the file in only 52\% of groups (Q5.5), so file position is no evidence.
+
+\qpart{Check that it worked}$356 = 701 - 345$, as in Q5.2.
+
+\section{What evidence says the copies under another id are really copies?}
+\begin{qbox}{Q5.5}
+The match across 36 columns is strong, but is there more evidence that the other-id rows are artefacts?
+\end{qbox}
+
+\qpart{The idea in plain words}If copies were genuine people, their ids would be spread across the id range. If they are an export artefact, their ids should sit in one block. We look at where the ids fall, and at the file position.
+
+\qpart{How it works}\code{other_id = extra & ~same_id} (extra copies that do not repeat an id). \code{late = id_num > 15000}. \code{first_pos} and \code{pos_of_lowest_id} compare the row position of the lowest-id row in each group with the first row position in the group.
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}Yr@{}}\toprule
+check & result\\\midrule
+copies under another id: id range & 15,001 to 15,450\\
+all ids & 1 to 15,450, no gaps (True)\\
+members with id above 15,000 (not repeated ids) & 449, of which copies: 340\\
+copies under another id with id 15,000 or below & 0\\
+groups where the original (lowest id) also comes first in the file & 52\%\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\fig{M16b_id_rug.png}{0.95}{Top: the member ids of the 340 copies under another id (red) against all other members (pale), redrawn from the notebook's objects. The dashed line is id 15,000. All red lines are to the right of it. Bottom: the file position of the same copies. They are spread all over the file. So the ids form a block, but the positions do not.}
+
+\qpart{What it means}The ids 15,001 to 15,450 are a block of 450 ids added after the first 15,000. Of those, 340 (plus the one special case in Q5.6) are copies of members already listed with an id of 15,000 or below. None of the copies has a low id, and every original keeps a low id. By contrast, file position is useless as evidence: the original comes first only 52\% of the time, which is what chance would give. The copies are scattered through the file, unlike the repeated ids, which sit at the end.
+
+\qpart{Why we decided so}Several independent hints (all columns equal including exact money, the id block, none of the originals in the high block) point the same way. It is an inference, not proof, and the notebook says so. The opposite choice: ACDC tells us that re-joining members get new ids. Then we keep them and decide in D2 which record to use.
+
+\qpart{Check that it worked}The no-gaps test (\code{id_num.nunique() == id_num.max()} is True) shows the ids are a complete list from 1 to 15,450, so no id was removed.
+
+\section{Decision 9: dropping the rows, and the 15 versus 16 footnote}
+\begin{qbox}{Q5.6}
+What exactly do we drop? Why is it 16 repeated ids in the output when we only found 15 repeated rows earlier?
+\end{qbox}
+
+\qpart{The idea in plain words}One rule covers both kinds: in each group of identical rows, keep the lowest id and drop all the others.
+
+\qpart{How it works}\code{df = df.loc[~extra].reset_index(drop=True)}: keep the rows where \code{extra} is False. \code{reset_index(drop=True)} renumbers the rows 0, 1, 2, \dots{} and discards the old index. The \code{assert} line stops the notebook with an error if the ids are not unique or if any row still repeats \code{other_cols}.
+
+\qpart{What we saw}Rows: \textbf{15,465 $\rightarrow$ 15,109} (dropped 356: 16 repeated ids plus 340 copies under another id).
+
+\begin{tfig}{The waterfall from 15,465 to 15,109. The notebook counts 16 rows that repeat an id and 340 copies under another id. By cause it is 15 repeated ids plus 341 copies under another id, because the id \texttt{CW015101} is both a file repeat and a copy of a lower id. Either way the total dropped is 356.}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \fill[blue] (0,0) rectangle (1.6,3.6); \node[above] at (0.8,3.65) {15,465};
+  \fill[orange] (2,3.6) rectangle (3.6,3.55); \node[above] at (2.8,3.65) {$-16$};
+  \draw[dashed,muted] (1.6,3.6) -- (2,3.6);
+  \fill[red!70] (4,3.55) rectangle (5.6,3.15); \node[above] at (4.8,3.65) {$-340$};
+  \draw[dashed,muted] (3.6,3.55) -- (4,3.55);
+  \fill[teal] (6,0) rectangle (7.6,3.15); \node[above] at (6.8,3.65) {15,109};
+  \draw[dashed,muted] (5.6,3.15) -- (6,3.15);
+  \node[lab] at (0.8,-0.35) {raw file}; \node[lab] at (2.8,-0.35) {repeated\\ids}; \node[lab] at (4.8,-0.45) {copies, other\\id}; \node[lab] at (6.8,-0.35) {final table};
+  \node[obox,text width=3.6cm,anchor=west] at (8.3,2.2) {Footnote: by cause, 15 repeated ids plus 341 copies under another id (the 341 includes \texttt{CW015101}). Total 356.};
+\end{tikzpicture}
+\end{tfig}
+
+Reconciliation from our own rerun: the file has 15 repeated ids (the 15 rows at the end). One of those ids, \texttt{CW015101}, is also a copy of a member with a lower id. Both of its rows (row 606 and the repeat at row 15,464) are therefore dropped. In the notebook's count, both rows fall in the ``repeat the id'' bucket (because the mask \code{same_id} marks both rows), giving 16, while the other-id bucket holds 340. Counting by cause it is 15 repeated-id rows plus 341 copies under another id (the 340 plus the first \texttt{CW015101} row), 356 in total.
+
+\begin{openpoint}{6}
+CLAUDE.md and the project notes say 15 repeats, the notebook prints 16. Write one sentence of explanation, or change the wording to ``15 repeated ids plus 341 copies under another id''. See chapter~\ref{ch:sixteen}.
+\end{openpoint}
+
+\qpart{Why we decided so}See Q5.1 to Q5.5. Consequence: every table after this cell is on 15,109 members. That is why some numbers differ by one between sections (82 negative lifetime values before, 81 after).
+
+\qpart{Check that it worked}\code{assert df["member_id"].is_unique and not df.duplicated(subset=other_cols).any()} passed (the cell ran without error), and the printed line.

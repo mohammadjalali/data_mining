@@ -1,0 +1,239 @@
+\chapter{Bivariate exploration and first behavioural signals}
+\label{ch:nine}
+
+This chapter covers notebook section 8 (cells 42 to 48). \emph{Bivariate} means ``two variables at a time''. We look for variables that move together, for differences between groups, and for what the tier does and does not explain.
+
+Words used in this chapter:
+\begin{itemize}
+  \item \textbf{Pearson correlation} $r$: a number from $-1$ to 1 for how well two variables follow a straight line together. 0 means no linear relation.
+  \item \textbf{Spearman correlation} ($\rho$, ``rho''): the same idea, computed on \emph{ranks} (the position of each value when sorted). It sees any steadily rising or falling relation, straight or curved, and one huge value cannot dominate it.
+  \item \textbf{Hexbin}: a scatter plot that counts points inside small hexagons, so thousands of overlapping points show as colour density.
+\end{itemize}
+
+\section{Which numeric variables move together (Pearson)?}
+\begin{qbox}{Q9.1}
+Why annotate only $|r| \ge 0.5$, and why only the lower triangle?
+\end{qbox}
+
+\qpart{The idea in plain words}A correlation heatmap is a square grid with one cell per pair of variables. Only half is needed, because the pair (A, B) equals (B, A) and the diagonal is always 1. We write the number only when the relation is strong enough to matter, so the strong ones are easy to spot. The colour scale is fixed to $-1$ to $1$, so a weak value does not look strong.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{corr = df[metric_features].corr()} computes Pearson $r$ for all 14 $\times$ 14 pairs (missing values are skipped pairwise).
+  \item \code{mask = np.triu(np.ones_like(corr, dtype=bool))} builds a True/False grid, True on the diagonal and above (\code{triu} means upper triangle). \code{mask=mask} hides those cells.
+  \item \code{labels = np.where(corr.abs() >= 0.5, corr.round(2).astype(str), "")}: write the rounded number as text if $|r| \ge 0.5$, otherwise an empty string.
+  \item \code{cmap="vlag"} is a blue-white-red scale. \code{center=0, vmin=-1, vmax=1} pin white at 0 and the ends at $-1$ and 1.
+\end{itemize}
+
+\qpart{What we saw}Annotated cells (notebook cell 43): entitled\_visits\_last\_period with plan\_days\_per\_week 0.91; actual\_visits with total\_visits 0.76; total\_visits with avg\_weekly\_visits 0.67; entitled with tenure\_days 0.66; actual with avg\_weekly 0.66; total\_visits with tenure\_days 0.59; tenure\_days with plan\_days\_per\_week 0.57; n\_renewals with tenure\_days 0.55. The \code{lifetime_value} row is nearly white everywhere.
+
+\fig{M42_toy_r.png}{0.8}{What a correlation number looks like (toy data drawn from random numbers, not from the file). Left: $r = 0.9$, the points hug a rising line. Middle: $r = 0$, a shapeless cloud. Right: $r = -0.8$, a falling line. Use these three as a ruler when you read the real heatmap.}
+
+\qpart{What it means}The strongest relation is entitlement and plan length (0.91): the entitlement is set by the plan, so one of them is redundant (Q11.1). Visits relate to tenure (longer members have visited more). \code{lifetime_value} seems unrelated to everything, but that is misleading (Q9.2).
+
+\qpart{Why we decided so}Design rules from the course: annotate only what matters, fix the scale, show one half. The opposite choice: annotate all cells (cluttered, 91 numbers).
+
+\qpart{Check that it worked}Not applicable.
+
+\section{Why compare Pearson with Spearman?}
+\begin{qbox}{Q9.2}
+Why does \code{lifetime_value} against \code{tenure_days} show 0.13 in the heatmap but 0.93 here?
+\end{qbox}
+
+\qpart{The idea in plain words}Pearson looks for a straight line and is thrown by a few huge values. Spearman uses ranks only. If two variables rise together steadily, but a handful of extreme values flatten the straight-line fit, Pearson stays low and Spearman is high. The size of the gap between the two (\code{|spearman| - |pearson|}) tells us where Pearson is hiding a relation.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{spear = df[metric_features].corr(method="spearman")}.
+  \item \code{pairs = pd.concat([corr.where(~mask).stack(), spear.where(~mask).stack()], axis=1, keys=["pearson","spearman"])}: \code{corr.where(~mask)} keeps the lower triangle. \code{.stack()} turns the grid into a list of pairs. The two lists are put side by side.
+  \item \code{pairs["gap"] = pairs["spearman"].abs() - pairs["pearson"].abs()}.
+  \item The table shows the 8 pairs with the largest $|$pearson$|$, and the 4 pairs with the largest gap.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+pair & pearson & spearman & gap\\\midrule
+entitled\_visits\_last\_period, plan\_days\_per\_week & 0.91 & 0.88 & $-0.02$\\
+actual\_visits\_last\_period, total\_visits & 0.76 & 0.82 & 0.07\\
+avg\_weekly\_visits, total\_visits & 0.67 & 0.75 & 0.08\\
+entitled\_visits\_last\_period, tenure\_days & 0.66 & 0.71 & 0.04\\
+actual\_visits\_last\_period, avg\_weekly\_visits & 0.66 & 0.93 & 0.27\\
+total\_visits, tenure\_days & 0.59 & 0.77 & 0.17\\
+tenure\_days, plan\_days\_per\_week & 0.57 & 0.49 & $-0.08$\\
+n\_renewals, tenure\_days & 0.55 & 0.59 & 0.04\\
+lifetime\_value, tenure\_days & 0.13 & 0.93 & 0.80\\
+lifetime\_value, entitled\_visits\_last\_period & 0.12 & 0.79 & 0.67\\
+lifetime\_value, total\_visits & 0.15 & 0.77 & 0.62\\
+lifetime\_value, n\_renewals & 0.07 & 0.59 & 0.52\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\fig{M22_pearson_spearman.png}{1.0}{The same pair, \texttt{tenure\_days} against \texttt{lifetime\_value}, drawn twice (redrawn from the final table). Left: raw values. Almost every dot is squeezed onto the floor, and a few huge values float far above, so a straight line fits badly ($r = 0.13$). Right: both variables replaced by their ranks (0 to 1). Now a clear rising band appears ($\rho = 0.93$).}
+
+\qpart{What it means}This is the biggest finding of the section. Value grows steadily with tenure ($\rho$ 0.93), but a handful of very large values flatten the straight-line measure to 0.13. Reading only the Pearson heatmap, value would look unrelated to everything. For D2: treat the skew (log or rank) before trusting correlation-based reasoning or distances.
+
+\qpart{Why we decided so}Both measures are shown on purpose. The opposite choice: use only Pearson (misses the value structure) or only Spearman (misses nothing, but is less familiar). The course view: Pearson sees only linear relations.
+
+\qpart{Check that it worked}Consistency: the same 0.93 shows up again in the rank-correlation heatmap of cell 55 (Q11.1), computed in a different way (\code{rank().corr()}), so it is not an accident of one function.
+
+\section{What do the actual points look like?}
+\begin{qbox}{Q9.3}
+``Where two variables are summarised by one number, look at the points (a hexbin beats a scatter on dense data).'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}A correlation number can hide the shape. So we draw the points. With 15,000 points a normal scatter plot becomes a blob. Instead we count the points in hexagonal cells and colour by the count (on a log scale, so rare and common hexagons are both visible).
+
+\qpart{How it works}\code{ax.hexbin(x, y, gridsize=35, cmap="viridis", mincnt=1, bins="log", extent=(...))}:
+\begin{itemize}
+  \item \code{gridsize=35}: 35 hexagons across.
+  \item \code{mincnt=1}: draw only non-empty hexagons.
+  \item \code{bins="log"}: colour by the log of the count.
+  \item \code{extent}: limits the view from the 0.1\% to the 99\% quantile of each variable, so the extreme tail does not squash the picture.
+\end{itemize}
+Three pairs are drawn: tenure\_days against lifetime\_value, avg\_weekly\_visits against lifetime\_value, entitled against actual visits. Missing values are dropped with \code{.dropna()}.
+
+\begin{tfig}{How a hexbin is made. Left: many overlapping points. Right: the plane is covered by hexagons, and each hexagon is coloured by how many points fall inside (darker means more). Toy picture, not data.}
+\begin{tikzpicture}[hx/.style={regular polygon,regular polygon sides=6,draw=white,minimum size=0.9cm,inner sep=0pt}]
+  \foreach \x/\y in {0.4/0.5,0.7/0.9,1.0/0.6,1.2/1.2,1.5/1.0,1.7/1.5,2.0/1.4,2.3/1.9,2.6/1.7,0.9/1.3,1.4/0.7,2.0/1.0,2.5/2.3,1.1/0.4,1.9/1.8,0.6/0.3,1.3/1.4,2.2/1.5}{\fill[blue,opacity=0.6] (\x,\y) circle (0.06);}
+  \draw[arr] (3.2,1.2) -- (4.2,1.2);
+  \foreach \x/\y/\a in {5/0.5/25,5.78/0.5/45,5.39/1.17/65,6.17/1.17/85,5.78/1.84/70,6.56/1.84/45,6.17/2.51/25,6.95/0.5/10,6.56/1.17/15}{\node[hx,fill=blue!\a!white] at (\x,\y) {};}
+  \node[lab] at (1.4,-0.5) {points};
+  \node[lab] at (6,-0.5) {count per hexagon};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{What we saw}One picture, three panels (notebook cell 44).
+\begin{itemize}
+  \item \code{lifetime_value} against \code{tenure_days}: a rising band from the bottom left to the top right, wide but clear. Value grows with tenure. A few hexagons sit below 0 (the negative values) and a few at high value with tenure near 0.
+  \item \code{lifetime_value} against \code{avg_weekly_visits}: no clean line. There are horizontal bands: a bright band at low value (about 300 to 1,000) across 0 to 5 visits per week, and plateaus around 5,000 to 15,000. The visits seem to cluster in groups (about 0 to 1, about 2, about 4 to 5).
+  \item \code{actual_visits} against \code{entitled_visits}: a triangle (actual rarely exceeds entitled), and vertical stripes at entitled of about 17, 26, 43 and 61. The stripes are the plan lengths: the entitlement is set by the plan (entitled visits are 17.4, 26.1, 43.5 and 60.9, which is 2, 3, 5 and 7 days a week times 8.7). 26.09 is the median in cell 38, and 17.4 and 43.5 are the 25\% and 75\% marks in cell 6, so the factor 8.7 is our reading, not printed. This is why it correlates 0.91 with plan length.
+\end{itemize}
+Chapter~\ref{ch:ten} and Figure~\ref{fig:h1hex} show the same kind of hexbin for hypothesis H1.
+
+\qpart{What it means}Value rises with tenure (a relationship worth keeping). The bands in the second panel suggest groups of members. The third panel confirms that entitlement is a plan constant. The bands are a hint that clustering may find structure, but we do not claim more.
+
+\qpart{Why we decided so}Always look at the points when you summarise a relationship with one number. The axis limit at the 99\% quantile is a presentation choice. It hides the top 1\% (the 46 members above 100,000 are not visible).
+
+\qpart{Check that it worked}Not applicable.
+
+\section{How do categories relate to each other?}
+\begin{qbox}{Q9.4}
+``Categorical against categorical: proportions, not counts (counts mislead when group sizes differ).'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}Comparing counts would just show that big groups are big. Comparing the share \emph{within} each group answers ``within private\_office, what share is active?''. Each bar sums to 100\%.
+
+\qpart{How it works}\code{pd.crosstab(df[a], df[b], normalize="index")} builds a cross-table where each row sums to 1 (\code{normalize="index"} divides by the row total). \code{ct.plot.barh(stacked=True)} draws each row as one stacked bar. For tiers, \code{reindex(tier_order)} orders them. Three pairs: tier $\times$ is\_active, industry $\times$ is\_team\_account, country $\times$ tier.
+
+\qpart{What we saw}One picture with three panels (notebook cell 45, values read from the picture, so approximate).
+\begin{itemize}
+  \item is\_active within tier: the share with no end date rises with tier level, but not smoothly. Roughly: hot\_desk 0.13, flex 0.20, dedicated\_desk 0.57, full\_time 0.38, private\_office 0.45.
+  \item is\_team\_account within industry: all industries about 0.27 to 0.32 team. No industry is very different.
+  \item plan\_tier within country: Portugal has the largest share of hot\_desk (about 0.38) and the smallest of private\_office. The other countries have more private\_office and dedicated\_desk.
+\end{itemize}
+
+\fig{M23_active_by_tier.png}{0.7}{The first panel redrawn with exact numbers (from the final table). Each bar is one tier and sums to 100\%. Orange is the share of members with no end date (active), blue is the share who left. The orange part is small for the cheap tiers and large for dedicated\_desk (57\%).}
+
+\qpart{What it means}Premium tiers are more often still active (members stay longer on them). Industry does not tell us the account type, and the later eta-squared table (Q11.2) agrees: industry and account type explain almost nothing. Country shows a small difference, mostly driven by Portugal.
+
+\qpart{Why we decided so}Proportions are the honest way to compare groups of different sizes. The opposite choice: raw counts (misleading). Because the other two panels were read from a picture and not printed, to quote exact numbers, recompute the cross-tables.
+
+\qpart{Check that it worked}Not applicable.
+
+\section{Is behaviour just a function of the tier?}
+\begin{qbox}{Q9.5}
+``Numeric against category, as small multiples: the same measures for every tier, on one comparable scale.'' ``One table: is behaviour a function of the tier alone?'' (notebook comments)
+\end{qbox}
+
+\qpart{The idea in plain words}\emph{Small multiples} are the same chart repeated, once per measure, so the eye compares like with like. For each measure, five boxplots, one per tier. If every measure simply climbed with the tier, the tier would explain everything and a segmentation by tier would be enough. The table gives the medians.
+
+\qpart{How it works}\code{sns.boxplot(data=df, x="plan_tier_clean", y=col, order=tier_order, showfliers=False)}: \code{showfliers=False} hides the outlier dots so the boxes are readable (the outliers were discussed in Q8.2). \code{groupby("plan_tier_clean")[measures + ["uses_print"]].median().reindex(tier_order)} gives the median of each measure per tier.
+
+\qpart{What we saw}Median per tier:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+tier & lifetime\_value & avg\_weekly & tenure & recency & n\_renewals & meeting\_hours & uses\_print\\\midrule
+hot\_desk & 352.56 & 0.96 & 80.0 & 16.0 & 0.0 & 0.0 & 0.0\\
+flex & 1,853.49 & 1.89 & 263.0 & 10.0 & 0.0 & 0.0 & 0.0\\
+dedicated\_desk & 10,991.92 & 3.86 & 811.0 & 5.0 & 2.0 & 1.2 & 0.0\\
+full\_time & 5,812.08 & 1.62 & 523.0 & 14.0 & 1.0 & 0.0 & 0.0\\
+private\_office & 21,488.02 & 1.04 & 911.0 & 7.0 & 2.0 & 0.0 & 0.0\\\bottomrule
+\end{tabular}
+\end{center}
+(avg\_weekly is \code{avg_weekly_visits}, tenure is \code{tenure_days}, recency is \code{recency_days}, meeting\_hours is \code{meeting_room_hours}.)
+
+\fig{M24_tier_profile.png}{0.95}{Weekly visits (left) and lifetime value (right) by tier (redrawn). Each row is a tier. The blue dot is the median, the grey bar runs from the 25th to the 75th percentile. Read down the value panel: it climbs (with one dip at full\_time). Read down the visits panel: it does not climb. Value follows the tier, behaviour does not.}
+
+\qpart{What it means}
+\begin{itemize}
+  \item Value follows the tier with one exception in the order: full\_time (5,812) is below dedicated\_desk (10,992), though full\_time is listed as more premium. Tenure follows the same pattern (full\_time 523 below dedicated\_desk 811).
+  \item Visits do not follow the tier: private\_office has the lowest weekly visits of the premium tiers (1.04), dedicated\_desk the highest (3.86). So behaviour is not a function of the tier. This is the argument for a behaviour perspective in D2.
+  \item Table care: medians of 0 for meeting\_room\_hours and uses\_print hide that some tiers use them heavily (the boxes show dedicated\_desk with a wide spread). A median of 0 only says that more than half use none.
+\end{itemize}
+
+\qpart{Why we decided so}Use boxes without outlier dots to read the pattern. A caveat in the notebook: tier and tenure are linked, so part of a ``tier effect'' may be a tenure effect (Q9.7).
+
+\qpart{Check that it worked}Not applicable.
+
+\section{Do active and ended members behave differently? Is ``active'' the same as ``engaged''?}
+\begin{qbox}{Q9.6}
+``Value vs behaviour vs lifecycle: do active and ended members behave differently?'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}Compare the median of key variables for members with no end date (\code{is_active} True) and those with an end date (False). Then check the claim that ``active'' does not mean ``engaged'': count active members who have not swiped for more than 180 days.
+
+\qpart{How it works}\code{df.groupby("is_active")[cols].median().round(1)}. \code{stale = df["is_active"] & (df["recency_days"] > 180)}. \code{stale.sum() / df["is_active"].sum()} is the share of active members with a gap above half a year.
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+is\_active & tenure & recency & avg\_weekly & actual (last) & n\_renewals & lifetime\_value\\\midrule
+False (ended) & 248.5 & 10.0 & 1.7 & 13.0 & 0.0 & 1,426.2\\
+True (active) & 583.0 & 19.0 & 0.8 & 4.0 & 1.0 & 4,563.5\\\bottomrule
+\end{tabular}
+\end{center}
+Printed: 847 of 3,875 members with no end date (21.9\%) have not swiped in 180+ days.
+
+\fig{M25_stale.png}{0.62}{Recency of the 3,875 active members, on a logarithmic vertical axis (redrawn from the final table). Each bar counts members in a 20-day slice. The dashed line is 180 days. Everything to its right (847 members) has not swiped for half a year, although the member has no end date.}
+
+\qpart{What it means}Active members have been around longer and are worth more, but visit less (0.8 per week against 1.7, last-period visits 4 against 13). Over one in five ``active'' members has not been seen for six months, so ``no end date'' is not ``engaged''. For the lifecycle perspective, recency matters more than the end-date flag.
+
+\begin{openpoint}{2}
+Recency of ended members is measured to their end date, not the extract date, so the 10 against 19 days comparison is not like for like. See chapter~\ref{ch:sixteen}.
+\end{openpoint}
+
+\qpart{Why we decided so}This is the evidence for the statement ``is\_active is not engaged'' (carried to D2 in Q15.1). The opposite choice: define engagement from the end date alone, which this table rejects.
+
+\qpart{Check that it worked}The 847 and 3,875 are printed. 3,875 is 25.6\% of 15,109.
+
+\section{What cautions apply before we call anything a segment?}
+\begin{qbox}{Q9.7}
+Selection bias, spurious patterns, correlation is not causation. What is each one about?
+\end{qbox}
+
+\qpart{The idea in plain words}
+\begin{itemize}
+  \item \textbf{Selection bias}: the file holds ACDC's members only, so any clusters describe our members, not the market. The extract is a snapshot, so ``no end date'' does not mean engaged.
+  \item \textbf{Spurious patterns}: we look at many pairs (91 correlation pairs in the heatmap). By chance some look strong. We only trust relations that also make business sense (tenure and value, entitlement and actual use).
+  \item \textbf{Correlation is not causation}: higher tiers have higher value, but tier and tenure are linked, so a ``tier effect'' could partly be a tenure effect.
+\end{itemize}
+
+\begin{tfig}{The three cautions as three pictures. Left: a snapshot photo shows only our members (selection bias). Middle: many pairs mean some look strong by chance (spurious). Right: tier and tenure both point to value, so we cannot say which one drives it (confounding).}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \draw[rounded corners=2pt,thick,blue,fill=softblue] (0,0) rectangle (2.6,1.9); \fill[blue] (0.5,0.6) circle (0.2); \fill[blue] (1.2,1.1) circle (0.2); \fill[blue] (2.0,0.5) circle (0.2);
+  \node[lab,text width=3cm] at (1.3,-0.55) {\textbf{Selection bias}\\only our members};
+  \foreach \x/\y in {0/0,1/0.25,2/0.5}{\draw[thick,orange,fill=white,rounded corners=2pt] (4.6+\x*0.6,\y) rectangle ++(1.2,1.2);}
+  \node[font=\bfseries] at (6.4,1.5) {?}; \foreach \x in {0,1}{\fill[orange] (5.2+\x*0.35,0.55) circle (0.07);}
+  \node[lab,text width=3cm] at (5.8,-0.55) {\textbf{Spurious}\\many pairs, some by chance};
+  \node[box] (t1) at (9.2,1.5) {tier}; \node[box] (t2) at (11.4,1.5) {tenure}; \node[obox] (v) at (10.3,0) {value};
+  \draw[arr] (t1) -- (v); \draw[arr] (t2) -- (v); \draw[arr,dashed] (t1) -- (t2);
+  \node[lab,text width=3.2cm] at (10.3,-0.85) {\textbf{Confounding}\\tier and tenure are linked};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{How it works, and what we saw}Markdown only. The \code{lifetime_value} and \code{tenure_days} finding ($r = 0.13$, $\rho = 0.93$) is restated here.
+
+\qpart{Why we decided so}The guide asks us to be honest about how far we can trust the data. These cautions limit the claims we make in the hypotheses (chapter~\ref{ch:fourteen}).
+
+\qpart{Check that it worked}Not applicable.

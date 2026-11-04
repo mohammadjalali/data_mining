@@ -1,0 +1,128 @@
+\chapter{Things to check before we hand in}
+\label{ch:sixteen}
+
+These are the open points from the teaching notes. They are things in the notebook that look wrong, unexplained or weakly supported. Nothing was changed in the notebook. Each point says where it is, what we saw, how sure we are, and what the group should decide. ``Our own check'' means we re-ran the notebook cells with extra code. The number is not in the saved outputs.
+
+Priority guide: \textbf{A} means it changes a printed number or a claim. \textbf{B} means weak evidence or loose wording. \textbf{C} means a small wording or presentation point. The most important are items 1, 2, 3, 4, 9 and 11. Items 1 to 10 are about numbers or claims. Items 11 to 19 are about presentation and interpretation.
+
+\renewcommand{\thesection}{P\arabic{section}}
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}lcY@{}}\toprule
+item & priority & short title\\\midrule
+P1 & A & \code{tenure_days} set to missing for 149 wrong members (cell 50)\\
+P2 & A & \code{recency_days} text differs from the code\\
+P3 & A & \code{total_visits} repair is a ratio and is not in the decision table\\
+P4 & A & negative \code{lifetime_value} and negative \code{total_visits} are on the same rows\\
+P5 & A/B & the sign-flip test is not matched on visits\\
+P6 & B & ``16 repeated ids'' is really 15 plus one special case\\
+P7 & B & some checks are true by construction\\
+P8 & B & the hours limit (24 a day) is very loose\\
+P9 & A/B & the extreme tail of \code{lifetime_value} was not inspected\\
+P10 & B & some claims have no output\\
+P11 & A & the histogram grid shows 7 of 14 variables\\
+P12 & B & the 63\% mixes outliers and missing values\\
+P13 & B & the curse-of-dimensionality table mixes dimension and variable choice\\
+P14 & B & the PCA map seems to show several blobs\\
+P15 & B & hypothesis tables partly restate the rules\\
+P16 & C & RFM humps and the tenure spike are not explained\\
+P17 & C & the distance share is 88\%, not 89\%\\
+P18 & C & small wording slips (637 against 638)\\
+P19 & A & text flagged as AI draft must be rewritten\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\fig{M37_open_points.png}{0.9}{Two of the open points drawn with real counts (recomputed by running the notebook's cells). Left: members without \texttt{tenure\_days}. The notebook shows 297. Only 148 members truly have an end before their start. Right: the 63\% printed by the notebook compared with its two ingredients, the share outside the IQR fences on some variable ignoring gaps (51.1\%) and the share with at least one missing metric value (25.7\%).\label{fig:open_points}}
+
+\section{\texorpdfstring{\texttt{tenure\_days}}{tenure\_days} is set to missing for 149 wrong members (A)}
+\textbf{Where:} cell 50. Cell 50 repeats the line \code{df.loc[rules["membership_end < membership_start"], "tenure_days"] = np.nan} (``kept as a visible reminder if run alone''). But \code{rules} was built on the 15,465 raw rows, and the table was renumbered by \code{reset_index(drop=True)} in cell 32 after 356 rows were dropped. Pandas aligns a True/False mask to the table by row label, so the mask now points at different members.
+
+\textbf{Evidence:} the notebook shows 297 members with missing \code{tenure_days} (cell 50), but only 148 members truly have an end before their start (our own check). So 149 extra members lose their tenure for no reason. Also the median tenure of ended members is 248.5 in cell 47 and 248.0 in cell 52, which is the same bug showing in two outputs.
+
+\textbf{Effect} (our own check): overall median 283.0 instead of 282.5; H1 size 2,971 instead of 2,941; H4 size 4,499 instead of 4,452. The story does not change.
+
+\textbf{Decision for the group:} remove that line (the repair in cell 23 already did it correctly before the rows were renumbered), or build the mask again on the current table.
+
+\section{\texorpdfstring{\texttt{recency\_days}}{recency\_days} is described differently from how it is computed (A)}
+\textbf{Where:} cells 22, 23, 19. The decision table says \code{recency_days} is ``extract date minus last swipe''. The code is \code{membership_end.fillna(snapshot_date) - last_badge_swipe}. For ended members this is the time between their last swipe and the day they left, not the time to the extract.
+
+\textbf{Effects:} the comparison ``recency 10 days (ended) against 19 days (active)'' in cell 47 is not like for like. The recency part of the RFM score treats an ended member who left yesterday after a swipe a year ago as ``recent'' in a different sense. H3's ``last swipe 4 days ago'' is correct for active members only (H3 is active by rule). The 98.0\% agreement in cell 21 was measured against this same definition, so it proves that the reported column used the same definition, not that it is the best one for engagement.
+
+\textbf{Decision for the group:} either change the text to the real definition, or use \code{snapshot_date - last_badge_swipe} for everyone, and say why.
+
+\section{\texorpdfstring{\texttt{total\_visits}}{total\_visits} repair is a ratio estimate and is missing from the decision table (A)}
+\textbf{Where:} cell 23. The text above the table says that everything that needs ``a median or a ratio'' is left missing. The code replaces 151 \code{total_visits} (42 negative, 109 zero with a positive average) by \code{avg_weekly_visits * days / 7}.
+
+\textbf{Evidence:} the formula looks sound. In our own check, for normal members the ratio total\_visits / formula is within 1\% for the middle half and within 25\% for 97\%. For the 42 negative rows the absolute value does not match the formula (median ratio 0.27), so a sign flip is not the cause. None of this validation is shown in the notebook.
+
+\textbf{Decision for the group:} add a row to the decision table with the evidence, or leave these members missing like the others.
+
+\section{Negative \texorpdfstring{\texttt{lifetime\_value}}{lifetime\_value} and negative \texorpdfstring{\texttt{total\_visits}}{total\_visits} belong to the same rows (A)}
+\textbf{Where:} cell 21 (our own check). In the raw file, 31 of the 82 members with negative lifetime value also have negative \code{total_visits}, and 31 of the 42 members with negative visits have negative value. That suggests whole rows were damaged by one process.
+
+\textbf{Why it matters:} the notebook argument ``refunds or credits on short memberships'' uses the median visits (6 against 35), which is computed \emph{before} the visits are repaired. After the repair, the median visits of the negative-value members is 27 (our own check). So the ``far fewer visits'' evidence mostly disappears, and the refund story is much weaker.
+
+\textbf{Decision for the group:} re-examine ``keep negative lifetime value''. Options: keep but flag, set to missing (like \code{n_renewals}), or take the absolute value if a sign flip can be shown. Ask ACDC whether credits exist.
+
+\section{The sign-flip test is not matched on visits (A/B)}
+\textbf{Where:} cell 21. The code comment says ``|value| should look like the values of members with similar visits''. The code compares $|$negative$|$ (median 704) with the median of \emph{all} positive values (1,667), and the visits of the negative group with all others. It does not compare with members of similar visits.
+
+\textbf{Evidence:} a matched comparison (our own check, positive value, hot\_desk or flex, at most 10 visits, 3,538 members) gives a median value of 264, while the negatives have 722 (cleaned table). So $|$negative$|$ is far from both references (1,667 and 264). The test is inconclusive, not clearly against a sign flip. Together with P4, this argument should be redone.
+
+\section{``16 repeated ids'' is really 15 (B)}
+\textbf{Where:} cells 30 and 32. The file has 15 repeated ids (the last 15 rows). The notebook prints ``16 repeat the id of their original'' because \texttt{CW015101} is also a copy of a member with a lower id. Both of its rows are dropped and both fall in the ``repeat the id'' count. By cause it is 15 repeated ids and 341 copies under another id (not 340). The total 356 is right. CLAUDE.md and the notes say 15.
+
+\textbf{Decision for the group:} write one sentence of explanation, or change the wording to ``15 repeated ids plus 341 copies under another id''.
+
+\section{Some ``checks'' are true by construction (B)}
+\textbf{Where:} cell 24. \code{recency_days < 0: 0} is guaranteed by \code{clip(lower=0)}. \code{lifetime_value == 0: 0} is guaranteed by the line that sets them to NaN. The same holds for several others. They test the code, not the data. Also \code{clip(lower=0)} silently gives recency 0 to the 240 members whose last swipe is after the end or extract date.
+
+\textbf{Decision for the group:} say so in a sentence, or add informative checks (for example, recency against reported recency after repair).
+
+\section{The hours limit is very loose (B)}
+\textbf{Where:} cells 19, 23, 38. The rule ``more than 24 hours a day of membership'' removes only 32 members. After cleaning, the largest \code{meeting_room_hours} is still 12,372. That member has 528 days of tenure, which is 23.4 hours of meeting room per day. The variable still has skew 38.2 and 22\% outside the fences. It is probably still wrong data, and a meeting room is not booked all day, every day. The notebook's own reasoning for 41,220 (``nearly five years non-stop'') would also reject 12,372 (1.4 years non-stop).
+
+\textbf{Decision for the group:} use a stricter physical limit (for example 8 to 12 hours a day) with a reason, or flag these as extreme.
+
+\section{The extreme tail of \texorpdfstring{\texttt{lifetime\_value}}{lifetime\_value} was not inspected one by one (A/B)}
+\textbf{Where:} cells 38 to 40 and 66. Cell 39 uses the median of the top 1\% (32,816) to argue that the top values are real. Our own check: 46 members have a value above 100,000 and 17 above 1,000,000. There is a gap (no member between 86,250 and 100,000). Their tiers: flex 18, full\_time 10, private\_office 6, dedicated\_desk 5, hot\_desk 5. A hot\_desk or flex member with 1 million lifetime value is hard to believe when the tier medians are 353 and 1,853. It could be a unit error (cents, or a factor 100). Also in the top 1\%: 26\% flex and 12\% hot\_desk.
+
+\textbf{Decision for the group:} look at these 46 rows, and decide to flag, cap or analyse separately. The finding ``keep the top members'' is probably right for the 25,000 to 86,000 group, and doubtful for the 46.
+
+\section{Some claims are stated but not shown by any output (B)}
+\begin{itemize}
+  \item ``Every valid individual account has 0 colleagues and every valid team at least 1'' (Q4.6).
+  \item ``When the flag is False, the known hours are 0'' (Q4.7).
+  \item ``81 negative lifetime values in the final table'' appears only in text.
+  \item ``Ages: errors fall in 1 to 9 and 131 to 149'': our check found one more value at 14 (98 values under 16 is 97 aged 1 to 9, plus one aged 14).
+\end{itemize}
+\textbf{Decision for the group:} add one cross-table or print for each, because the guide says every decision needs evidence.
+
+\section{The histogram grid shows only 7 of the 14 metric variables (A)}
+\textbf{Where:} cell 37. \code{zip(axes[0], axes[1], metric_features)} stops after the 7 columns of the grid. Missing: meeting\_room\_hours, event\_space\_hours, guest\_passes\_issued, entitled\_visits\_last\_period, actual\_visits\_last\_period, n\_renewals, lifetime\_value. The text under the chart (``most visit, add-on and value variables are strongly right-skewed'') is supported by the skew table, not by the picture. \textbf{Fix:} use \code{plt.subplots(2, 14)} or two figures. (Figure~\ref{fig:q81} in chapter~\ref{ch:eight} draws the missing seven.)
+
+\section{The 63\% in cell 38 mixes outliers and missing values (B)}
+The mask \code{~df[c].isna() & ~(outside fences)} drops any member with any missing metric. In our rerun 25.7\% of members have at least one missing metric value, and 51.1\% are outside a fence on some variable when missing values are ignored. The message (the rule cannot be the default) survives with 51\%, but ``63\% are outliers'' is not exact. For variables whose Q1 and Q3 are both 0, the fences are at 0, so every user counts as an outlier. (See Figure~\ref{fig:open_points}.)
+
+\section{The curse-of-dimensionality table mixes dimension and variable choice (B)}
+\textbf{Where:} cell 61. ``$n$ variables'' means the first $n$ columns in list order, so each step also changes which variables are used (age and n\_colleagues first). The pattern may be driven by the variables, not only by their number, and the values are rounded to 1 decimal. A cleaner test: add pure noise columns to the first two real variables (Figure~\ref{fig:q123}).
+
+\section{The PCA map seems to show several dense blobs (B)}
+\textbf{Where:} cell 64. The text says the flagged members lie on the edges, ``not as one separate island''. Our reading of the picture is that the grey cloud itself has at least three or four dense blobs. This could be real structure (tiers?) and a useful hint for D2. Worth one sentence and one coloured version (by tier, Figure~\ref{fig:q13}).
+
+\section{Hypothesis tables partly restate the rules (B)}
+\textbf{Where:} cell 68. H2 is active by rule, so ``100\% active'', ``median utilization 0.0'' and, for H4, ``0\% active'' say nothing new. The informative cells are those the rule does not fix (value, tenure, recency). Say so, or the examiner may call the evidence circular.
+
+\section{Two features in section 9 have patterns that are not explained (C)}
+\begin{itemize}
+  \item \code{rfm_score} has two clear humps (cell 52, bottom middle), at about 0.3 and 0.6. Probably the two value bands that also show in the hexbin (about 300 and 5,000 to 10,000). Not stated in the text.
+  \item The tenure histogram has a tall spike at 1,095 days for active members (members present since the first record day; the \code{start_censored} flag). Also not stated.
+\end{itemize}
+
+\section{The distance-share figure (C)}
+The notebook prints 88\%. If you remember 89\%, that is a slip or an earlier run. The saved output says 88\%. Check before saying a number in the oral.
+
+\section{Small wording slips (C)}
+Cell 69 text says H3 value 637 while the table says 638.0. Cell 53 says ``81 members (82 in section 4)'', which is correct, but only the second number is in an output.
+
+\section{Text flagged as AI draft (A for the course rules)}
+Cells 53, 56, 66 and 69 say ``first reading, for the group to rewrite'' or ``first draft''. The project rules require the interpretive text and recommendations to be the group's own, and AI use to be disclosed. Before hand-in the group must rewrite these paragraphs in its own words and list the AI help in the AI usage statement.

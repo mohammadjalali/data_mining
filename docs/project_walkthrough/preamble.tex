@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{needspace}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false]{caption}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,decorations.pathreplacing,patterns,backgrounds}
+
+\definecolor{ink}{HTML}{14233A}
+\definecolor{muted}{HTML}{4F6078}
+\definecolor{blue}{HTML}{2F5D8C}
+\definecolor{orange}{HTML}{C96F12}
+\definecolor{teal}{HTML}{1F8A7D}
+\definecolor{plum}{HTML}{B03A5B}
+\definecolor{red}{HTML}{C0392B}
+\definecolor{paper}{HTML}{F3F6FA}
+\definecolor{softblue}{HTML}{DCE8F5}
+\definecolor{softorange}{HTML}{FCE9D2}
+\definecolor{softteal}{HTML}{D6F0EC}
+\definecolor{softplum}{HTML}{F8DDE5}
+\definecolor{lineg}{HTML}{C5CFDC}
+\definecolor{greyc}{HTML}{9AA5B4}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{nosep,leftmargin=1.3em,itemsep=0.15em}
+\emergencystretch=10em\hfuzz=6pt
+\hbadness=2000
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.12}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+% inline code: arg-safe, breakable after underscores and dots
+\makeatletter
+\def\UrlBreaks{\do\_\do\.\do\,\do\=\do\)\do\]\do\+\do\/}
+\def\UrlBigBreaks{\do\:\do\-}
+\def\UrlNoBreaks{}
+\makeatother
+\DeclareUrlCommand\code{\urlstyle{tt}\color{ink}}
+
+% headings
+\titleformat{\chapter}[block]{\normalfont\huge\bfseries\color{ink}}{\color{blue}\thechapter}{0.5em}{}[\vspace{-0.4em}{\color{lineg}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\color{blue}\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{20pt}{6pt}
+\renewcommand{\thesection}{Q\thechapter.\arabic{section}}
+\let\oldsection\section
+\renewcommand{\section}{\needspace{9\baselineskip}\oldsection}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{muted}}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted} Group 37 EDA walkthrough}
+\fancyfoot[R]{\small\color{muted} \thepage}
+\fancyhead[L]{\small\color{muted}\leftmark}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\small\color{muted} Group 37 EDA walkthrough}\fancyfoot[R]{\small\color{muted} \thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ------------------------------------------------ Q&A building blocks
+\newmdenv[linecolor=blue,linewidth=0.8pt,leftmargin=0pt,rightmargin=0pt,innerleftmargin=8pt,innerrightmargin=8pt,innertopmargin=5pt,innerbottommargin=5pt,backgroundcolor=softblue,roundcorner=3pt,skipabove=4pt,skipbelow=4pt]{qframe}
+\newenvironment{qbox}[1]{\needspace{6\baselineskip}\begin{qframe}\textbf{\color{blue}Question #1.}\ \itshape}{\end{qframe}}
+\newcommand{\qpart}[1]{\needspace{3\baselineskip}\par\vspace{0.2em}\noindent{\bfseries\color{blue}#1.}\ }
+\newmdenv[linecolor=orange,linewidth=0.8pt,topline=false,bottomline=false,rightline=false,leftmargin=0pt,rightmargin=0pt,innerleftmargin=8pt,innerrightmargin=6pt,innertopmargin=4pt,innerbottommargin=4pt,backgroundcolor=softorange,skipabove=4pt,skipbelow=4pt]{oframe}
+\newenvironment{openpoint}[1]{\begin{oframe}\small\textbf{\color{orange}Open point #1.}\ }{\end{oframe}}
+\newmdenv[linecolor=teal,linewidth=0.8pt,topline=false,bottomline=false,rightline=false,leftmargin=0pt,rightmargin=0pt,innerleftmargin=8pt,innerrightmargin=6pt,innertopmargin=4pt,innerbottommargin=4pt,backgroundcolor=softteal,skipabove=4pt,skipbelow=4pt]{tframe}
+\newenvironment{keyidea}{\begin{tframe}\small\textbf{\color{teal}Key idea.}\ }{\end{tframe}}
+
+% pictures
+\newcommand{\fig}[3]{\begin{figure}[tbp]\centering\includegraphics[width=#2\linewidth]{figs/#1}\caption{#3}\end{figure}}
+\newsavebox{\tfigbox}
+\newenvironment{tfig}[1]{\begin{figure}[tbp]\centering\def\tfigcap{#1}\begin{lrbox}{\tfigbox}}{\end{lrbox}\ifdim\wd\tfigbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\tfigbox}}\else\usebox{\tfigbox}\fi\caption{\tfigcap}\end{figure}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% small tables
+\newcommand{\tabsize}{\small}
+\renewcommand{\arraystretch}{1.12}
+
+% tikz styles
+\tikzset{
+  box/.style={draw=blue,fill=softblue,rounded corners=3pt,align=center,inner sep=4pt,font=\small,text=ink},
+  obox/.style={draw=orange,fill=softorange,rounded corners=3pt,align=center,inner sep=4pt,font=\small,text=ink},
+  tbox/.style={draw=teal,fill=softteal,rounded corners=3pt,align=center,inner sep=4pt,font=\small,text=ink},
+  pbox/.style={draw=plum,fill=softplum,rounded corners=3pt,align=center,inner sep=4pt,font=\small,text=ink},
+  gbox/.style={draw=greyc,fill=paper,rounded corners=3pt,align=center,inner sep=4pt,font=\small,text=ink},
+  arr/.style={-{Stealth[length=2.6mm]},thick,draw=muted},
+  lab/.style={font=\footnotesize,text=muted,align=center},
+  pt/.style={circle,fill=blue,inner sep=1.4pt},
+}
