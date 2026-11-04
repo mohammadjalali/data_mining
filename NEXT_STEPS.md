@@ -14,7 +14,7 @@ even though clustering work hasn't started.
 
 ## Update (Group 37 hand-in)
 
-The hand-in notebook is now `notebooks/Group37_EDA_Code.ipynb`, and the scripts default to group 37. Still to do: rewrite the AI-drafted text in the group's own words, fill in member names and IDs, and rebuild the slides from this notebook's numbers (the slide figures and numbers still come from the older `Group01_EDA_Code.ipynb`, e.g. 3,478 members break a rule there against 3,350 here). Bonuses claimed in the hand-in notebook: option 2 (outliers, section 12) and option 3 (dashboard, section 15; the notebook writes `data/acdc_members_analysis_ready.csv`). The Eurostat bonus still lives only in the older notebook.
+The hand-in notebook is now `notebooks/Group37_EDA_Code.ipynb`, and the scripts default to group 37. Still to do: rewrite the AI-drafted text in the group's own words, fill in member names and IDs, and rebuild the slides from this notebook's numbers (the slide figures and numbers still come from the older `Group01_EDA_Code.ipynb`, e.g. 3,478 members break a rule there against 3,350 here). Bonuses claimed: option 2 (outliers) and option 3 (dashboard), both in the separate `notebooks/Group37_EDA_Bonus.ipynb`; it starts from `data/acdc_members_analysis_ready.csv`, which the last cell of the main notebook writes (run the main notebook first). The Eurostat bonus still lives only in the older notebook.
 
 ## Immediate next actions
 

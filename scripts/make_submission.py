@@ -9,7 +9,7 @@ its output visible. --execute runs the notebooks for you, in this Python environ
 your working files are not changed. Without --execute the notebook must already be run in your working folder.
 
 What it produces in submission/ (this folder is git-ignored):
-    Group37_EDA_Code.ipynb, Group37_EDA_Slides.pdf               (d1: upload these two files)
+    Group37_EDA_Code.ipynb, Group37_EDA_Bonus.ipynb, Group37_EDA_Slides.pdf (d1: upload these two files; the bonus notebook goes with them)
     Group37_Clustering_Code.ipynb, Group37_Clustering_Report.pdf (d2: upload these two files)
     Group37_D1_package.zip / Group37_D2_package.zip              (everything needed to re-run the work)
 
@@ -265,8 +265,11 @@ def main() -> int:
     replace: dict[
         Path, Path
     ] = {}  # notebook in the repo -> the executed copy that is shipped instead
-    to_ship = [notebook] + (
-        [] if d1 else [ROOT / "notebooks" / f"Group{g}_EDA_Code.ipynb"]
+    bonus = ROOT / "notebooks" / f"Group{g}_EDA_Bonus.ipynb"  # runs after the main notebook, which writes its input table
+    to_ship = (
+        [notebook, bonus]
+        if d1
+        else [notebook, ROOT / "notebooks" / f"Group{g}_EDA_Code.ipynb"]
     )
     for nb_path in [n for n in to_ship if n.exists()]:
         if args.execute:
@@ -283,6 +286,10 @@ def main() -> int:
         warnings += w
     else:
         missing.append(f"notebooks/{notebook_name}")
+    if d1 and bonus.exists():
+        p, w = check_notebook(replace.get(bonus, bonus), bonus.name)
+        problems += p
+        warnings += w
     second_target = out / second_name
     if d1:
         if (
@@ -334,6 +341,9 @@ def main() -> int:
     if notebook.exists():
         shutil.copy(replace.get(notebook, notebook), out / notebook_name)
         produced.append(out / notebook_name)
+    if d1 and bonus.exists():
+        shutil.copy(replace.get(bonus, bonus), out / bonus.name)
+        produced.append(out / bonus.name)
     if second_target.exists():
         produced.append(second_target)
 
@@ -345,7 +355,7 @@ def main() -> int:
         + [f"notebooks/{notebook_name}"]
     )
     if d1:
-        support += ["slides"]
+        support += ["slides", f"notebooks/{bonus.name}"]
     else:
         support += [
             "report/main.tex",
@@ -368,6 +378,7 @@ def main() -> int:
         print(f"  {path.name:42s} {size(path)}")
     print(
         f"\nUpload: {notebook_name} and {second_name}"
+        + (f" (plus {bonus.name}, the bonus notebook)" if d1 and bonus.exists() else "")
         + (
             ""
             if all(p.exists() for p in (out / notebook_name, second_target))

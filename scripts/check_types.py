@@ -42,7 +42,8 @@ def locate(line: int, spans: list[tuple[int, int, int]]) -> str:
 
 def main() -> int:
     notebooks = [ROOT / a for a in sys.argv[1:]] or [
-        ROOT / "notebooks" / "Group37_EDA_Code.ipynb"
+        ROOT / "notebooks" / "Group37_EDA_Code.ipynb",
+        ROOT / "notebooks" / "Group37_EDA_Bonus.ipynb",
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:

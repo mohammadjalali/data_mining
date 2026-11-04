@@ -2,7 +2,7 @@
 
 Run from the project folder:   uv run streamlit run dashboard/app.py
 
-It reads data/acdc_members_analysis_ready.csv, which section 15 of notebooks/Group37_EDA_Code.ipynb writes.
+It reads data/acdc_members_analysis_ready.csv, which the last cell of notebooks/Group37_EDA_Code.ipynb writes.
 Unknown values stay empty in that table; every statistic here leaves them out and the page says how many.
 """
 
@@ -108,7 +108,7 @@ df = load()
 st.title("ACDC member explorer")
 if df is None:
     st.error(
-        f"Data file not found: {DATA}. Run section 15 of notebooks/Group37_EDA_Code.ipynb to create it."
+        f"Data file not found: {DATA}. Run notebooks/Group37_EDA_Code.ipynb to create it."
     )
     st.stop()
 
@@ -245,7 +245,7 @@ with tab_cmp:
     metric = pick(m, "Metric", {name: name for name in METRICS}, "cmp_metric")
     column, func = METRICS[metric]
     if row == col:
-        st.info("Choose two different categories.")
+        st.error("Rows and columns cannot be the same category. Pick two different ones.")
     else:
         grid = (
             view.groupby([row, col], observed=True)[column]
@@ -290,31 +290,36 @@ with tab_rel:
     y = pick(b, "Y", NUMERIC, "rel_y", index=1)
     hue = pick(c3, "Color by", WITH_NONE, "rel_color", index=2)
     log_xy = d.checkbox("Log axes (positive values only)", key="rel_log")
-    pair = view[[x, y] + ([] if hue == "(none)" else [hue])].dropna()
-    if log_xy:
-        pair = pair[(pair[x] > 0) & (pair[y] > 0)]
-    if len(pair) < 3:
-        st.info("Not enough members with both values known.")
+    if x == y:
+        st.error(
+            "The X and Y axes cannot be the same variable. Pick two different variables."
+        )
     else:
-        shown = pair.sample(min(len(pair), 4000), random_state=0)
-        fig = px.scatter(
-            shown,
-            x=x,
-            y=y,
-            color=None if hue == "(none)" else hue,
-            opacity=0.5,
-            log_x=log_xy,
-            log_y=log_xy,
-            render_mode="svg",
-            category_orders={"plan_tier": TIERS},
-            labels={x: NUMERIC[x], y: NUMERIC[y]},
-        )
-        st.plotly_chart(fig, width="stretch", key="rel_chart")
-        rho = pair[x].rank().corr(pair[y].rank())
-        st.caption(
-            f"Rank correlation {rho:.2f} on {len(pair):,} members with both values known (at most 4,000 points drawn). "
-            f"{len(view) - len(pair):,} members in the selection are left out."
-        )
+        pair = view[[x, y] + ([] if hue == "(none)" else [hue])].dropna()
+        if log_xy:
+            pair = pair[(pair[x] > 0) & (pair[y] > 0)]
+        if len(pair) < 3:
+            st.info("Not enough members with both values known.")
+        else:
+            shown = pair.sample(min(len(pair), 4000), random_state=0)
+            fig = px.scatter(
+                shown,
+                x=x,
+                y=y,
+                color=None if hue == "(none)" else hue,
+                opacity=0.5,
+                log_x=log_xy,
+                log_y=log_xy,
+                render_mode="svg",
+                category_orders={"plan_tier": TIERS},
+                labels={x: NUMERIC[x], y: NUMERIC[y]},
+            )
+            st.plotly_chart(fig, width="stretch", key="rel_chart")
+            rho = pair[x].rank().corr(pair[y].rank())
+            st.caption(
+                f"Rank correlation {rho:.2f} on {len(pair):,} members with both values known (at most 4,000 points drawn). "
+                f"{len(view) - len(pair):,} members in the selection are left out."
+            )
 
 # ---------------------------------------------------------------- members (drill-down)
 with tab_members:

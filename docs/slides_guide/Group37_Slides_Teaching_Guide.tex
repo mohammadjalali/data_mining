@@ -194,12 +194,12 @@ Add-on heavy (15\%, 2\,345) & four or more add-ons & median 4 add-ons, value 9\,
 \begin{itemize}
 \item \textbf{Very uneven scales:} 89\% of the distance from one variable [section 11]. Plan: transform the long tails (log or cap), then standardise.
 \item \textbf{Missing and negative values:} 18\% of lifetime values are unknown, and 82 are negative. Plan: compare two fill-in methods; a plain log fails on negatives, so use a signed log or analyse them separately.
-\item \textbf{Outliers [section 12]:} each method flags 155 members (the top 1\%, a comparison cut, not a claim that 1\% are anomalies). 291 are flagged by either method and only 19 by both. They are of two kinds: real top members (15.8\% are in the top 1\% of lifetime value against 0.5\% of the rest) and members with a data problem (19.9\% carry a quality flag against 2.4\%). Plan: keep them in the main run, rerun without them, compare the clusters.
+\item \textbf{Outliers [bonus notebook]:} each method flags 155 members (the top 1\%, a comparison cut, not a claim that 1\% are anomalies). 291 are flagged by either method and only 19 by both. They are of two kinds: real top members (15.8\% are in the top 1\% of lifetime value against 0.5\% of the rest) and members with a data problem (19.9\% carry a quality flag against 2.4\%). Plan: keep them in the main run, rerun without them, compare the clusters.
 \item \textbf{Too many variables:} as variables are added, the spread of distances falls from 0.6 with 2 variables to 0.3 with 8, so everybody looks equally far away. Plan: a few well-chosen variables per view.
 \end{itemize}
 \begin{figure}[htbp]\centering\includegraphics[width=0.55\linewidth]{figs/dimensionality.png}\caption*{Curse of dimensionality: distances lose contrast as variables are added.}\end{figure}
 \begin{itemize}
-\item \textbf{Bonuses:} option 2 (multidimensional outliers, section 12) and option 3 (interactive dashboard, section 15). The dashboard lets ACDC managers filter and compare members without code.
+\item \textbf{Bonuses:} option 2 (multidimensional outliers) and option 3 (interactive dashboard), both in the separate notebook \texttt{Group37\_EDA\_Bonus.ipynb}. The dashboard lets ACDC managers filter and compare members without code.
 \end{itemize}
 \qa{Why not remove the outliers?}{Most flagged members look like real and valuable ones (long tenure, high value), and removing them would delete what ACDC cares about. The ones with data problems are checked by rerunning without them.}
 \qa{Why two methods for outliers?}{Only 19 members are flagged by both, so ``outlier'' depends on the definition. We report both rather than trust one.}
@@ -248,9 +248,9 @@ Notebook section & Content \\
 7 and 8 & Distributions, outliers by variable, correlations (Pearson against Spearman), crosstabs \\
 9 and 10 & Engineered features (utilization, tenure, add-on breadth, value per visit, RFM score); which variables matter \\
 11 & Scale demo (89\% against 15\%), curse of dimensionality \\
-12 & k-NN distance, Isolation Forest, PCA view, decision on outliers (bonus 2) \\
-13 & The five hypotheses and the expected number of clusters \\
-14 and 15 & Link to Deliverable 2, interactive dashboard (bonus 3) \\
+12 & The five hypotheses and the expected number of clusters \\
+13 & Link to Deliverable 2 \\
+Bonus notebook & k-NN distance, Isolation Forest, PCA view, decision on outliers (bonus 2); interactive dashboard (bonus 3) \\
 \bottomrule
 \end{tabular}
 

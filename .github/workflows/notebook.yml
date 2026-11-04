@@ -36,6 +36,9 @@ jobs:
       - name: Run the notebook from scratch and export it as HTML
         run: uv run python scripts/export_notebook.py --out build
 
+      - name: Run the bonus notebook (starts from the table the main notebook saved)
+        run: uv run python scripts/export_notebook.py notebooks/Group37_EDA_Bonus.ipynb --out build
+
       - name: Keep the result
         uses: actions/upload-artifact@v4
         with:

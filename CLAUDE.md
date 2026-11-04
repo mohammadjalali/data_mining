@@ -8,7 +8,7 @@ Deliverable 1 (EDA) is in progress; Deliverable 2 (clustering) has not started. 
 
 - `guide.md`: the assignment specification (read it before doing any work).
 - `data/acdc_members.csv`: the member-level dataset (semicolon-delimited).
-- `notebooks/Group37_EDA_Code.ipynb`: the Deliverable 1 hand-in notebook (Group 37): EDA, data quality, engineered features, variable relevance, hypotheses and the link to Deliverable 2. It is generated and run from a builder script kept outside the repo, so edit the notebook directly from now on. `notebooks/Group01_EDA_Code.ipynb` is the earlier, longer version (it also holds the Eurostat and dashboard bonuses and feeds the slide figures); it is no longer the hand-in.
+- `notebooks/Group37_EDA_Code.ipynb`: the Deliverable 1 hand-in notebook (Group 37): EDA, data quality, engineered features, variable relevance, hypotheses and the link to Deliverable 2. It is generated and run from a builder script kept outside the repo, so edit the notebook directly from now on. `notebooks/Group37_EDA_Bonus.ipynb` holds the two optional bonuses (multidimensional outliers, dashboard); it starts from `data/acdc_members_analysis_ready.csv`, which the last cell of the main notebook writes, so run the main notebook first. `notebooks/Group01_EDA_Code.ipynb` is the earlier, longer version (it also holds the Eurostat and dashboard bonuses and feeds the slide figures); it is no longer the hand-in.
 - `notebooks/Group01_EDA_Code.ipynb`: (older) Deliverable 1 notebook. Sections 2 and 3 (loading, data quality) are
   done and evidence-backed, including a decision log (3.7) and the repairs applied in 3.8. Sections 1, 4, 5, 6
   and 7 are written as AI-assisted drafts from the real numbers; the group must still rewrite them in its own
