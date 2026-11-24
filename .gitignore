@@ -260,3 +260,5 @@ eda_report/*.lof
 eda_report/*.lot
 
 classes/
+
+.DS_Store
