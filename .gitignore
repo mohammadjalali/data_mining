@@ -262,3 +262,6 @@ eda_report/*.lot
 classes/
 
 .DS_Store
+
+# Tables passed between the Deliverable 2 notebooks
+data/d2_*.csv
