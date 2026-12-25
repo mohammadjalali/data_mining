@@ -265,3 +265,6 @@ classes/
 
 # Tables passed between the Deliverable 2 notebooks
 data/d2_*.csv
+
+# Data of the interactive pages, built by scripts/build_site.py
+interactive/data.json

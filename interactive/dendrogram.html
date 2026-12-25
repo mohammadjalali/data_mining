@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive dendrogram</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<header>
+  <h1>Interactive dendrogram</h1>
+  <a href="index.html">Home</a><a href="clusters.html">3D view</a>
+</header>
+<main>
+  <aside>
+    <fieldset class="tabs">
+      <legend>Perspective</legend>
+      <button data-tree="value" class="on">Value</button>
+      <button data-tree="behaviour">Behaviour</button>
+      <button data-tree="merged">Merged</button>
+    </fieldset>
+    <fieldset>
+      <legend>Cut the tree into <span id="groups"></span> groups</legend>
+      <input type="range" id="cut" min="2" max="8" value="4">
+    </fieldset>
+    <button id="fold">Fold or unfold this branch</button>
+    <button id="open">Unfold all</button>
+    <p class="muted" id="note"></p>
+  </aside>
+  <section>
+    <svg id="tree" viewBox="0 0 900 560" role="img" aria-label="Dendrogram"></svg>
+    <div class="muted">Click a dot to see the members under that branch. The tree colours show the groups of the cut, not the final segments.</div>
+  </section>
+  <aside id="detail"><h2>Details</h2></aside>
+</main>
+<script>
+const NOTES = {
+  value: "Ward joins 20 small k-means groups of the value columns. The final value clusters in our report come from k-means (4 clusters).",
+  behaviour: "Ward joins 20 small k-means groups of the behaviour columns. The final behaviour clusters in our report come from k-means (5 clusters).",
+  merged: "Ward joins the centres of the value and behaviour combinations (V = value, B = behaviour). The final six segments come from weighted k-means, so they can differ from this tree.",
+};
+const START = { value: 4, behaviour: 5, merged: 6 };
+let data;
+let current = "value";
+let nodes;
+let root;
+let selected;
+let folded = new Set();
+const element = (id) => document.getElementById(id);
+
+function buildTree() {
+  const tree = data.trees[current];
+  nodes = tree.names.map((name, leaf) => ({ id: leaf, name, height: 0, children: [], rows: [] }));
+  tree.leaf.forEach((leaf, row) => nodes[leaf].rows.push(row));
+  tree.linkage.forEach(([left, right, height]) => {
+    const children = [nodes[left], nodes[right]];
+    nodes.push({ id: nodes.length, height, children, rows: children[0].rows.concat(children[1].rows) });
+  });
+  root = nodes[nodes.length - 1];
+  selected = root;
+  folded = new Set();
+}
+
+function groupRoots(count) {
+  const roots = [root];
+  while (roots.length < count) {
+    roots.sort((a, b) => b.height - a.height);
+    roots.push(...roots.shift().children);
+  }
+  return roots;
+}
+
+function colourNodes(count) {
+  const colour = new Map();
+  const paint = (node, value) => { colour.set(node.id, value); node.children.forEach((child) => paint(child, value)); };
+  const order = groupRoots(count).sort((a, b) => b.rows.length - a.rows.length);
+  order.forEach((node, index) => paint(node, COLORS[index]));
+  return colour;
+}
+
+function draw() {
+  const count = Number(element("cut").value);
+  element("groups").textContent = count;
+  const colour = colourNodes(count);
+  const ends = [];
+  const collect = (node) => (!node.children.length || folded.has(node.id)) ? ends.push(node) : node.children.forEach(collect);
+  collect(root);
+  const x = new Map(ends.map((node, index) => [node.id, 30 + index * (840 / Math.max(ends.length - 1, 1))]));
+  const y = (height) => 470 - 440 * height / root.height;
+  const parts = [];
+  const place = (node) => {
+    if (x.has(node.id)) return x.get(node.id);
+    const places = node.children.map(place);
+    const middle = (places[0] + places[1]) / 2;
+    x.set(node.id, middle);
+    node.children.forEach((child, index) => {
+      const bottom = y(folded.has(child.id) ? 0 : child.height);
+      parts.push(`<path d="M${places[index]},${bottom}V${y(node.height)}H${middle}" stroke="${colour.get(child.id) || "#333"}"/>`);
+    });
+    return middle;
+  };
+  place(root);
+  const visit = (node) => {
+    const isEnd = !node.children.length || folded.has(node.id);
+    const px = x.get(node.id);
+    const py = y(isEnd ? 0 : node.height);
+    const on = node === selected;
+    parts.push(`<circle data-node="${node.id}" cx="${px}" cy="${py}" r="${on ? 8 : 5}" fill="${colour.get(node.id) || "#333"}"
+      stroke="${on ? "#000" : "#fff"}" stroke-width="${on ? 2 : 1}"><title>${node.rows.length} members</title></circle>`);
+    if (isEnd) {
+      const name = folded.has(node.id) ? `+ ${node.rows.length} members` : node.name;
+      parts.push(`<text data-node="${node.id}" transform="translate(${px},${py + 14}) rotate(45)">${name}</text>`);
+    } else node.children.forEach(visit);
+  };
+  visit(root);
+  const cut = groupRoots(count);
+  const lowest = Math.min(...nodes.filter((node) => node.children.length && !cut.includes(node) &&
+    cut.every((group) => !isUnder(node, group))).map((node) => node.height));
+  const highest = Math.max(0, ...cut.map((node) => node.height));
+  const line = y((lowest + highest) / 2);
+  parts.push(`<line x1="10" x2="890" y1="${line}" y2="${line}" stroke="red" stroke-dasharray="6 4"/>`);
+  element("tree").innerHTML = parts.join("");
+  detail();
+}
+
+function isUnder(node, parent) {
+  return node === parent || parent.children.some((child) => isUnder(node, child));
+}
+
+function shares(kind, rows) {
+  const counts = NAMES[kind].map((_, index) => rows.filter((row) => data[kind][row] === index + 1).length);
+  const bar = counts.map((count, index) => `<span style="width:${100 * count / rows.length}%;background:${COLORS[index]}"
+    title="${title(kind, index + 1)}: ${count}"></span>`).join("");
+  const list = counts.map((count, index) => ({ count, index })).filter((item) => item.count / rows.length >= 0.05)
+    .sort((a, b) => b.count - a.count)
+    .map((item) => `<span style="color:${COLORS[item.index]}">&#9679;</span> ${title(kind, item.index + 1)}: ${Math.round(100 * item.count / rows.length)}%`)
+    .join("<br>");
+  return `<h2>${KINDS[kind]}</h2><div class="bar">${bar}</div><div class="muted">${list}</div>`;
+}
+
+function detail() {
+  const rows = selected.rows;
+  const active = rows.filter((row) => data.active[row]).length;
+  element("detail").innerHTML = `<h2>${selected.children.length ? "Branch" : selected.name}</h2>
+    <p>${rows.length.toLocaleString("en")} members (${(100 * rows.length / data.ids.length).toFixed(1)}%),
+    ${Math.round(100 * active / rows.length)}% still active</p>
+    ${Object.keys(KINDS).map((kind) => shares(kind, rows)).join("")}
+    <h2>Typical member</h2>${medianTable(data, rows)}`;
+}
+
+function choose(name) {
+  current = name;
+  document.querySelectorAll(".tabs button").forEach((button) => button.classList.toggle("on", button.dataset.tree === name));
+  element("cut").value = START[name];
+  element("note").textContent = NOTES[name];
+  buildTree();
+  draw();
+}
+
+loadData().then((loaded) => {
+  data = loaded;
+  document.querySelectorAll(".tabs button").forEach((button) => button.addEventListener("click", () => choose(button.dataset.tree)));
+  element("cut").addEventListener("input", draw);
+  element("tree").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-node]");
+    if (target) { selected = nodes[Number(target.dataset.node)]; draw(); }
+  });
+  element("fold").addEventListener("click", () => {
+    if (!selected.children.length) return;
+    if (!folded.delete(selected.id)) folded.add(selected.id);
+    draw();
+  });
+  element("open").addEventListener("click", () => { folded.clear(); draw(); });
+  choose("value");
+}).catch((error) => { element("detail").textContent = error.message; });
+</script>
+</body>
+</html>
