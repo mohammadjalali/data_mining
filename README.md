@@ -21,7 +21,7 @@ You need [uv](https://docs.astral.sh/uv/) (it also installs the right Python, 3.
 
 ```bash
 uv sync                    # creates .venv with pandas 3, matplotlib, seaborn, jupyterlab, streamlit, plotly
-uv run jupyter lab         # open notebooks/Group01_EDA_Code.ipynb
+uv run jupyter lab         # open notebooks/Group37_EDA_Code.ipynb
 ```
 
 Always run the notebook with this environment. The code relies on pandas 3 behaviour; for example,
@@ -57,34 +57,29 @@ What this means in practice:
 
 ```
 guide.md                      the assignment (read first)
-notebooks/                    Group01_EDA_Code.ipynb (Deliverable 1); the clustering notebook goes here too
+notebooks/                    Group37_EDA_Code.ipynb, Group37_EDA_Bonus.ipynb, Group37_Clustering_Code/
 data/
   acdc_members.csv            raw dataset from the course
-  external_eurostat_remote_work.csv   external data for the D1 bonus (section 6)
-  acdc_members_analysis_ready.csv     written by notebook section 8, read by the dashboard (git-ignored)
+  acdc_members_analysis_ready.csv     written by the main EDA notebook, read by the dashboard (git-ignored)
 dashboard/app.py              interactive dashboard, D1 bonus (screenshots in dashboard/screenshots/)
+interactive/                  3D cluster view and dendrogram pages, D2 bonus
 report/                       LaTeX report for Deliverable 2 (main.tex + sections/)
-scripts/                      extract_notebook_figures.py, make_report_figures.py, setup_git.py, clean_notebook.py, export_notebook.py, fetch_eurostat.py, check_types.py, make_submission.py
+scripts/                      setup_git.py, clean_notebook.py, export_notebook.py, check_types.py, make_submission.py
 .github/workflows/            notebook.yml: runs the notebook on every push and exports it as HTML
-docs/EDA_WALKTHROUGH.md       plain-English explanation of every notebook section
-docs/DEFENSE_GUIDE.md          how to read the notebook and prepare for the discussion
-docs/notebook_course/          LaTeX course that teaches the notebook (make -> ACDC_EDA_Notebook_Course.pdf)
-eda_report/                   full LaTeX report on the EDA notebook with its charts and diagrams (make eda-report -> EDA_Report.pdf)
-slides/                        LaTeX slides, speaker notes and charts for the EDA discussion
-PLAN.md, NEXT_STEPS.md        full checklist and current status
+slides/                        EDA slides, speaker notes and charts for the EDA discussion
+PLAN.md                       full checklist
 ```
 
 ## Run the notebook
 
-Open `notebooks/Group01_EDA_Code.ipynb` in JupyterLab and use **Kernel > Restart Kernel and Run All Cells**. It takes
-under a minute. Sections: 1 business understanding, 2 loading, 3 data quality (scan, standardise, checks,
-decision log, apply the decisions), 4 descriptive statistics, 5 feature engineering, 6 external data bonus,
-7 synthesis, 8 dashboard bonus. The last cell writes `data/acdc_members_analysis_ready.csv`.
+Open `notebooks/Group37_EDA_Code.ipynb` in JupyterLab and use **Kernel > Restart Kernel and Run All Cells**. Its last
+cell writes `data/acdc_members_analysis_ready.csv`, which the bonus notebook and the dashboard read. The clustering
+notebooks are in `notebooks/Group37_Clustering_Code/`; run them in order, 01 to 04.
 
 To run it from the command line instead:
 
 ```bash
-uv run jupyter nbconvert --to notebook --execute --inplace notebooks/Group01_EDA_Code.ipynb
+uv run jupyter nbconvert --to notebook --execute --inplace notebooks/Group37_EDA_Code.ipynb
 ```
 
 ## Type checking
@@ -127,15 +122,6 @@ uv run streamlit run dashboard/app.py      # opens http://localhost:8501
 Run the notebook first if `data/acdc_members_analysis_ready.csv` does not exist. The dashboard has sidebar filters,
 key figures, a distribution explorer, a two-way heat map, a scatter explorer, and a drill-down list with CSV download.
 
-## External data (D1 bonus)
-
-`data/external_eurostat_remote_work.csv` holds Eurostat's "usually working from home" series (table `lfsa_ehomp`).
-To rebuild it from the source (needs internet):
-
-```bash
-uv run python scripts/fetch_eurostat.py
-```
-
 ## Report (Deliverable 2)
 
 ```bash
@@ -157,15 +143,15 @@ notebooks stored in git have no outputs. Your working files are not changed.
 
 The script writes to `submission/` (git-ignored):
 
-- the two files to upload, with the exact names the guide requires (`Group01_EDA_Code.ipynb` and `Group01_EDA_Slides.pdf`,
-  or `Group01_Clustering_Code.ipynb` and `Group01_Clustering_Report.pdf`);
-- `Group01_D1_package.zip` / `Group01_D2_package.zip` with everything needed to re-run the work (notebook, dataset,
-  external data, dashboard, `pyproject.toml` and `uv.lock`, this README).
+- the two files to upload, with the exact names the guide requires (`Group37_EDA_Code.ipynb` and `Group37_EDA_Slides.pdf`,
+  or `Group37_Clustering_Code.ipynb` and `Group37_Clustering_Report.pdf`);
+- `Group37_D1_package.zip` / `Group37_D2_package.zip` with everything needed to re-run the work (notebook, dataset,
+  dashboard, `pyproject.toml` and `uv.lock`, this README).
 
 Before building, it checks that the notebook has no error outputs and that every code cell was run (without `--execute`
 it needs a notebook you already ran), and afterwards it lists placeholders still in the files (member names, `TODO`,
 `Placeholder` in the report).
-The slides are LaTeX (`slides/main.tex`); `make slides` (from the project folder) builds `slides/Group01_EDA_Slides.pdf`, and the submission script does it for you. Speaker notes are in `slides/SPEAKER_NOTES.md`. The charts are redrawn from the notebook output with `uv run python scripts/make_slide_figures.py`. Use `--allow-missing` to build before the slides or the
+The slides are `slides/Group37_EDA_Slides.pptx`, with a PDF copy next to it. Speaker notes are in `slides/SPEAKER_NOTES.md`. The charts are redrawn from the notebook output with `uv run python scripts/make_slide_figures.py`. Use `--allow-missing` to build before the slides or the
 report exist, and `--help` for the other options.
 
 ## Rules to remember (from `guide.md`)
@@ -173,4 +159,4 @@ report exist, and `--help` for the other options.
 - Name files exactly `GroupXX_...` as above; slides: 3 to 5 content slides excluding the cover.
 - Deliverable 2's report needs an AI Usage Statement naming every AI tool used and how; student contribution must
   exceed AI contribution, so the interpretation and recommendations must be the group's own analysis.
-- Every decision on the data needs a stated reason backed by evidence (see the decision log, section 3.7 of the notebook).
+- Every decision on the data needs a stated reason backed by evidence (see the decision log in the notebook).

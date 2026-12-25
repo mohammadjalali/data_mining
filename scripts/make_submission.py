@@ -45,14 +45,12 @@ COMMON = [
     "pyproject.toml",
     "uv.lock",
     ".python-version",
-    "scripts/fetch_eurostat.py",
     "scripts/check_types.py",
     "scripts/export_notebook.py",
     "scripts/make_submission.py",
     "scripts/make_slide_figures.py",
 ]
 DATA_ALWAYS = [
-    "data/external_eurostat_remote_work.csv",
     "data/acdc_members_analysis_ready.csv",
 ]
 DATASET = "data/acdc_members.csv"
@@ -292,18 +290,6 @@ def main() -> int:
         warnings += w
     second_target = out / second_name
     if d1:
-        if (
-            (ROOT / "slides" / "main.tex").exists()
-            and not (ROOT / "slides" / second_name.replace(".pdf", ".pptx")).exists()
-            and shutil.which("pdflatex")
-        ):  # rebuild the slides from their LaTeX source
-            build = subprocess.run(
-                ["make", "-C", str(ROOT / "slides")], capture_output=True, text=True
-            )
-            if build.returncode != 0:
-                warnings.append(
-                    "the slides did not compile (run `make` in slides/ to see why); using the existing PDF if there is one"
-                )
         slides = next(
             (
                 c
@@ -350,7 +336,6 @@ def main() -> int:
     support = (
         COMMON
         + DASHBOARD
-        + ["docs/EDA_WALKTHROUGH.md"]
         + DATA_ALWAYS
         + [f"notebooks/{notebook_name}"]
     )
