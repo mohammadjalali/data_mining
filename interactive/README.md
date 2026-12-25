@@ -10,9 +10,6 @@
 
 Then open http://localhost:8000. Opening the files directly does not work.
 
-## Host with GitHub Pages
+## Online version
 
-The branch `pages-site` holds a ready copy. After the repository is public:
-Settings, Pages, "Deploy from a branch", branch `pages-site`, folder `/ (root)`.
-
-If the pages or the data change, the branch has to be updated.
+GitHub Pages serves a ready copy from the branch `pages-site`.
