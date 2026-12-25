@@ -16,24 +16,13 @@
 </header>
 <main>
   <aside>
-    <fieldset>
-      <legend>Axes built from</legend>
-      <select id="view">
-        <option value="all">all 11 columns</option>
-        <option value="value">value columns</option>
-        <option value="behaviour">behaviour columns</option>
-      </select>
+    <fieldset class="tabs">
+      <legend>Perspective</legend>
+      <button data-view="value">Value</button>
+      <button data-view="behaviour">Behaviour</button>
+      <button data-view="merged" class="on">Merged</button>
       <div class="muted" id="kept"></div>
     </fieldset>
-    <fieldset>
-      <legend>Colour by</legend>
-      <select id="colour">
-        <option value="segment">final segment</option>
-        <option value="value">value cluster</option>
-        <option value="behaviour">behaviour cluster</option>
-      </select>
-    </fieldset>
-    <p class="muted">Tick to filter. A list with nothing ticked is ignored.</p>
     <div id="filters"></div>
     <fieldset>
       <legend>Members</legend>
@@ -61,10 +50,16 @@
 let data;
 let shown = [];
 let listening = false;
+let current = "merged";
+const VIEWS = {
+  value: { kind: "value", axes: "value", note: "value columns" },
+  behaviour: { kind: "behaviour", axes: "behaviour", note: "behaviour columns" },
+  merged: { kind: "segment", axes: "all", note: "all 11 columns" },
+};
 const element = (id) => document.getElementById(id);
 
 function buildFilters() {
-  element("filters").innerHTML = Object.keys(KINDS).map((kind) => `<fieldset><legend>${KINDS[kind]}</legend>${
+  element("filters").innerHTML = Object.keys(KINDS).map((kind) => `<fieldset data-list="${kind}"><legend>${KINDS[kind]}</legend>${
     NAMES[kind].map((name, index) => `<label><input type="checkbox" data-kind="${kind}" value="${index + 1}" checked>
       <span style="color:${COLORS[index]}">&#9679;</span> ${index + 1}. ${name}</label>`).join("")}</fieldset>`).join("");
 }
@@ -74,13 +69,13 @@ function chosen(kind) {
 }
 
 function draw() {
-  const view = data.views[element("view").value];
-  const kind = element("colour").value;
+  const { kind, axes, note } = VIEWS[current];
+  const view = data.views[axes];
   const status = element("status").value;
-  const picked = { segment: chosen("segment"), value: chosen("value"), behaviour: chosen("behaviour") };
+  const picked = chosen(kind);
+  document.querySelectorAll("#filters fieldset").forEach((list) => { list.hidden = list.dataset.list !== kind; });
   shown = data.ids.map((_, row) => row).filter((row) =>
-    Object.keys(picked).every((name) => !picked[name].size || picked[name].has(data[name][row])) &&
-    (status === "all" || data.active[row] === Number(status)));
+    picked.has(data[kind][row]) && (status === "all" || data.active[row] === Number(status)));
   const traces = NAMES[kind].map((_, index) => {
     const rows = shown.filter((row) => data[kind][row] === index + 1);
     return {
@@ -93,7 +88,7 @@ function draw() {
   });
   const axis = (number) => ({ title: `PC${number} (${view.share[number - 1]}%)` });
   Plotly.react("plot", traces, {
-    margin: { l: 0, r: 0, t: 0, b: 0 }, uirevision: element("view").value,
+    margin: { l: 0, r: 0, t: 0, b: 0 }, uirevision: current,
     legend: { orientation: "h", itemsizing: "constant" },
     scene: { xaxis: axis(1), yaxis: axis(2), zaxis: axis(3) },
   }, { responsive: true });
@@ -102,7 +97,7 @@ function draw() {
     listening = true;
   }
   element("count").textContent = `${shown.length.toLocaleString("en")} of ${data.ids.length.toLocaleString("en")} members shown`;
-  element("kept").textContent = `3 axes keep ${view.share.reduce((a, b) => a + b, 0).toFixed(0)}% of the variance`;
+  element("kept").textContent = `Axes from ${note}; 3 axes keep ${view.share.reduce((a, b) => a + b, 0).toFixed(0)}% of the variance`;
 }
 
 function detail(row) {
@@ -134,6 +129,11 @@ loadData().then((loaded) => {
   data = loaded;
   buildFilters();
   document.querySelector("main").addEventListener("change", draw);
+  document.querySelectorAll(".tabs button").forEach((button) => button.addEventListener("click", () => {
+    current = button.dataset.view;
+    document.querySelectorAll(".tabs button").forEach((other) => other.classList.toggle("on", other === button));
+    draw();
+  }));
   element("csv").addEventListener("click", exportCsv);
   element("png").addEventListener("click", () => Plotly.downloadImage("plot", { format: "png", filename: "acdc_clusters", width: 1400, height: 1000 }));
   element("reset").addEventListener("click", () => {
