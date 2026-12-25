@@ -1,17 +1,18 @@
-# ACDC Member Segmentation (Group 01)
+# ACDC Member Segmentation (Group 37)
 
 [![Demo of the 3D cluster view and the interactive dendrogram](docs/media/demo.gif)](https://mohammadjalali.github.io/data_mining/)
 
 **Try it:** [3D cluster view](https://mohammadjalali.github.io/data_mining/clusters.html) ·
-[Interactive dendrogram](https://mohammadjalali.github.io/data_mining/dendrogram.html)
+[Interactive dendrogram](https://mohammadjalali.github.io/data_mining/dendrogram.html) ·
+[Full demo video (3 minutes)](docs/media/demo.mp4)
 
 Data mining project for the course assignment in `guide.md`: segment the members of a coworking space (ACDC)
 with unsupervised learning, following CRISP-DM.
 
 | Deliverable | Files to hand in | Due | Status |
 |---|---|---|---|
-| 1. EDA (20 pts) | `Group01_EDA_Code.ipynb`, `Group01_EDA_Slides.pdf` | 4 Nov 2026 | Notebook written (two bonuses done); slides drafted in `slides/` |
-| 2. Clustering (60 pts) | `Group01_Clustering_Code.ipynb`, `Group01_Clustering_Report.pdf` | 3 Jan 2027 | Not started (report skeleton in `report/`) |
+| 1. EDA (20 pts) | `Group37_EDA_Code.ipynb`, `Group37_EDA_Slides.pdf` | 4 Nov 2026 | Notebook written (two bonuses done); slides drafted in `slides/` |
+| 2. Clustering (60 pts) | `Group37_Clustering_Code.ipynb`, `Group37_Clustering_Report.pdf` | 3 Jan 2027 | Four notebooks in `notebooks/Group37_Clustering_Code/`, report in `report/`, bonus pages in `interactive/`; being revised |
 | 3. Discussion (20 pts) | Individual in-person assessment | Jan 2027 | Nothing to produce |
 
 ## Set up
