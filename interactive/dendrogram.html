@@ -140,10 +140,26 @@ function shares(kind, rows) {
   return `<h2>${KINDS[kind]}</h2><div class="bar">${bar}</div><div class="muted">${list}</div>`;
 }
 
+function groupList() {
+  const colour = colourNodes(Number(element("cut").value));
+  const rows = groupRoots(Number(element("cut").value)).sort((a, b) => b.rows.length - a.rows.length).map((group) => {
+    const members = group.rows.length;
+    const active = group.rows.filter((row) => data.active[row]).length;
+    const counts = NAMES.segment.map((_, index) => group.rows.filter((row) => data.segment[row] === index + 1).length);
+    const top = counts.indexOf(Math.max(...counts));
+    return `<tr data-node="${group.id}" class="${group === selected ? "on" : ""}" tabindex="0">
+      <td><span style="color:${colour.get(group.id)}">&#9679;</span> ${members.toLocaleString("en")}
+      <div class="muted">mostly ${NAMES.segment[top]} (${Math.round(100 * counts[top] / members)}%)</div></td>
+      <td>${Math.round(100 * active / members)}%</td></tr>`;
+  }).join("");
+  return `<h2>Groups in this cut</h2><table class="groups"><tr><th>Members</th><th>Still active</th></tr>${rows}</table>
+    <p class="muted">Click a group to see its details below.</p>`;
+}
+
 function detail() {
   const rows = selected.rows;
   const active = rows.filter((row) => data.active[row]).length;
-  element("detail").innerHTML = `<h2>${selected.children.length ? "Branch" : selected.name}</h2>
+  element("detail").innerHTML = `${groupList()}<h2>${selected === root ? "All members" : selected.children.length ? "Selected branch" : selected.name}</h2>
     <p>${rows.length.toLocaleString("en")} members (${(100 * rows.length / data.ids.length).toFixed(1)}%),
     ${Math.round(100 * active / rows.length)}% still active</p>
     ${Object.keys(KINDS).map((kind) => shares(kind, rows)).join("")}
@@ -167,6 +183,12 @@ loadData().then((loaded) => {
     const target = event.target.closest("[data-node]");
     if (target) { selected = nodes[Number(target.dataset.node)]; draw(); }
   });
+  const openGroup = (event) => {
+    const target = event.target.closest("tr[data-node]");
+    if (target && (event.type === "click" || event.key === "Enter")) { selected = nodes[Number(target.dataset.node)]; draw(); }
+  };
+  element("detail").addEventListener("click", openGroup);
+  element("detail").addEventListener("keydown", openGroup);
   element("fold").addEventListener("click", () => {
     if (!selected.children.length) return;
     if (!folded.delete(selected.id)) folded.add(selected.id);
