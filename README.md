@@ -1,5 +1,10 @@
 # ACDC Member Segmentation (Group 01)
 
+[![Demo of the 3D cluster view and the interactive dendrogram](docs/media/demo.gif)](https://mohammadjalali.github.io/data_mining/)
+
+**Try it:** [3D cluster view](https://mohammadjalali.github.io/data_mining/clusters.html) ·
+[Interactive dendrogram](https://mohammadjalali.github.io/data_mining/dendrogram.html)
+
 Data mining project for the course assignment in `guide.md`: segment the members of a coworking space (ACDC)
 with unsupervised learning, following CRISP-DM.
 
