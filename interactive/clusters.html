@@ -33,6 +33,7 @@
         <option value="behaviour">behaviour cluster</option>
       </select>
     </fieldset>
+    <p class="muted">Tick to filter. A list with nothing ticked is ignored.</p>
     <div id="filters"></div>
     <fieldset>
       <legend>Members</legend>
@@ -78,7 +79,7 @@ function draw() {
   const status = element("status").value;
   const picked = { segment: chosen("segment"), value: chosen("value"), behaviour: chosen("behaviour") };
   shown = data.ids.map((_, row) => row).filter((row) =>
-    Object.keys(picked).every((name) => picked[name].has(data[name][row])) &&
+    Object.keys(picked).every((name) => !picked[name].size || picked[name].has(data[name][row])) &&
     (status === "all" || data.active[row] === Number(status)));
   const traces = NAMES[kind].map((_, index) => {
     const rows = shown.filter((row) => data[kind][row] === index + 1);
