@@ -1,0 +1,136 @@
+\chapter{Which variables matter for segmentation?}
+\label{ch:eleven}
+
+This chapter covers notebook section 10 (cells 54 to 56). Two principles for choosing features:
+\begin{itemize}
+  \item \textbf{Relevancy}: does the variable help tell members apart for the task?
+  \item \textbf{Redundancy}: does it carry the same information as another variable we already use?
+\end{itemize}
+Keep the relevant, drop the redundant. Both are checked here without any clustering.
+
+\section{Which numeric variables repeat each other (redundancy)?}
+\begin{qbox}{Q11.1}
+Why rank correlation, and what is the heatmap telling us?
+\end{qbox}
+
+\qpart{The idea in plain words}If two variables move together almost perfectly, one adds little. We measure this with Spearman (rank) correlation, because the variables are skewed (Q9.2) and Pearson would be fooled by the tails.
+
+\qpart{How it works}\code{df[num_cols].rank().corr()}: replace every value by its rank, then take the ordinary Pearson correlation of the ranks. This is exactly Spearman's $\rho$. \code{num_cols} are 10 variables: lifetime\_value, tenure\_days, plan\_days\_per\_week, addon\_breadth, n\_renewals, total\_visits, avg\_weekly\_visits, utilization\_ratio, recency\_days, age. The heatmap is annotated everywhere here (\code{annot=True, fmt=".2f"}), lower triangle only.
+
+\qpart{What we saw}Rank correlations (from the picture and the second table):
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+ & lifetime\_value & utilization\_ratio\\\midrule
+tenure\_days & 0.93 & 0.11\\
+plan\_days\_per\_week & 0.61 & $-0.14$\\
+addon\_breadth & 0.52 & 0.20\\
+n\_renewals & 0.59 & 0.14\\
+total\_visits & 0.77 & 0.60\\
+avg\_weekly\_visits & 0.29 & 0.84\\
+recency\_days & $-0.20$ & $-0.70$\\
+age & 0.01 & $-0.01$\\\bottomrule
+\end{tabular}
+\end{center}
+Other cells read from the heatmap: tenure\_days with total\_visits 0.77, total\_visits with avg\_weekly\_visits 0.75, avg\_weekly\_visits with recency\_days $-0.71$, total\_visits with recency\_days $-0.56$, total\_visits with addon\_breadth 0.48, tenure\_days with n\_renewals 0.59. (The table printed by the cell is only the two columns above, not the whole matrix.)
+
+\fig{M29_rank_corr.png}{0.7}{Rank-correlation heatmap of the 10 variables (redrawn from the final table, variables ordered so that similar ones sit together). Red means rising together, blue means moving in opposite directions, white means unrelated. Only the lower half is drawn. Two blocks stand out: value, tenure and total visits on one side, and utilization, weekly visits and recency on the other.}
+
+\qpart{What it means}
+\begin{itemize}
+  \item \code{lifetime_value} follows tenure (0.93), then total visits (0.77), plan length (0.61), renewals (0.59) and add-ons (0.52). Age is unrelated (0.01).
+  \item \code{utilization_ratio} follows weekly visits (0.84) and recency ($-0.70$, more recent means more usage). It is almost unrelated to value (0.09) and to tenure (0.11).
+  \item The pair \code{entitled_visits_last_period} and \code{plan_days_per_week} (Pearson 0.91, Spearman 0.88, Q9.2) is the one clearly redundant pair: the entitlement is set by the plan. It is not in \code{num_cols}, so it is not in this picture.
+  \item Redundancy is not only ``above 0.9'': \code{utilization_ratio} and \code{recency_days} ($-0.70$) are related but not the same thing, so both are kept for now.
+\end{itemize}
+
+\qpart{Why we decided so}Keep one of each redundant pair, and keep others while they carry a different idea. The opposite choice: drop at a lower threshold ($|r|$ above 0.7) if the clustering turned out unstable.
+
+\qpart{Check that it worked}Not applicable (it is a selection input). The same 0.93 appears in Q9.2.
+
+\section{Which categories explain value and usage (relevancy)?}
+\begin{qbox}{Q11.2}
+What is \code{eta2}, and why is it computed on ranks?
+\end{qbox}
+
+\qpart{The idea in plain words}\emph{Eta squared} answers: ``how much of the variation in a number is explained just by knowing the group?''. It is 0 if the groups have the same average (grouping tells you nothing). It is 1 if every member of a group has the same value and the groups differ. We use ranks of the number, so the huge values of \code{lifetime_value} do not dominate (same reason as in Q11.1).
+
+\qpart{How it works}
+\begin{center}\small
+\begin{minipage}{0.95\linewidth}
+\begin{verbatim}
+d = pd.DataFrame({"g": group, "y": y.rank()}).dropna()
+eta2 = ((group mean of y - overall mean of y) ** 2).sum()
+       / ((y - overall mean of y) ** 2).sum()
+\end{verbatim}
+\end{minipage}
+\end{center}
+\begin{itemize}
+  \item \code{d.groupby("g")["y"].transform("mean")} gives every member the average rank of its group.
+  \item The top part (between-group sum of squares) measures how far the group averages are from the overall mean. The bottom part is the total spread. The ratio is the share of the spread that is ``between groups''.
+  \item \code{cats} has seven groupings: plan tier, active or ended, tier $\times$ status (the two combined as text), country, industry, account type, gender. The result is computed for two targets: \code{lifetime_value} and \code{utilization_ratio}.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+grouping & lifetime\_value & utilization\_ratio\\\midrule
+plan tier & 0.40 & 0.04\\
+active / ended & 0.01 & 0.07\\
+tier $\times$ status & 0.43 & 0.14\\
+country & 0.04 & 0.00\\
+industry & 0.04 & 0.02\\
+account type & 0.00 & 0.00\\
+gender & 0.00 & 0.00\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tfig}{Two toy datasets for eta squared (made-up numbers). Each row of dots is a group, the vertical bar is the group mean. Left: the group means are far apart compared with the spread inside each group, so eta squared is high (near 0.8). Right: the groups overlap completely, so eta squared is near 0.}
+\begin{tikzpicture}
+  \foreach \ox/\m in {0/{0.3,1.4,2.5},7/{1.45,1.5,1.55}}{
+    \foreach [count=\i from 0] \mm in \m {
+      \foreach \d in {-0.35,-0.2,-0.05,0.1,0.25,0.38,-0.28,0.15}{ \pgfmathsetmacro{\yy}{\mm+\d*0.7*(1+0.3*\i)}  \fill[blue!70] (\ox+\i*2+0.5+\d*0.5,\yy) circle (0.05); }
+      \draw[orange,thick] (\ox+\i*2+0.1,\mm) -- (\ox+\i*2+0.9,\mm);
+      \node[font=\tiny,text=muted] at (\ox+\i*2+0.5,-0.3) {group \the\numexpr\i+1\relax};
+    }
+  }
+  \node[font=\scriptsize] at (3,3.1) {eta squared high (groups differ)}; \node[font=\scriptsize] at (10,3.1) {eta squared near 0 (groups overlap)};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{What it means}
+\begin{itemize}
+  \item Value is mostly plan tier (40\%) and tier with status (43\%).
+  \item Usage is a separate dimension: tier alone explains 4\% and status alone 7\%, but tier combined with status explains 14\%, because active dedicated\_desk and full\_time members hardly use their plan (Q10.6). The combination matters even though each part is weak (an \emph{interaction}).
+  \item Demographics are weak: gender and account type explain nothing, and country and industry 4\% of value.
+\end{itemize}
+
+\qpart{Why we decided so}Variables that explain almost nothing about how members differ (country, industry, gender, age, account type) are candidates to leave out of the clustering and use only to describe the groups afterwards. The opposite choice: keep them if marketing needs demographic segments, and then use a distance suited to categories.
+
+\qpart{Check that it worked}Sanity check: \code{gender} and \code{account type} come out at 0.00, which is what we would expect for variables with no link to the money columns.
+
+\section{What do we keep and what do we leave out?}
+\begin{qbox}{Q11.3}
+What is the final reading of section 10?
+\end{qbox}
+
+\qpart{The idea in plain words}(The notebook's first reading, which the group has to rewrite in its own words.)
+\begin{itemize}
+  \item \textbf{Describe how members differ} (candidates for clustering): \code{lifetime_value}, \code{tenure_days}, \code{utilization_ratio}, \code{recency_days}, plan tier, \code{addon_breadth}, \code{n_renewals}.
+  \item \textbf{Describe who they are} (descriptive only): country, industry, gender, age, account type.
+  \item \textbf{Redundant}: keep one of \code{entitled_visits_last_period} and \code{plan_days_per_week} (0.91).
+\end{itemize}
+
+\begin{tfig}{The variable choice. The three perspectives hold the variables that differ between members. The grey box outside holds the ``who they are'' variables, used only to describe the groups afterwards (their eta squared with value is at most 0.04).}
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \node[box,text width=3.1cm] at (0,0) {\textbf{Value}\\lifetime\_value\\plan tier\\n\_renewals};
+  \node[obox,text width=3.1cm] at (3.6,0) {\textbf{Behaviour}\\utilization\_ratio\\addon\_breadth};
+  \node[tbox,text width=3.1cm] at (7.2,0) {\textbf{Lifecycle}\\tenure\_days\\recency\_days};
+  \node[gbox,text width=3.3cm,dashed] at (11.0,0) {\textbf{Descriptive only}\\country, industry, gender, age, account type\\(eta$^2$ 0.00 to 0.04)};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{How it works, and what we saw}Markdown plus numbers from Q11.1 and Q11.2.
+
+\qpart{Why we decided so}Fewer, relevant variables per perspective are better than all variables at once (Q12.3). The opposite choice: cluster on everything and let the algorithm sort it out, which risks noise dimensions.
+
+\qpart{Check that it worked}The choice is consistent with chapter~\ref{ch:nine} (tier alone does not explain behaviour) and with chapter~\ref{ch:twelve} (age gets the largest share of z-scored distance, 15\%, although it is unrelated to value, so it should not be in a value perspective).

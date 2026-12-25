@@ -245,16 +245,12 @@ slides/*.snm
 slides/*.toc
 slides/*.vrb
 
-# course document build output (rebuild with `make` in docs/notebook_course/)
-docs/notebook_course/*.aux
-docs/notebook_course/*.log
-docs/notebook_course/*.out
-docs/notebook_course/*.toc
+classes/
 
-# EDA report build output (rebuild with `make eda-report`)
-eda_report/*.aux
-eda_report/*.log
-eda_report/*.out
-eda_report/*.toc
-eda_report/*.lof
-eda_report/*.lot
+.DS_Store
+
+# Tables passed between the Deliverable 2 notebooks
+data/d2_*.csv
+
+# Data of the interactive pages, built by scripts/build_site.py
+interactive/data.json

@@ -1,0 +1,185 @@
+\chapter{Univariate exploration: one variable at a time}
+\label{ch:eight}
+
+This chapter covers notebook section 7 (cells 36 to 41). \emph{Univariate} means ``one variable at a time''. We look at shape (histogram), spread and outliers (boxplot), skew, and the share of rare cases.
+
+Words used in this chapter:
+\begin{itemize}
+  \item \textbf{Quartiles}: Q1 (25\% of values are below), the median (50\%) and Q3 (75\%). The \textbf{IQR} is Q3 minus Q1, the width of the middle half.
+  \item \textbf{Tukey fences}: Q1 $-$ 1.5 $\times$ IQR and Q3 $+$ 1.5 $\times$ IQR. Values outside are outlier \emph{candidates}.
+  \item \textbf{Skew}: how lopsided a distribution is. Positive skew (right skew) means a long tail of large values. A perfectly symmetric shape has skew 0. Above about 1 is strongly skewed.
+  \item \textbf{Median versus mean}: the median is the middle value, so one huge value cannot move it. The mean is the sum divided by the count, so a huge value drags it up. When the mean is far above the median, the tail is pulling.
+\end{itemize}
+
+\section{What does each metric variable look like?}
+\begin{qbox}{Q8.1}
+Histogram plus boxplot for every metric variable. What do I read from them?
+\end{qbox}
+
+\qpart{The idea in plain words}The histogram shows how many members fall in each range. The boxplot underneath shows the same variable as a box (the middle half), a line (the median), whiskers (the fences) and dots (candidates for outliers). Together they show where most members are and how long the tail is.
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{plt.subplots(2, 7, figsize=(22, 6), gridspec_kw={"height_ratios": [3, 1]})}: a grid of 2 rows by 7 columns. The top row is three times taller than the bottom row.
+  \item \code{zip(axes[0], axes[1], metric_features)} pairs the top axis, the bottom axis and a variable name. (\code{zip} stops at the shortest list. This matters below.)
+  \item \code{sns.histplot(df[col], bins=40)} draws a histogram with 40 bins. \code{sns.boxplot(x=df[col], fliersize=2)} draws a horizontal boxplot with small dots.
+\end{itemize}
+
+\qpart{What we saw}One picture with 7 panels (cell 37): age, n\_colleagues\_on\_account, plan\_days\_per\_week, tenure\_days, recency\_days, total\_visits, avg\_weekly\_visits.
+\begin{itemize}
+  \item \code{age}: a bell shape centred in the mid-30s (about 20 to 60, a few dots up to 93).
+  \item \code{n_colleagues_on_account}: a tall bar at 0 (about 11,000 members), then falling, up to 9.
+  \item \code{plan_days_per_week}: four bars only, at 2, 3, 5, 7.
+  \item \code{tenure_days}: a big spike below about 100 days (new members), a flat plateau from 100 to about 1,000 days, and a second spike at 1,095 (the cap: members present since the first day of the records).
+  \item \code{recency_days}, \code{total_visits}, \code{avg_weekly_visits}: almost all members in the first bar, with a very long thin tail to the right (total\_visits up to 6,530, avg\_weekly\_visits up to 47.4).
+\end{itemize}
+
+\begin{openpoint}{11}
+The grid has 14 slots but only 7 variables are drawn: meeting\_room\_hours, event\_space\_hours, guest\_passes\_issued, entitled\_visits\_last\_period, actual\_visits\_last\_period, n\_renewals and lifetime\_value are not plotted. The reason is that \code{zip} stops at the shortest list (7 columns). The notebook's text about ``most visit, add-on and value variables'' being skewed relies on the table in Q8.2, not on this picture. See chapter~\ref{ch:sixteen}.
+\end{openpoint}
+
+The figure below draws the seven missing variables from the final table.
+
+\fig{M18_hist_rest.png}{1.0}{\label{fig:q81}The seven variables that the notebook grid does not draw (redrawn from the final table). Each column is one variable: histogram on top, boxplot underneath on the same horizontal axis. A tall bar at 0 and a boxplot full of dots to the right means ``most members are near zero and a few are huge''. \texttt{entitled\_visits\_last\_period} shows its four plan-length stripes, and \texttt{n\_renewals} falls step by step.}
+
+\begin{tfig}{A right-skewed curve. Most members sit on the left, but a long thin tail runs to the right. The median (orange) is where half the members are on each side. The mean (red) is pulled along the tail. The bigger the gap between them, the stronger the skew.}
+\begin{tikzpicture}
+  \draw[->,muted] (0,0) -- (11,0) node[right,font=\scriptsize] {value};
+  \draw[blue,thick,fill=softblue] (0.3,0) .. controls (0.9,3.3) and (1.7,2.6) .. (2.6,1.6) .. controls (3.6,0.8) and (5,0.45) .. (7.5,0.12) -- (10.3,0.03) -- (10.3,0) -- cycle;
+  \draw[orange,very thick] (1.8,0) -- (1.8,2.35) node[above,font=\scriptsize,text=orange] {median};
+  \draw[red,very thick] (3.6,0) -- (3.6,1.0) node[above,font=\scriptsize,text=red] {mean};
+  \draw[arr,red] (1.9,0.6) -- (3.5,0.6);
+  \node[font=\scriptsize,text=muted] at (7.5,1.5) {the tail pulls the mean};
+\end{tikzpicture}
+\end{tfig}
+
+\fig{M18b_mean_median.png}{0.62}{Real example: \texttt{lifetime\_value} on a logarithmic axis (redrawn). The orange line is the median (1,653) and the red line the mean (7,311). The gap between them is the skew. A log axis makes the two humps of the distribution visible.}
+
+\qpart{Why we decided so}Visual first, because a number can hide the shape (for example the spike at 1,095 days). The opposite choice: skip charts for binary variables (we do) and use counts instead (Q8.4).
+
+\qpart{Check that it worked}Not applicable (exploration).
+
+\section{How skewed is each variable, and how many members are ``outliers''?}
+\begin{qbox}{Q8.2}
+What do \code{skew}, \code{outside IQR fences} and the 63\% mean? And what is the ``5\% rule of thumb''?
+\end{qbox}
+
+\qpart{The idea in plain words}For each metric variable we compute its skew, its median and mean side by side, its maximum, and the share of values outside the Tukey fences. The second part asks a practical question: if we deleted every member who is outside the fences on any variable, how many members would be left?
+
+\qpart{How it works}
+\begin{itemize}
+  \item \code{tukey_share(s)}: \code{s.quantile([0.25, 0.75])} gives Q1 and Q3. The function returns the share of values below Q1 $-$ 1.5 IQR or above Q3 $+$ 1.5 IQR. The \code{|} is ``or''.
+  \item \code{df[metric_features].skew()} computes the skew per column.
+  \item \code{keep = pd.concat([...], axis=1).all(axis=1)}: for every feature, a True/False column ``not missing and not outside the fences''. \code{.all(axis=1)} keeps a member only if it is True for \emph{all} 14.
+  \item \code{(~keep).mean()}: the share removed. The rule of thumb says not to lose more than about 5\% of the rows.
+\end{itemize}
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+variable & skew & median & mean & max & outside IQR fences\\\midrule
+meeting\_room\_hours & 38.20 & 0.00 & 27.50 & 12,372.00 & 0.22\\
+lifetime\_value & 28.83 & 1,652.69 & 7,311.39 & 3,371,260.00 & 0.06\\
+avg\_weekly\_visits & 10.26 & 1.42 & 1.78 & 47.40 & 0.02\\
+event\_space\_hours & 9.19 & 0.00 & 5.18 & 602.80 & 0.12\\
+guest\_passes\_issued & 7.25 & 0.00 & 5.77 & 589.00 & 0.16\\
+total\_visits & 6.85 & 35.00 & 111.66 & 6,530.00 & 0.11\\
+recency\_days & 5.12 & 11.00 & 39.69 & 1,212.00 & 0.10\\
+n\_colleagues\_on\_account & 2.29 & 0.00 & 0.58 & 9.00 & 0.09\\
+n\_renewals & 1.42 & 0.00 & 1.02 & 6.00 & 0.01\\
+actual\_visits\_last\_period & 1.06 & 10.00 & 13.80 & 60.00 & 0.02\\
+plan\_days\_per\_week & 0.87 & 3.00 & 3.38 & 7.00 & 0.00\\
+entitled\_visits\_last\_period & 0.73 & 26.09 & 27.54 & 78.27 & 0.00\\
+tenure\_days & 0.65 & 283.00 & 374.95 & 1,095.00 & 0.00\\
+age & 0.44 & 34.00 & 34.75 & 93.00 & 0.01\\\bottomrule
+\end{tabular}
+\end{center}
+Printed: ``Dropping every member outside the IQR fences on ANY metric feature would remove 63\% of the members (rule of thumb: 5\%).''
+
+\fig{M19_skew.png}{1.0}{Left: skew of the 14 metric variables, longest bar first (redrawn from the final table). The dashed line is skew 1: anything to its right is strongly skewed. Right: the median (orange dot) and the mean (red dot) of the same variables on a ``symlog'' axis, in the same row order. A long grey line between the dots means the tail pulls the mean far from the median.}
+
+\qpart{What it means}
+\begin{itemize}
+  \item The tail variables have a mean far above the median: \code{lifetime_value} mean 7,311 against median 1,653; \code{meeting_room_hours} mean 27.5 against median 0.
+  \item Applying the IQR rule to every feature at once would remove 63\% of the members, far above 5\%. So the rule cannot be the default outlier treatment.
+  \item Many variables with median 0 (hours, passes) have a tight IQR (0 to 0 or close), so the fences sit at 0 and every non-user looks ``outside''. That is why \code{meeting_room_hours} shows 22\% outside. The IQR rule is not meaningful there.
+\end{itemize}
+
+\begin{openpoint}{12}
+The 63\% is not all outliers. The code also counts a member as removed if \emph{any} of the 14 values is missing (\code{~df[c].isna()}). Our rerun on the cleaned table: 25.7\% of members have at least one missing metric value, and 51.1\% are outside a fence on some variable when missing values are ignored. So 63\% mixes the two. The conclusion (the rule cannot be our default) still holds with 51\%. See Figure~\ref{fig:open_points} in chapter~\ref{ch:sixteen}.
+\end{openpoint}
+
+\qpart{Why we decided so}Evidence-based: inspect before treating. Do not remove just because a rule flags. The opposite choice: if the outliers were errors, removal or capping would be justified. They are not mostly errors (Q8.3).
+
+\qpart{Check that it worked}Not applicable. The decision ``keep, transform or cap in D2'' is carried forward in chapters~\ref{ch:twelve}, \ref{ch:thirteen} and~\ref{ch:fifteen}.
+
+\section{Are the extreme \texorpdfstring{\texttt{lifetime\_value}}{lifetime\_value} members errors, or our best members?}
+\begin{qbox}{Q8.3}
+``Inspect before removing: are the extreme lifetime values errors, or our best members?'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}Take the top 1\% of members by lifetime value, and compare them with everyone else on other variables. If they were data errors, they would look ordinary on tenure, visits and tier. If they are real top customers, they should have a long tenure, many visits and premium tiers.
+
+\qpart{How it works}\code{top = df.nlargest(int(len(df) * 0.01), "lifetime_value")}: \code{nlargest(n, col)} returns the \code{n} rows with the largest value, and \code{int(15109 * 0.01)} is 151 members. \code{df.drop(top.index)} is everyone else. Medians of four columns are put in a table.
+
+\qpart{What we saw}
+\begin{center}\tabsize
+\begin{tabular}{@{}lrr@{}}\toprule
+ & top 1\% by lifetime\_value & everyone else\\\midrule
+tenure\_days (median) & 927.0 & 280.0\\
+total\_visits & 149.0 & 35.0\\
+n\_renewals & 1.0 & 0.0\\
+lifetime\_value & 32,816.4 & 1,581.0\\\bottomrule
+\end{tabular}
+\end{center}
+Tier mix of the top 1\%: private\_office 0.43, flex 0.26, full\_time 0.15, hot\_desk 0.12, dedicated\_desk 0.03.
+
+\fig{M20_ltv_tail.png}{1.0}{Every member's lifetime value on a logarithmic axis, one row per tier (redrawn). Each dot is a member (spread up and down only so dots do not overlap). The dashed lines mark the 99th percentile (26,122), 100,000 and 1,000,000. Note the empty gap between the main cloud and 100,000, and the thin set of dots beyond it, which is 46 members (17 above 1,000,000).}
+
+\qpart{What it means}The top group stays about three times longer, visits four times more, and 43\% are private\_office (the most expensive tier). They look like real, long-standing, big customers. Removing them would delete the most valuable members, so for clustering they should be kept and handled with a transformation or a cap in D2.
+
+\begin{openpoint}{9}
+The top 1\% has a median of 32,816, but the largest value is 3,371,260. Our own check shows that 46 members have a value above 100,000 (17 above 1,000,000), while no member lies between 86,250 and 100,000. Those 46 are spread over all tiers (flex 18, full\_time 10, private\_office 6, dedicated\_desk 5, hot\_desk 5). A flex member with a million-euro lifetime value looks less credible than the group median suggests. The notebook's conclusion rests on the median of the top 151, which hides these 46. Also, 26\% of the top 1\% are flex and 12\% hot\_desk, whose typical value is far lower (Q9.5). They were not inspected one by one. See chapter~\ref{ch:sixteen}.
+\end{openpoint}
+
+\qpart{Why we decided so}Keep, do not delete. The opposite choice: if the extreme values turned out to be a unit error (for example cents instead of euros), they would be repaired, not kept.
+
+\qpart{Check that it worked}Not applicable (no data changed).
+
+\section{How are the categories and add-ons distributed?}
+\begin{qbox}{Q8.4}
+``Categorical variables: countplots ordered by frequency, looking for rare categories and high cardinality.'' (the notebook comment)
+\end{qbox}
+
+\qpart{The idea in plain words}For non-metric variables, bars show how many members are in each category. We look for tiny categories (too few members to form a group) and for variables with very many categories (\emph{high cardinality}, hard to one-hot encode).
+
+\qpart{How it works}\code{df[col].value_counts().index} gives the categories sorted by count. \code{sns.countplot(data=df, y=col, order=order)} draws a horizontal bar per category. The table is \code{df[flag_features].mean().mul(100).round(1).sort_values()}: the mean of True/False columns is the share of members using the add-on, times 100.
+
+\qpart{What we saw}Six bar charts (one picture, 2 rows by 3 columns, notebook cell 41). The bar lengths are read from the picture, because the cell does not print exact counts (except \code{is_active} True = 3,875, which appears in cell 47).
+\begin{itemize}
+  \item plan\_tier\_clean: flex and hot\_desk about 5,200 and 5,000, full\_time about 2,400, dedicated\_desk about 1,500, private\_office about 650.
+  \item gender\_clean: Female about 7,600, Male about 6,400, Unknown and Other about 500 each.
+  \item country\_clean: Portugal about 10,000. United Kingdom, Germany, Spain, France, Netherlands, Other (Europe), Unknown, Ireland: about 1,100 down to 250.
+  \item industry\_clean: Information Technology about 3,400. Consulting, Design \& Creative, Marketing \& PR about 1,900 each, down to Real Estate about 550.
+  \item is\_team\_account: False about 10,800, True about 4,200.
+  \item is\_active: False about 11,200, True 3,875 (25.6\%).
+\end{itemize}
+Add-on usage (\% of members using):
+\begin{center}\tabsize
+\begin{tabular}{@{}lr@{\qquad}lr@{}}\toprule
+add-on & \% & add-on & \%\\\midrule
+uses\_bike\_locker & 0.2 & uses\_day\_passes & 22.0\\
+uses\_event\_space & 12.0 & uses\_mail\_handling & 23.1\\
+uses\_storage & 14.8 & uses\_phone\_booths & 25.8\\
+uses\_guest\_passes & 18.2 & uses\_print & 32.3\\
+ & & uses\_meeting\_rooms & 34.1\\\bottomrule
+\end{tabular}
+\end{center}
+
+\fig{M21_addons.png}{0.7}{Share of members using each add-on, longest bar first (redrawn from the final table). The red dashed line marks 5\%. Add-ons to its left are rare. Only the bike locker (0.2\%) falls there.}
+
+\qpart{What it means}The plan tiers are very unbalanced (private\_office is the smallest). Portugal dominates the country variable, so country is weak for splitting. The bike locker is used by 0.2\% (about 30 members), so it carries almost no information. A near-constant column adds noise to a distance (see Q12.3).
+
+\qpart{Why we decided so}The categories were already merged in Q2.5, so the number of categories is now small (3, 5, 8, 11, 2, 2) and no variable has high cardinality. The opposite choice: merge small categories (for example Other and Unknown in gender) only if a model needs it. Not done here.
+
+\qpart{Check that it worked}The category counts match the ``categories after'' column of Q2.5 (3, 5, 8, 11).

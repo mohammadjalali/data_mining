@@ -1,13 +1,14 @@
 """Type-check the notebook, the dashboard and the scripts with mypy.
 
 Usage (from the project folder):
-    uv run python scripts/check_types.py                         # checks notebooks/Group01_EDA_Code.ipynb too
+    uv run python scripts/check_types.py                         # checks notebooks/Group37_EDA_Code.ipynb too
     uv run python scripts/check_types.py notebooks/Other.ipynb   # another notebook
 
 The notebook's code cells are joined into one temporary module, mypy runs on it, and every error is reported with
 the notebook cell it comes from (code cell number, line inside the cell), not with a line of the temporary file.
 Settings are in [tool.mypy] in pyproject.toml. Exit code 0 means no type errors.
 """
+
 import json
 import re
 import subprocess
@@ -40,10 +41,20 @@ def locate(line: int, spans: list[tuple[int, int, int]]) -> str:
 
 
 def main() -> int:
-    notebooks = [ROOT / a for a in sys.argv[1:]] or [ROOT / "notebooks" / "Group01_EDA_Code.ipynb"]
+    notebooks = [ROOT / a for a in sys.argv[1:]] or [
+        ROOT / "notebooks" / "Group37_EDA_Code.ipynb",
+        ROOT / "notebooks" / "Group37_EDA_Bonus.ipynb",
+    ]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
-        targets = [str(p) for p in (ROOT / "dashboard" / "app.py", *sorted((ROOT / "scripts").glob("*.py"))) if p.exists()]
+        targets = [
+            str(p)
+            for p in (
+                ROOT / "dashboard" / "app.py",
+                *sorted((ROOT / "scripts").glob("*.py")),
+            )
+            if p.exists()
+        ]
         spans_by_file = {}
         for nb in notebooks:
             module = Path(tmp) / (nb.stem.replace("-", "_") + "_code.py")
@@ -51,8 +62,23 @@ def main() -> int:
             module.write_text(source)
             spans_by_file[module.name] = (nb.name, spans)
             targets.append(str(module))
-        run = subprocess.run([sys.executable, "-m", "mypy", "--config-file", str(ROOT / "pyproject.toml"), "--python-executable", sys.executable,
-                              "--no-error-summary", "--show-column-numbers", *targets], capture_output=True, text=True, cwd=ROOT)
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "mypy",
+                "--config-file",
+                str(ROOT / "pyproject.toml"),
+                "--python-executable",
+                sys.executable,
+                "--no-error-summary",
+                "--show-column-numbers",
+                *targets,
+            ],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
         for raw in run.stdout.splitlines():
             m = re.match(r"(.+?\.py):(\d+):(?:\d+:)? (error|note|warning): (.*)", raw)
             if not m:

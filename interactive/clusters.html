@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D cluster view</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<header>
+  <h1>3D cluster view</h1>
+  <a href="index.html">Home</a><a href="dendrogram.html">Dendrogram</a>
+</header>
+<main>
+  <aside>
+    <fieldset>
+      <legend>Axes built from</legend>
+      <select id="view">
+        <option value="all">all 11 columns</option>
+        <option value="value">value columns</option>
+        <option value="behaviour">behaviour columns</option>
+      </select>
+      <div class="muted" id="kept"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Colour by</legend>
+      <select id="colour">
+        <option value="segment">final segment</option>
+        <option value="value">value cluster</option>
+        <option value="behaviour">behaviour cluster</option>
+      </select>
+    </fieldset>
+    <div id="filters"></div>
+    <fieldset>
+      <legend>Members</legend>
+      <select id="status">
+        <option value="all">all</option>
+        <option value="1">still active</option>
+        <option value="0">left</option>
+      </select>
+    </fieldset>
+    <button id="csv">Export members (CSV)</button>
+    <button id="png">Export picture (PNG)</button>
+    <button id="reset">Reset filters</button>
+  </aside>
+  <section>
+    <div class="muted" id="count">Loading...</div>
+    <div id="plot"></div>
+    <div class="muted">Drag to turn, scroll to zoom, click a point for details.</div>
+  </section>
+  <aside id="detail">
+    <h2>Details</h2>
+    <p class="muted">Click a point to see one member and their segment.</p>
+  </aside>
+</main>
+<script>
+let data;
+let shown = [];
+let listening = false;
+const element = (id) => document.getElementById(id);
+
+function buildFilters() {
+  element("filters").innerHTML = Object.keys(KINDS).map((kind) => `<fieldset><legend>${KINDS[kind]}</legend>${
+    NAMES[kind].map((name, index) => `<label><input type="checkbox" data-kind="${kind}" value="${index + 1}" checked>
+      <span style="color:${COLORS[index]}">&#9679;</span> ${index + 1}. ${name}</label>`).join("")}</fieldset>`).join("");
+}
+
+function chosen(kind) {
+  return new Set([...document.querySelectorAll(`input[data-kind="${kind}"]:checked`)].map((box) => Number(box.value)));
+}
+
+function draw() {
+  const view = data.views[element("view").value];
+  const kind = element("colour").value;
+  const status = element("status").value;
+  const picked = { segment: chosen("segment"), value: chosen("value"), behaviour: chosen("behaviour") };
+  shown = data.ids.map((_, row) => row).filter((row) =>
+    Object.keys(picked).every((name) => picked[name].has(data[name][row])) &&
+    (status === "all" || data.active[row] === Number(status)));
+  const traces = NAMES[kind].map((_, index) => {
+    const rows = shown.filter((row) => data[kind][row] === index + 1);
+    return {
+      type: "scatter3d", mode: "markers", name: title(kind, index + 1),
+      x: rows.map((row) => view.points[0][row]), y: rows.map((row) => view.points[1][row]),
+      z: rows.map((row) => view.points[2][row]), customdata: rows,
+      text: rows.map((row) => data.ids[row]), hovertemplate: "%{text}<extra>%{fullData.name}</extra>",
+      marker: { size: 2, color: COLORS[index], opacity: 0.6 },
+    };
+  });
+  const axis = (number) => ({ title: `PC${number} (${view.share[number - 1]}%)` });
+  Plotly.react("plot", traces, {
+    margin: { l: 0, r: 0, t: 0, b: 0 }, uirevision: element("view").value,
+    legend: { orientation: "h", itemsizing: "constant" },
+    scene: { xaxis: axis(1), yaxis: axis(2), zaxis: axis(3) },
+  }, { responsive: true });
+  if (!listening) {
+    element("plot").on("plotly_click", (event) => detail(event.points[0].customdata));
+    listening = true;
+  }
+  element("count").textContent = `${shown.length.toLocaleString("en")} of ${data.ids.length.toLocaleString("en")} members shown`;
+  element("kept").textContent = `3 axes keep ${view.share.reduce((a, b) => a + b, 0).toFixed(0)}% of the variance`;
+}
+
+function detail(row) {
+  const number = data.segment[row];
+  const same = data.ids.map((_, index) => index).filter((index) => data.segment[index] === number);
+  const active = same.filter((index) => data.active[index]).length;
+  element("detail").innerHTML = `<h2>${data.ids[row]}</h2>
+    <p><b style="color:${COLORS[number - 1]}">Segment ${title("segment", number)}</b><br>
+    Value: ${title("value", data.value[row])}<br>Behaviour: ${title("behaviour", data.behaviour[row])}<br>
+    ${data.active[row] ? "Still active" : "Left"}</p>
+    <h2>This segment</h2>
+    <p class="muted">${same.length.toLocaleString("en")} members, ${Math.round(100 * active / same.length)}% still active.
+    ${ABOUT[number - 1]}</p>
+    ${medianTable(data, same, "Member", row)}`;
+}
+
+function exportCsv() {
+  const head = ["member_id", "segment", "segment_name", "value_cluster", "behaviour_cluster", "active", ...data.columns];
+  const lines = shown.map((row) => [data.ids[row], data.segment[row], NAMES.segment[data.segment[row] - 1],
+    data.value[row], data.behaviour[row], data.active[row], ...data.columns.map((column) => data.values[column][row])].join(","));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv" }));
+  link.download = "acdc_members_filtered.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+loadData().then((loaded) => {
+  data = loaded;
+  buildFilters();
+  document.querySelector("main").addEventListener("change", draw);
+  element("csv").addEventListener("click", exportCsv);
+  element("png").addEventListener("click", () => Plotly.downloadImage("plot", { format: "png", filename: "acdc_clusters", width: 1400, height: 1000 }));
+  element("reset").addEventListener("click", () => {
+    document.querySelectorAll("input[type=checkbox]").forEach((box) => { box.checked = true; });
+    element("status").value = "all";
+    draw();
+  });
+  draw();
+}).catch((error) => { element("count").textContent = error.message; });
+</script>
+</body>
+</html>

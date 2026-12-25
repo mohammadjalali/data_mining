@@ -1,0 +1,46 @@
+\chapter{What data quality means for clustering}
+\label{ch:six}
+
+This chapter covers notebook section 5 (cell 33). It is a single table with no code. It connects each quality problem to a clustering consequence and says who handles it: this notebook or Deliverable 2.
+
+\section{Why do quality problems matter for clustering, and what is left for Deliverable 2?}
+\begin{qbox}{Q6.1}
+We cleaned a lot. What did we deliberately NOT do, and why?
+\end{qbox}
+
+\qpart{The idea in plain words}Clustering groups members by distance. Distance treats every number as real. So a placeholder looks like an extreme member, a spelling variant looks like a new category, and a single impossible point drags a mean-based algorithm (k-means) away from the real structure. We repair only what other columns let us repair with certainty. We leave the guesses (imputation, transformation, scaling, encoding) to Deliverable 2, where they can be compared on results.
+
+\qpart{How it works}Markdown table. Our reading of each row:
+\begin{center}\tabsize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}YYY@{}}\toprule
+quality issue & why it threatens clustering & handled here & left for D2\\\midrule
+spelling variants & each variant becomes its own category after one-hot encoding & merged (Q2.5) & encode\\
+placeholders (999, $-1$, 0) & they look like real numbers, so a missing value looks like an extreme member & converted to missing and flagged (Q4.2, Q4.6, Q4.9) & choose the fill-in (median, k-NN) and compare\\
+impossible values & single points pull a mean-based algorithm & set to missing (Q4.7, Q4.8) & decide cap versus transform for the real outliers\\
+missing values & most algorithms cannot run with gaps & counted, mechanism checked (Q4.12) & impute inside the pipeline\\
+skewed tails and different scales & distance is dominated by the largest-range variable & measured (Q8.2, Q12.1) & transform and scale\\
+flagged rows (dates, extreme visits) & kept on purpose & flagged (Q4.3) & test whether clusters change without them\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\qpart{What we saw}Numbers behind each row: 107 raw labels (12 + 19 + 33 + 43) became 27 categories (3 + 5 + 8 + 11). 3,352 members (21.7\%) broke at least one rule. 18.0\% of \code{lifetime_value} is unknown after the repairs. 63\% of members are flagged by the IQR rule combined with missing values (Q8.2, with a caveat). The top raw feature carries 88\% of the squared distance (Q12.1).
+
+\begin{tfig}{The pipeline and the border between the two deliverables. Blue boxes are done in this notebook (Deliverable 1): repair and flag. Orange boxes are left for Deliverable 2: impute, transform, scale, encode, then cluster. The dashed vertical line is the hand-over.}
+\begin{tikzpicture}[node distance=0.35cm,every node/.style={font=\scriptsize}]
+  \node[gbox,text width=1.3cm] (r) {raw data};
+  \node[box,text width=1.7cm,right=of r] (rf) {repair and flag};
+  \node[box,text width=1.7cm,right=of rf] (c) {clean table with gaps};
+  \node[obox,text width=1.3cm,right=0.8cm of c] (i) {impute};
+  \node[obox,text width=1.5cm,right=of i] (t) {transform, scale};
+  \node[obox,text width=1.3cm,right=of t] (e) {encode};
+  \node[tbox,text width=1.4cm,right=of e] (m) {cluster};
+  \foreach \a/\b in {r/rf,rf/c,c/i,i/t,t/e,e/m} \draw[arr] (\a) -- (\b);
+  \draw[dashed,muted] ($(c.east)!0.5!(i.west)$) ++(0,1) -- ++(0,-2);
+  \node[lab] at ($(rf)+(0,-1.2)$) {Deliverable 1};
+  \node[lab] at ($(t)+(0,-1.2)$) {Deliverable 2};
+\end{tikzpicture}
+\end{tfig}
+
+\qpart{Why we decided so}``Impute inside the pipeline'' means: fill the gaps using training information only inside the modelling steps, so the fill-in does not leak information and can be compared across methods. Decisions that depend on the model should be made with the model, not before.
+
+\qpart{Check that it worked}Not applicable. The table is a plan.

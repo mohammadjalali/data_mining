@@ -1,124 +1,55 @@
 \section{Introduction}
 
-ACDC (Amazing Creative Desk Coworking) wants to understand its members well enough to tailor
-marketing, pricing, and perks instead of treating everyone the same way. Deliverable 1 explored the
-member dataset (15,450 members after cleaning) from three perspectives: \emph{value} (what a member
-is worth), \emph{behavior} (how the space is used), and \emph{lifecycle and loyalty} (where the member
-is in their life with ACDC). It showed that retention is the central business issue, since 74\% of the
-members in the file have an end date, that is, they have already ended their membership at least once, and it built hypotheses about what natural
-groupings might look like. This report picks up where that exploration left off: it takes the cleaned
-dataset and the engineered features from Deliverable 1 and applies clustering to turn those hypotheses
-into a concrete, evidence-based segmentation that ACDC can act on.
+ACDC (Amazing Creative Desk Coworking) treats its members much the same way. It wants to know which kinds
+of members it has, so that prices, offers and service can fit them.
 
-\subsection{Data Preparation Decisions}
-
-Before any clustering can happen, the dataset needs to be trustworthy. We did not rely on noticing
-problems by eye. A column-by-column scan of the raw export with simple mechanical rules (wrong type,
-placeholder-like values, negative values, colliding spellings, very long tails, missing data) raised
-flags in 19 of the 31 columns, and checks written from the data dictionary found further problems. In
-total 3,478 members (22.5\%) break at least one validity rule. For each problem the notebook
-\texttt{Group01\_EDA\_Code.ipynb} shows the evidence, the decision, and the reason, and it applies
-every decision that needs no guessing. Table~\ref{tab:decisions} summarizes the most consequential
-ones. Values that would need a statistical guess (medians, ratios) are left unknown in the
-Deliverable 1 notebook and are filled in during the data preparation for this report.
-
-\begin{table}[h]
-    \centering
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.3cm}}
-        \toprule
-        Issue & Evidence & Decision \\
-        \midrule
-        Mixed date formats & 96--97\% of dates are YYYY-MM-DD, the rest DD/MM/YYYY; the one-line
-        parsing shortcut misreads 5,247 / 3,934 / 4,604 dates on pandas 3 &
-        Parse each format explicitly \\
-        Recency of 999 days (1,298 members) & 97.6\% of these members have a swipe date inside their
-        membership and a normal visit history & Treat as missing; use recency = extract date minus last
-        swipe for everyone \\
-        End date 1970-01-01 (3,954 members) & Unix zero date; their last swipes sit close to the extract
-        date (median 19 days), but 22\% have not swiped for 180+ days & Replace by an
-        \texttt{is\_active} flag, read as ``no end date'', not ``engaged'' \\
-        Lifetime value of exactly 0 (1,742 members) & They look like ordinary paying members (median
-        280 days of membership, normal visit counts) and the smallest positive value is 12 & Treat as
-        missing and impute from tenure within the plan tier \\
-        Colleagues = $-1$ (565 members) & Every valid individual account has 0 colleagues and every
-        valid team account has 1 or more & Individuals: 0; teams: unknown \\
-        Plan length of 0 or 9 days (97 members) & Each plan tier has exactly one real plan length &
-        Restore from the plan tier \\
-        Negative or impossible counts and hours & Totals match weekly average times weeks of membership
-        to within 10\% for 92.6\% of valid rows & Recompute visit totals; set impossible amounts to missing \\
-        \bottomrule
-    \end{tabular}
-    \caption{Main data preparation decisions. The full decision log, with 25 entries and the reasoning
-    for each, is in section 3.7 of the Deliverable 1 notebook.}
-    \label{tab:decisions}
-\end{table}
-
-We also did not assume that an odd value is a wrong one. A swipe dated after the end date can be a
-returning member, because the data dictionary defines the end date as the date the membership
-\emph{first} ended. Negative lifetime values are small amounts for members with few visits, which looks
-like refunds or credits, not flipped signs. Both groups of rows were kept. Rows we keep but do not fully trust carry flags into this report: 279
-inconsistent dates, 597 members whose start date is the first day of the records (so their tenure is a
-minimum), 151 repaired visit totals, and 189 members with more than a visit a day. The 152 members whose
-end date precedes their start date have their tenure set to missing. After the repairs and before any
-imputation, lifetime value is unknown for 2,782 members (18\%, including the zeros) and age for 700
-(4.5\%). Imputed values stay flagged, and the clusters will be compared with and without them.
-
-\paragraph{Duplicate member records.}
-While checking the shape and integrity of the dataset, we found that 15 of the 15,465 rows were second
-copies of a member (15,450 unique members), exact duplicates across every one of the 31 columns. Figure~\ref{fig:duplicates} shows three
-of these pairs. The pattern was not random: every single duplicate sat at the very tail of the file, in
-the last 15 rows, and each one mirrored an earlier row further up in the export.
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.95\textwidth]{figures/duplicate_rows_example.png}
-    \caption{Three examples of the 15 duplicate member records found in the raw export. In every case
-    the second copy sits at the tail of the file (row positions above 15,450) and matches the earlier
-    row on every column. Screenshot generated directly from the raw \texttt{acdc\_members.csv} export.}
-    \label{fig:duplicates}
-\end{figure}
-
-That pattern points to an export artifact, most likely a batch that got appended to the end of the file
-a second time, rather than 15 members who legitimately have two separate records. A genuine second
-record of the same member would differ from the first in at least one value, and none of these do. If we
-had left them in, each affected member would have been counted twice in every distance calculation and
-every cluster centroid. The effect would have been small in absolute terms, since 15 rows is about 0.1
-percent of the dataset, but there is no reason to accept even a small, avoidable bias when the fix is
-straightforward.
-
-We removed the duplicates by keeping the first occurrence of each \texttt{member\_id} and dropping the
-rest:
-
-\begin{verbatim}
-df = df.drop_duplicates(subset="member_id", keep="first").reset_index(drop=True)
-\end{verbatim}
-
-We deduplicated on \texttt{member\_id} rather than requiring every column to match, because
-\texttt{member\_id} is the actual entity key in this dataset: one member corresponds to one row. After this step the dataset went from 15,465 to 15,450 rows, and that is the version
-carried forward into the feature engineering and clustering work in this report.
-
-\subsection{Feature Engineering Carried Forward}
-
-Deliverable 1 built five engineered features, each justified by what it captures and by the pattern it
-showed in the data: the utilization ratio (actual divided by entitled visits), tenure in days (measured
-to the extract date of 1 January 2024 for active members), add-on breadth (the number of different
-services used), value per visit, and an RFM composite. Together with recency (days from the last badge
-swipe to the extract date) and the active flag, they feed three perspectives:
+In Deliverable 1 we explored and cleaned the member data. The file had 15,465 rows. We removed 356 repeated
+members (15 with the same id and 341 copies under another id), which left 15,109. Three findings shape this report:
 
 \begin{itemize}
-    \item \textbf{Value:} lifetime value (signed log transform) and plan tier; value per visit is a candidate
-    input to be tested.
-    \item \textbf{Behavior:} utilization ratio, average weekly visits, recency, add-on breadth.
-    \item \textbf{Lifecycle and loyalty:} tenure, number of renewals, active flag.
+    \item 74\% of the members have an end date, so keeping members is the main business problem.
+    \item Lifetime value follows tenure closely (rank correlation 0.93), but it says little about how much
+    a member uses the space. Value and behaviour must be looked at separately.
+    \item Gender, age and account type explain almost nothing about value or use. We use them to describe
+    segments, not to build them.
 \end{itemize}
 
-The variable analysis in Deliverable 1 supports this split. Lifetime value follows tenure and plan tier
-closely (rank correlation 0.93 with tenure) but is almost unrelated to utilization (0.10), so the value
-and behavior perspectives carry different information. Gender, age, and account type explain almost none
-of the variation in value or usage, so demographics are used to describe the segments, not to form them.
-A quick k-means preview in Deliverable 1 (preview only, on the 12,496 members with all seven features known,
-with the silhouette computed on a sample of 1,500) showed moderate separation that stays flat from three to
-seven groups (mean silhouette 0.32 to 0.35), which suggests four to six groups. The clustering in this report
-tests that hypothesis with proper algorithms and validation.
+We also wrote five guesses about the groups we expected: H1 established high-value members, H2 paying but
+absent members, H3 new engaged regulars, H4 short-stay light users and H5 add-on heavy members.
+Section~\ref{sec:results} checks them.
+
+\subsection{Data preparation}
+
+Clustering needs no gaps and comparable columns. We tested each fill by hiding known values, filling them,
+and measuring the error.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{3.6cm}L{7.2cm}L{4.6cm}}
+\toprule
+Problem & What we found & What we did \\
+\midrule
+Lifetime value missing for 2,718 members (18\%) & They have longer tenure and more renewals, so the gap is
+not random. Error: 1.09 with the plan median, 0.36 with the 30 most similar members (KNN). & KNN fill, and a
+flag on these members. \\
+Tenure missing (148) & Start and end dates contradict each other. Error in days: 291 with the median, 40
+with KNN. & KNN fill. \\
+Renewals (64) and plan tier (102) missing & KNN beats the simple fill in both tests. & KNN fill. \\
+Add-on hours and passes missing & Only users of the add-on have gaps. & Median of users. \\
+Very long tails (skew up to 62) & A few members are hundreds of times larger than most. & Signed log. It
+also works for the 81 negative values. \\
+Different units & Without scaling, one column carries almost all the distance. & Standard scaling. \\
+Extreme members (86) & They are worth about 95 times more than a typical member. & Kept. They are customers
+ACDC cares about. \\
+Columns that repeat each other & Plan days repeat plan tier (0.99). Actual visits repeat weekly visits (0.93).
+& Removed one of each pair. \\
+\bottomrule
+\end{tabular}
+\caption{Main preparation decisions. Errors for lifetime value are on the log scale.}
+\end{table}
+
+We dropped the RFM score, although Deliverable 1 built it. It mixes recency, visits and value into one number,
+and we want to see each of them in the profiles.
+
+A first clustering on all 16 prepared columns gave five groups with a low silhouette (0.27). The groups were not
+very separate, so we split the columns into two perspectives.

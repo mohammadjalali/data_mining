@@ -1,23 +1,32 @@
 \documentclass[11pt]{article}
 
-\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[a4paper, margin=2.2cm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage[sfdefault]{carlito}
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small]{caption}
 \usepackage{titlesec}
 \usepackage{parskip}
-
-\title{ACDC Member Segmentation \\ \large Clustering Analysis Report}
-\author{Group 01}
-\date{\today}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
 
 \begin{document}
 
-\maketitle
+\begin{center}
+{\LARGE ACDC Member Segmentation}\\[4pt]
+{\large Clustering Report, Data Mining, Group 37}\\[4pt]
+Mohammad Arani (20250438) \quad Joseth Manuel (20260524)
+\end{center}
+
+\vspace{1cm}
+\tableofcontents
+\newpage
 
 \input{sections/executive_summary}
 \input{sections/introduction}

@@ -1,5 +1,68 @@
 \section{Methodology}
 
-\textit{Placeholder: feature selection process per perspective, algorithm selection and why each one
-was chosen, parameter tuning approach (e.g. elbow, silhouette, gap statistic for choosing $k$), and how
-the multiple clustering methods were compared against each other.}
+\subsection{Two perspectives}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{2.4cm}L{4.8cm}L{7.8cm}}
+\toprule
+Perspective & Question & Columns \\
+\midrule
+Value & How much is a member worth? & lifetime value, value per visit, plan tier, number of renewals \\
+Behaviour & How do they use the space? & weekly visits, days since last visit, share of plan used, meeting-room
+hours, event-space hours, guest passes, number of add-ons \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We left tenure out of value because it almost repeats lifetime value. We put the add-ons in behaviour because
+using an add-on is a way of using the space. In the value perspective we set aside the 81 members with a
+negative lifetime value. They formed their own cluster for every number of clusters we tried, and we do not
+know if the value is a refund or an error.
+
+\subsection{Algorithms}
+
+In each perspective we compared k-means with hierarchical clustering using single, complete, average and Ward
+linkage. Hierarchical clustering is slow on 15,000 members, so k-means first made 20 small groups and the
+linkage joined them. K-means used k-means++ with 10 starts.
+
+We judged the results with R\textsuperscript{2} (the share of the differences between members that the clusters
+explain), inertia (elbow), average silhouette and the size of the smallest cluster. We did not want clusters
+below 5\% of members, because ACDC cannot build an offer for a tiny group.
+
+\subsection{Choosing the number of clusters}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/k_value.png}\\
+\includegraphics[width=0.82\textwidth]{figures/k_behaviour.png}
+\caption{Elbow and silhouette for value (top) and behaviour (bottom).}
+\end{figure}
+
+\textbf{Value: 4 clusters.} R\textsuperscript{2} rises quickly up to 4 (0.63) and slowly after that. Two or
+three clusters have a better silhouette (0.42 and 0.37 against 0.33), but they explain less (0.41 and 0.54).
+
+\textbf{Behaviour: 5 clusters.} R\textsuperscript{2} rises up to 5 (0.66), the silhouette is the best or near
+it (0.39), and every cluster has at least 7.5\% of members.
+
+\subsection{Merging the perspectives}
+
+Four value clusters and five behaviour clusters give 20 combinations, too many to use. We took the centre of
+each combination and clustered the 20 centres. We tried Ward, as in the course lab, and k-means where large
+combinations weigh more. The scores below are measured on the members.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+6 segments & Inertia & R\textsuperscript{2} & Silhouette & Smallest segment \\
+\midrule
+Weighted k-means on the centres & 62,805 & 0.62 & 0.31 & 7.5\% \\
+Ward on the centres & 83,514 & 0.50 & 0.29 & 1.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We chose k-means. Ward treats all 20 combinations as equal, so very small ones count as much as large ones,
+and it made a segment with 1\% of members. We chose 6 segments because R\textsuperscript{2} rises up to 6
+(0.40 with 3, 0.58 with 5, 0.62 with 6) and hardly after that (0.64 with 7), and all six are above 5\%.
