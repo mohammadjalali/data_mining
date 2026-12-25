@@ -11,8 +11,7 @@
 
 Report: 1 contents page, 7 pages of content (limit 10), 1 page of annexes.
 
-**Not committed yet:** notebook 04, the new tests in notebook 03, the report changes, the report
-figures and this note. The last pushed commit is `b63720c`.
+All of this is committed and pushed. The PDF is not in git, so build it with the command above.
 
 The report figures are copies of notebook outputs. If you change a chart in a notebook, the report does
 **not** update by itself.
