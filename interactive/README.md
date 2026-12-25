@@ -12,4 +12,5 @@ Then open http://localhost:8000. Opening the files directly does not work.
 
 ## Online version
 
-GitHub Pages serves a ready copy from the branch `pages-site`.
+GitHub Pages publishes this folder on every change to `main` (`.github/workflows/pages.yml`).
+After the data changes, run the build script again and commit `data.json`.
