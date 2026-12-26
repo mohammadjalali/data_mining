@@ -263,7 +263,9 @@ def main() -> int:
     replace: dict[
         Path, Path
     ] = {}  # notebook in the repo -> the executed copy that is shipped instead
-    bonus = ROOT / "notebooks" / f"Group{g}_EDA_Bonus.ipynb"  # runs after the main notebook, which writes its input table
+    bonus = (
+        ROOT / "notebooks" / f"Group{g}_EDA_Bonus.ipynb"
+    )  # runs after the main notebook, which writes its input table
     to_ship = (
         [notebook, bonus]
         if d1
@@ -333,12 +335,7 @@ def main() -> int:
     if second_target.exists():
         produced.append(second_target)
 
-    support = (
-        COMMON
-        + DASHBOARD
-        + DATA_ALWAYS
-        + [f"notebooks/{notebook_name}"]
-    )
+    support = COMMON + DASHBOARD + DATA_ALWAYS + [f"notebooks/{notebook_name}"]
     if d1:
         support += ["slides", f"notebooks/{bonus.name}"]
     else:

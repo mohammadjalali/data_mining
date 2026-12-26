@@ -21,19 +21,30 @@ SEED: int = 42
 
 PERSPECTIVES: dict[str, list[str]] = {
     "value": ["lifetime_value", "value_per_visit", "plan_tier", "n_renewals"],
-    "behaviour": ["avg_weekly_visits", "recency_days", "utilization_ratio",
-                  "meeting_room_hours", "event_space_hours", "guest_passes_issued", "addon_breadth"],
+    "behaviour": [
+        "avg_weekly_visits",
+        "recency_days",
+        "utilization_ratio",
+        "meeting_room_hours",
+        "event_space_hours",
+        "guest_passes_issued",
+        "addon_breadth",
+    ],
 }
 
 
 def fit_kmeans(data: pd.DataFrame, k: int) -> KMeans:
     """K-means with the same settings as in the notebooks."""
-    return KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=SEED).fit(data)
+    return KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=SEED).fit(
+        data
+    )
 
 
 def scale(data: pd.DataFrame) -> pd.DataFrame:
     """Standard scaling that keeps the names."""
-    return pd.DataFrame(StandardScaler().fit_transform(data), columns=data.columns, index=data.index)
+    return pd.DataFrame(
+        StandardScaler().fit_transform(data), columns=data.columns, index=data.index
+    )
 
 
 def projection(data: pd.DataFrame) -> dict[str, Any]:
@@ -64,7 +75,9 @@ def cell_tree(data: pd.DataFrame, labels: pd.DataFrame) -> dict[str, Any]:
     position = {name: number for number, name in enumerate(centres.index)}
     return {
         "linkage": np.round(linkage(centres, method="ward"), 4).tolist(),
-        "names": [f"V{name.split('-')[0]} B{name.split('-')[1]}" for name in centres.index],
+        "names": [
+            f"V{name.split('-')[0]} B{name.split('-')[1]}" for name in centres.index
+        ],
         "leaf": key.map(position).tolist(),
     }
 
@@ -91,7 +104,9 @@ def build() -> dict[str, Any]:
     return {
         "ids": ids.tolist(),
         "columns": columns,
-        "values": {column: members.loc[ids, column].round(2).tolist() for column in columns},
+        "values": {
+            column: members.loc[ids, column].round(2).tolist() for column in columns
+        },
         "segment": segments.loc[ids].astype(int).tolist(),
         "value": labels["value"].astype(int).tolist(),
         "behaviour": labels["behaviour"].astype(int).tolist(),
@@ -115,7 +130,13 @@ def main() -> None:
     target = ROOT / "interactive" / "data.json"
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
-    print("members:", len(data["ids"]), "| size:", round(target.stat().st_size / 1e6, 1), "MB")
+    print(
+        "members:",
+        len(data["ids"]),
+        "| size:",
+        round(target.stat().st_size / 1e6, 1),
+        "MB",
+    )
     for name, view in data["views"].items():
         print(name, "3 components keep", round(sum(view["share"]), 1), "%")
 

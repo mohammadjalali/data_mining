@@ -245,7 +245,9 @@ with tab_cmp:
     metric = pick(m, "Metric", {name: name for name in METRICS}, "cmp_metric")
     column, func = METRICS[metric]
     if row == col:
-        st.error("Rows and columns cannot be the same category. Pick two different ones.")
+        st.error(
+            "Rows and columns cannot be the same category. Pick two different ones."
+        )
     else:
         grid = (
             view.groupby([row, col], observed=True)[column]
