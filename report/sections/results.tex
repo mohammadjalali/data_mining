@@ -11,55 +11,46 @@ At the chosen number of clusters & k-means & Ward & complete & average \\
 \midrule
 Value, R\textsuperscript{2} & 0.63 & 0.58 & 0.57 & 0.46 \\
 Value, silhouette & 0.33 & 0.31 & 0.28 & 0.38 \\
-Behaviour, R\textsuperscript{2} & 0.66 & 0.62 & 0.62 & 0.62 \\
-Behaviour, silhouette & 0.39 & 0.39 & 0.40 & 0.40 \\
+Behavior, R\textsuperscript{2} & 0.66 & 0.62 & 0.62 & 0.62 \\
+Behavior, silhouette & 0.39 & 0.39 & 0.40 & 0.40 \\
 \bottomrule
 \end{tabular}
-\caption{Single linkage is left out: it was far worse (R\textsuperscript{2} 0.17 and 0.28).}
+\caption{Single linkage is left out: it was far worse.}
 \end{table}
 
 K-means explains the most in both perspectives. Some methods have a slightly better silhouette, but they make a
-cluster below 5\%. K-means and Ward agree reasonably well (adjusted Rand index 0.68 for value and 0.76 for
-behaviour, where 1 means the same groups).
+cluster below 5\%. K-means and Ward agree reasonably well in both perspectives (adjusted Rand index).
 
-The \textbf{value} clusters are: low value without renewals (39\%), middle value (34\%), high value with very
-few visits (14\%) and highest value with the most renewals (13\%). The \textbf{behaviour} clusters are: rare
-visitors without add-ons (43\%), frequent visitors without add-ons (27\%), meeting-room users (13\%),
-meeting-room and guest-pass users (9\%) and event users (8\%).
+The \textbf{value} clusters are: low value without renewals, middle value, high value with very few visits and
+highest value with the most renewals. The \textbf{behavior} clusters are: rare visitors without add-ons,
+frequent visitors without add-ons, meeting-room users, meeting-room and guest-pass users and event users.
 
 \subsection{The final segments}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{figures/segment_profile.png}
-\caption{Typical (median) member of each segment. Colour shows the distance from the average member. Plan tier
-goes from 1 (hot desk) to 5 (private office). Recency and visits of members who left refer to their time as members.}
-\end{figure}
+\textbf{1. Short stays.} The typical one stays only a short time, visits a few times and never renews.
+They use little of their plan and few add-ons. Lifetime value is low, and few are still active.
 
-\textbf{1. Short stays (31\%).} The typical one stays about two months, makes 6 visits and never renews.
-They use about a third of their plan and few add-ons. Lifetime value is low (about 300). Only 12\% are still active.
+\textbf{2. Regular desk users.} They come regularly and use most of their plan, but rarely
+meeting rooms or events. They stay less than a year and usually renew once. Their value is modest.
 
-\textbf{2. Regular desk users (25\%).} They come twice a week and use most of their plan (84\%), but rarely
-meeting rooms or events. They stay about eight months and renew once. They are worth about 1,400.
+\textbf{3. Frequent meeting users.} They come often, use meeting rooms and stay for more than a year.
+They hold more lifetime value than any other segment.
 
-\textbf{3. Frequent meeting users (15\%).} They come three times a week, use meeting rooms and stay about 19
-months. They hold 31\% of all lifetime value, more than any other segment.
+\textbf{4. Paying but absent.} They have high plans and high value, but they rarely come and use
+almost none of their plan. Most are still active. We filled more of their lifetime values than in other
+segments.
 
-\textbf{4. Paying but absent (12\%).} They have high plans and high value (about 8,000), but they come 0.2 times
-a week and use 5\% of their plan. 88\% are still active. A quarter of their lifetime values were filled by us,
-more than in other segments.
+\textbf{5. Guest hosts.} All of them issue many guest passes. They also use meeting rooms and
+come often.
 
-\textbf{5. Guest hosts (9\%).} All of them issue guest passes (typically 26). They also use meeting rooms and
-come 2.4 times a week.
-
-\textbf{6. Event users (8\%).} All of them book the event space (typically 44 hours) and many use meeting rooms
-for long hours. They come less often (1.25 a week) but have the highest typical value (about 8,700).
+\textbf{6. Event users.} All of them book the event space and many use meeting rooms
+for long hours. They come less often but have the highest typical value.
 
 \textbf{Where the perspectives disagree.} Segment 4 is high on value and low on use, so neither view alone
-describes it. In segments 3, 5 and 6 the value varies, and behaviour decides the segment.
+describes it. In segments 3, 5 and 6 the value varies, and behavior decides the segment.
 
 \textbf{Who they are.} Gender and team accounts are the same in every segment. Segments 1 and 2 are mostly
-Portuguese (78\% and 75\%), while segments 3 to 6 are less so (55\% to 58\%) and include more members from
+Portuguese, while segments 3 to 6 are less so and include more members from
 Germany and the United Kingdom. Segment 4 has more members from consulting and finance, and segment 2 more from
 design. These differences are small.
 
@@ -77,28 +68,28 @@ Segment & Members & Still active & Share of lifetime value & Share of active mem
 6. Event users & 1,129 & 170 & 21\% & 4\% \\
 \bottomrule
 \end{tabular}
-\caption{The top 1\% of members hold 41\% of all lifetime value, so these shares depend on a few very large
-accounts. The 81 members with negative value are not included.}
+\caption{Size and value of each segment. A few very large accounts hold a large part of all lifetime value, so these
+shares depend on them. Members with negative value are not included.}
+\label{tab:worth}
 \end{table}
 
 \subsection{How good are the segments?}
 
-\textbf{They explain more than one perspective.} On all 11 columns, the value clusters explain 0.43, the
-behaviour clusters 0.50 and the six segments 0.62. More groups explain more, so part of this gain is expected.
+\textbf{They explain more than one perspective.} On the value and behavior columns together, the six segments
+explain clearly more than the value clusters or the behavior clusters. More groups explain more, so part of this gain is expected.
 
-\textbf{They are stable.} We repeated the clustering and the merging on 10 random samples of the members. The
-segments stayed almost the same (adjusted Rand index 0.99).
+\textbf{They are stable.} We repeated the clustering and the merging on random samples of the members. The
+segments stayed almost the same.
 
-\textbf{The differences are real.} A Kruskal-Wallis test on each of the 11 columns gives p $<$ 0.001. With
-15,000 members almost any difference passes, so the effect size matters more. Epsilon squared is between 0.36
-(plan tier) and 0.70 (lifetime value and value per visit), which is large. These columns built the segments,
+\textbf{The differences are real.} A Kruskal-Wallis test is significant for every column used.
+With this many members almost any difference passes, so the effect size matters more. Epsilon squared is large
+for all of them, highest for lifetime value and value per visit. These columns built the segments,
 so this describes them and does not prove them. Columns we did not use are a fairer check: being active differs
-strongly (Cram\'er's V 0.54), country and industry differ slightly (0.10 and 0.12), and gender and team account
-do not differ (p 0.18 and 0.88).
+strongly (Cram\'er's V), country and industry differ only slightly, and gender and team account do not differ.
 
-\textbf{They are not fully separate.} The silhouette is 0.31. The merge method also matters: k-means and Ward on
-the centres agree only moderately (0.43). Figure~\ref{fig:pca} shows the segments on two PCA axes, which keep
-61\% of the variance. A t-SNE map in the notebooks shows the same pattern.
+\textbf{They are not fully separate.} The silhouette is low. The merge method also matters: k-means and Ward on
+the centers agree only moderately. Figure~\ref{fig:pca} shows the segments on two PCA axes, which keep more than half of
+the variance. A t-SNE map in the notebooks shows the same pattern.
 
 \begin{figure}[H]
 \centering

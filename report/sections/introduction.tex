@@ -1,15 +1,15 @@
 \section{Introduction}
 
-ACDC (Amazing Creative Desk Coworking) treats its members much the same way. It wants to know which kinds
-of members it has, so that prices, offers and service can fit them.
+In this project we look for the kinds of members at ACDC (Amazing Creative Desk Coworking). Today they are all
+treated much the same way. We want prices, offers and service to fit each kind.
 
-In Deliverable 1 we explored and cleaned the member data. The file had 15,465 rows. We removed 356 repeated
-members (15 with the same id and 341 copies under another id), which left 15,109. Three findings shape this report:
+In Deliverable 1 we explored and cleaned the member data. We removed repeated members, both with the same id and
+copies under another id. Three findings shape this report:
 
 \begin{itemize}
-    \item 74\% of the members have an end date, so keeping members is the main business problem.
-    \item Lifetime value follows tenure closely (rank correlation 0.93), but it says little about how much
-    a member uses the space. Value and behaviour must be looked at separately.
+    \item Most members have an end date, so keeping members is the main business problem.
+    \item Lifetime value follows tenure closely, but it says little about how much
+    a member uses the space. Value and behavior must be looked at separately.
     \item Gender, age and account type explain almost nothing about value or use. We use them to describe
     segments, not to build them.
 \end{itemize}
@@ -29,27 +29,20 @@ and measuring the error.
 \toprule
 Problem & What we found & What we did \\
 \midrule
-Lifetime value missing for 2,718 members (18\%) & They have longer tenure and more renewals, so the gap is
-not random. Error: 1.09 with the plan median, 0.36 with the 30 most similar members (KNN). & KNN fill, and a
+Lifetime value missing for many members & They have longer tenure and more renewals, so the gap is
+not random. The error was much smaller with the most similar members (KNN) than with the plan median. & KNN fill, and a
 flag on these members. \\
-Tenure missing (148) & Start and end dates contradict each other. Error in days: 291 with the median, 40
-with KNN. & KNN fill. \\
-Renewals (64) and plan tier (102) missing & KNN beats the simple fill in both tests. & KNN fill. \\
+Tenure missing & Start and end dates contradict each other. KNN was far more accurate than the median. & KNN fill. \\
+Renewals and plan tier missing & KNN beats the simple fill in both tests. & KNN fill. \\
 Add-on hours and passes missing & Only users of the add-on have gaps. & Median of users. \\
-Very long tails (skew up to 62) & A few members are hundreds of times larger than most. & Signed log. It
-also works for the 81 negative values. \\
+Very long tails & A few members are far larger than most. & Signed log. It also works for negative values. \\
 Different units & Without scaling, one column carries almost all the distance. & Standard scaling. \\
-Extreme members (86) & They are worth about 95 times more than a typical member. & Kept. They are customers
-ACDC cares about. \\
-Columns that repeat each other & Plan days repeat plan tier (0.99). Actual visits repeat weekly visits (0.93).
+Extreme members & They are worth far more than a typical member. & Kept. They are customers we care about. \\
+Columns that repeat each other & Plan days repeat plan tier. Actual visits repeat weekly visits.
 & Removed one of each pair. \\
 \bottomrule
 \end{tabular}
-\caption{Main preparation decisions. Errors for lifetime value are on the log scale.}
+\caption{Main preparation decisions. }
 \end{table}
 
-We dropped the RFM score, although Deliverable 1 built it. It mixes recency, visits and value into one number,
-and we want to see each of them in the profiles.
-
-A first clustering on all 16 prepared columns gave five groups with a low silhouette (0.27). The groups were not
-very separate, so we split the columns into two perspectives.
+A first clustering on all prepared columns gave groups with a low silhouette. The groups were not very separate, so we split the columns into two perspectives.

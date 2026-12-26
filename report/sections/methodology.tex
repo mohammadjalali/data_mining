@@ -9,26 +9,30 @@
 Perspective & Question & Columns \\
 \midrule
 Value & How much is a member worth? & lifetime value, value per visit, plan tier, number of renewals \\
-Behaviour & How do they use the space? & weekly visits, days since last visit, share of plan used, meeting-room
+Behavior & How do they use the space? & weekly visits, days since last visit, share of plan used, meeting-room
 hours, event-space hours, guest passes, number of add-ons \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-We left tenure out of value because it almost repeats lifetime value. We put the add-ons in behaviour because
-using an add-on is a way of using the space. In the value perspective we set aside the 81 members with a
+We left tenure out of value because it almost repeats lifetime value. We put the add-ons in behavior because
+using an add-on is a way of using the space. In the value perspective we set aside the few members with a
 negative lifetime value. They formed their own cluster for every number of clusters we tried, and we do not
 know if the value is a refund or an error.
 
 \subsection{Algorithms}
 
 In each perspective we compared k-means with hierarchical clustering using single, complete, average and Ward
-linkage. Hierarchical clustering is slow on 15,000 members, so k-means first made 20 small groups and the
-linkage joined them. K-means used k-means++ with 10 starts.
+linkage. Hierarchical clustering is slow with this many members, so k-means first made many small groups and the
+linkage joined them. K-means used k-means++ with several starts.
 
 We judged the results with R\textsuperscript{2} (the share of the differences between members that the clusters
-explain), inertia (elbow), average silhouette and the size of the smallest cluster. We did not want clusters
-below 5\% of members, because ACDC cannot build an offer for a tiny group.
+explain), inertia (elbow), average silhouette and the size of the smallest cluster. R\textsuperscript{2} and inertia are linked:
+\[
+R^2 = 1 - \frac{\mathrm{inertia}}{\mathrm{total\ sum\ of\ squares}}
+\]
+The total sum of squares is the spread of all members around the average member. So the elbow plot shows both:
+where inertia falls, R\textsuperscript{2} rises. We did not want clusters below 5\% of members, because we cannot build an offer for a tiny group.
 
 \subsection{Choosing the number of clusters}
 
@@ -36,33 +40,29 @@ below 5\% of members, because ACDC cannot build an offer for a tiny group.
 \centering
 \includegraphics[width=0.82\textwidth]{figures/k_value.png}\\
 \includegraphics[width=0.82\textwidth]{figures/k_behaviour.png}
-\caption{Elbow and silhouette for value (top) and behaviour (bottom).}
+\caption{Elbow and silhouette for value (top) and behavior (bottom).}
 \end{figure}
 
-\textbf{Value: 4 clusters.} R\textsuperscript{2} rises quickly up to 4 (0.63) and slowly after that. Two or
-three clusters have a better silhouette (0.42 and 0.37 against 0.33), but they explain less (0.41 and 0.54).
+\textbf{Value: 4 clusters.} R\textsuperscript{2} rises quickly up to four clusters and slowly after that. Two or
+three clusters have a better silhouette but they explain clearly less.
 
-\textbf{Behaviour: 5 clusters.} R\textsuperscript{2} rises up to 5 (0.66), the silhouette is the best or near
-it (0.39), and every cluster has at least 7.5\% of members.
+\textbf{Behavior: 5 clusters.} R\textsuperscript{2} rises well up to five clusters, the silhouette is the best or
+near it, and no cluster is too small.
 
 \subsection{Merging the perspectives}
 
-Four value clusters and five behaviour clusters give 20 combinations, too many to use. We took the centre of
-each combination and clustered the 20 centres. We tried Ward, as in the course lab, and k-means where large
-combinations weigh more. The scores below are measured on the members.
+Four value clusters and five behavior clusters give 20 combinations, too many to use. We took the center of
+each combination and clustered the 20 centers. We tried Ward and k-means where large
+combinations weigh more. Figure~\ref{fig:merge} compares them, with scores measured on the
+members.
 
-\begin{table}[H]
-\centering\small
-\begin{tabular}{lrrrr}
-\toprule
-6 segments & Inertia & R\textsuperscript{2} & Silhouette & Smallest segment \\
-\midrule
-Weighted k-means on the centres & 62,805 & 0.62 & 0.31 & 7.5\% \\
-Ward on the centres & 83,514 & 0.50 & 0.29 & 1.2\% \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/merge_comparison.png}
+\caption{Weighted k-means and Ward on the 20 centers, for three to eight segments.}
+\label{fig:merge}
+\end{figure}
 
 We chose k-means. Ward treats all 20 combinations as equal, so very small ones count as much as large ones,
-and it made a segment with 1\% of members. We chose 6 segments because R\textsuperscript{2} rises up to 6
-(0.40 with 3, 0.58 with 5, 0.62 with 6) and hardly after that (0.64 with 7), and all six are above 5\%.
+and it made a tiny segment. We chose 6 segments because R\textsuperscript{2} rises up to 6
+and hardly after that, and all six are large enough.
