@@ -65,8 +65,10 @@ They use little of their plan and few add-ons. Lifetime value is low, and few ar
 \textbf{2. Regular desk users.} They come regularly and use most of their plan, but rarely
 meeting rooms or events. They stay less than a year and the typical one renews once. Their value is modest.
 
-\textbf{3. Frequent meeting users.} They come often, use meeting rooms and stay for more than a year.
-They hold more lifetime value than any other segment.
+\textbf{3. Frequent visitors with meeting rooms.} They come often, use meeting rooms and stay for more than a year.
+Together they hold the largest total share of
+lifetime value, helped a lot by a few very large accounts (Table~\ref{tab:worth}). Their typical value is lower than
+in segments 4, 5 and 6.
 
 \textbf{4. Paying but absent.} They have high plans and high value, but they rarely come and use
 almost none of their plan. Most are still active. We filled more of their lifetime values than in other
@@ -78,16 +80,12 @@ come often.
 \textbf{6. Event users.} All of them book the event space and many use meeting rooms
 for long hours. They come less often but have the highest typical value.
 
-Figure~\ref{fig:segprofile} shows the profile of the six segments, with the value columns and the behavior
-columns together. Figure~\ref{fig:segimportance} shows which columns separate them. Event-space hours separate them most. Plan tier and number of renewals separate
-them least.
-
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/segment_profile.png}
 \caption{The typical (median) member of each segment, and how big each segment is. Color shows the distance from
 the average member. Plan tier goes from 1 (hot desk) to 5 (private office). Recency and visits of members who
-left refer to their time as members.}
+left refer to their time as members. The last row, tenure (days as a member), was not used to build the segments.}
 \label{fig:segprofile}
 \end{figure}
 
@@ -99,12 +97,21 @@ left refer to their time as members.}
 \end{figure}
 
 \textbf{Where the perspectives disagree.} Segment 4 is high on value and low on use, so neither view alone
-describes it. In segments 3, 5 and 6 the value varies, and behavior decides the segment.
+describes it. Segments 3, 5 and 6 each mix members from
+different value clusters, so behavior is what sets them apart.
 
 \textbf{Who they are.} Gender and team accounts are the same in every segment. Segments 1 and 2 are mostly
 Portuguese, while segments 3 to 6 are less so and include more members from
 Germany and the United Kingdom. Segment 4 has more members from consulting and finance, and segment 2 more from
-design. These differences are small.
+design. These differences are small. Figure~\ref{fig:who} shows country and industry.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/who_country.png}\\
+\includegraphics[width=0.68\textwidth]{figures/who_industry.png}
+\caption{Country and industry of the members in each segment. Each bar adds up to all members of the segment.}
+\label{fig:who}
+\end{figure}
 
 \begin{table}[H]
 \centering\small
@@ -114,7 +121,7 @@ Segment & Members & Still active & Share of lifetime value & Share of active mem
 \midrule
 1. Short stays & 4,699 & 576 & 2\% & 15\% \\
 2. Regular desk users & 3,825 & 800 & 7\% & 21\% \\
-3. Frequent meeting users & 2,249 & 455 & 31\% & 12\% \\
+3. Frequent visitors with meeting rooms & 2,249 & 455 & 31\% & 12\% \\
 4. Paying but absent & 1,817 & 1,606 & 23\% & 42\% \\
 5. Guest hosts & 1,309 & 248 & 18\% & 6\% \\
 6. Event users & 1,129 & 170 & 21\% & 4\% \\
@@ -133,22 +140,16 @@ explain clearly more than the value clusters or the behavior clusters. More grou
 \textbf{They are stable.} We repeated the clustering and the merging on random samples of the members. The
 segments stayed almost the same.
 
-\textbf{The differences are real.} A Kruskal-Wallis test is significant for every column used.
-With this many members almost any difference passes, so the effect size matters more. Epsilon squared is large
-for all of them, highest for lifetime value and value per visit. These columns built the segments,
-so this describes them and does not prove them. Columns we did not use are a fairer check: being active differs
-strongly (Cram\'er's V), country and industry differ only slightly, and gender and team account do not differ.
-
 \textbf{They are not fully separate.} The silhouette is low. The merge method also matters: k-means and Ward on
-the centers agree only moderately. Figure~\ref{fig:pca} shows the segments on two PCA axes, which keep more than half of
-the variance. A t-SNE map in the notebooks shows the same pattern.
+the centers agree only moderately. Figure~\ref{fig:tsne} shows the segments on a t-SNE map, which keeps
+similar members close. Segments 1 and 4 stand apart. Segments 2, 3, 5 and 6 form their own patches, but they touch
+and mix in places, most of all segment 3 with segment 2. The distances between patches do not mean much.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.56\textwidth]{figures/pca_segments.png}
-\caption{Segments on the first two principal components. PC1 is mainly activity, PC2 mainly value per visit.
-Segments 1 and 4 are apart; 2, 3, 5 and 6 mix.}
-\label{fig:pca}
+\includegraphics[width=0.56\textwidth]{figures/tsne_segments.png}
+\caption{The six segments on a t-SNE map (perplexity 30). Each dot is a member.}
+\label{fig:tsne}
 \end{figure}
 
 \subsection{Our guesses from Deliverable 1}

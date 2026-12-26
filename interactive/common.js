@@ -1,7 +1,7 @@
 const COLORS = ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666"];
 
 const NAMES = {
-  segment: ["Short stays", "Regular desk users", "Frequent meeting users", "Paying but absent", "Guest hosts", "Event users"],
+  segment: ["Short stays", "Regular desk users", "Frequent visitors with meeting rooms", "Paying but absent", "Guest hosts", "Event users"],
   value: ["Low value, no renewals", "Middle value", "High value, few visits", "Highest value"],
   behaviour: ["Rare, no add-ons", "Often, no add-ons", "Meeting rooms", "Meeting rooms and guests", "Events"],
 };
