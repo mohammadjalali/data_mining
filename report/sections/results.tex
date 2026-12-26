@@ -3,35 +3,67 @@
 
 \subsection{Results per perspective}
 
-\begin{table}[H]
-\centering\small
-\begin{tabular}{lrrrr}
-\toprule
-At the chosen number of clusters & k-means & Ward & complete & average \\
-\midrule
-Value, R\textsuperscript{2} & 0.63 & 0.58 & 0.57 & 0.46 \\
-Value, silhouette & 0.33 & 0.31 & 0.28 & 0.38 \\
-Behavior, R\textsuperscript{2} & 0.66 & 0.62 & 0.62 & 0.62 \\
-Behavior, silhouette & 0.39 & 0.39 & 0.40 & 0.40 \\
-\bottomrule
-\end{tabular}
-\caption{Single linkage is left out: it was far worse.}
-\end{table}
-
 K-means explains the most in both perspectives. Some methods have a slightly better silhouette, but they make a
-cluster below 5\%. K-means and Ward agree reasonably well in both perspectives (adjusted Rand index).
+cluster below 5\%. For value, k-means and Ward put most members together in the same way. For behavior they differ
+in two places: Ward puts frequent visitors with few add-ons together with meeting-room users, and it splits the
+event users in two.
 
-The \textbf{value} clusters are: low value without renewals, middle value, high value with very few visits and
-highest value with the most renewals. The \textbf{behavior} clusters are: rare visitors without add-ons,
-frequent visitors without add-ons, meeting-room users, meeting-room and guest-pass users and event users.
+In the value perspective (Figure~\ref{fig:value}) we see:
+\begin{itemize}
+\item \textbf{Cluster 1:} their lifetime value is low, they have the lowest plan and they mostly never renew.
+\item \textbf{Cluster 2:} their lifetime value is in the middle and their value per visit is low. They have the second
+      plan and the typical one renews once.
+\item \textbf{Cluster 3:} their lifetime value is high and their value per visit is by far the highest. They have a
+      middle plan and the typical one renews twice.
+\item \textbf{Cluster 4:} their lifetime value is the highest, but their value per visit is low. They have a high plan
+      and renew the most.
+\end{itemize}
 
-\subsection{The final segments}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{figures/profile_value.png}
+\caption{The typical member of each value cluster.}
+\label{fig:value}
+\end{figure}
+
+In the behavior perspective (Figure~\ref{fig:behaviour}) we see:
+\begin{itemize}
+\item \textbf{Cluster 1:} they rarely come, their last visit was long ago and they use little of their plan. They have
+      no meeting-room hours, event hours or guest passes, and few add-ons.
+\item \textbf{Cluster 2:} they come regularly and use most of their plan. They also have no meeting-room hours, event
+      hours or guest passes, and few add-ons.
+\item \textbf{Cluster 3:} they come often and book meeting rooms, but no event space and no guest passes. They have
+      more add-ons.
+\item \textbf{Cluster 4:} they come often, book meeting rooms like cluster 3 and also issue many guest passes.
+      They use many add-ons.
+\item \textbf{Cluster 5:} they come less often, but book the event space and the most meeting-room hours.
+      They also use many add-ons.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{figures/profile_behaviour.png}
+\caption{The typical member of each behavior cluster.}
+\label{fig:behaviour}
+\end{figure}
+
+Figure~\ref{fig:importance} shows which columns separate the clusters most. In value it is lifetime value. In
+behavior it is the event-space hours.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/importance_perspectives.png}
+\caption{Share of each column that the clusters explain (R\textsuperscript{2}).}
+\label{fig:importance}
+\end{figure}
+
+\subsection{Six segments from value and behavior together}
 
 \textbf{1. Short stays.} The typical one stays only a short time, visits a few times and never renews.
 They use little of their plan and few add-ons. Lifetime value is low, and few are still active.
 
 \textbf{2. Regular desk users.} They come regularly and use most of their plan, but rarely
-meeting rooms or events. They stay less than a year and usually renew once. Their value is modest.
+meeting rooms or events. They stay less than a year and the typical one renews once. Their value is modest.
 
 \textbf{3. Frequent meeting users.} They come often, use meeting rooms and stay for more than a year.
 They hold more lifetime value than any other segment.
@@ -45,6 +77,26 @@ come often.
 
 \textbf{6. Event users.} All of them book the event space and many use meeting rooms
 for long hours. They come less often but have the highest typical value.
+
+Figure~\ref{fig:segprofile} shows the profile of the six segments, with the value columns and the behavior
+columns together. Figure~\ref{fig:segimportance} shows which columns separate them. Event-space hours separate them most. Plan tier and number of renewals separate
+them least.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/segment_profile.png}
+\caption{The typical (median) member of each segment, and how big each segment is. Color shows the distance from
+the average member. Plan tier goes from 1 (hot desk) to 5 (private office). Recency and visits of members who
+left refer to their time as members.}
+\label{fig:segprofile}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.44\textwidth]{figures/importance_segments.png}
+\caption{Share of each column that the six segments explain (R\textsuperscript{2}).}
+\label{fig:segimportance}
+\end{figure}
 
 \textbf{Where the perspectives disagree.} Segment 4 is high on value and low on use, so neither view alone
 describes it. In segments 3, 5 and 6 the value varies, and behavior decides the segment.
@@ -93,7 +145,7 @@ the variance. A t-SNE map in the notebooks shows the same pattern.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\textwidth]{figures/pca_segments.png}
+\includegraphics[width=0.56\textwidth]{figures/pca_segments.png}
 \caption{Segments on the first two principal components. PC1 is mainly activity, PC2 mainly value per visit.
 Segments 1 and 4 are apart; 2, 3, 5 and 6 mix.}
 \label{fig:pca}
